@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sticky Notes: Codex UI capability probe</title>
+  <style>
+    :root { color-scheme: light dark; font: 14px/1.5 system-ui,sans-serif; }
+    body { margin: 0; padding: 20px; max-width: 760px; }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    h2 { margin-top: 20px; font-size: 15px; }
+    p { margin: 8px 0; }
+    dl { display: grid; grid-template-columns: minmax(140px,1fr) 2fr; gap: 8px 16px; }
+    dt { opacity: .75; } dd { margin: 0; overflow-wrap: anywhere; }
+    button { font: inherit; padding: 8px 12px; border: 1px solid #7778; border-radius: 6px; }
+    button:enabled { cursor: pointer; } button:disabled { opacity: .45; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+    .box { padding: 12px; border: 1px solid #8885; border-radius: 6px; }
+    code { overflow-wrap: anywhere; }
+    #status { font-weight: 600; } #warning { color: light-dark(#8b3d00,#ffc282); }
+    #save-status { min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <h1>Codex UI capability probe</h1>
+  <p>Loading this probe does not read your chat, call a model, or submit a message.</p>
+  <p id="status" role="status">Connecting to the host…</p>
+  <dl>
+    <dt>Host</dt><dd id="host">Not connected</dd>
+    <dt>Platform</dt><dd id="platform">Unknown</dd>
+    <dt>Standard text messages</dt><dd id="message">Unknown</dd>
+    <dt>openai/message extension</dt><dd id="extension">Unknown</dd>
+    <dt>Extension names</dt><dd id="extensions">Unknown</dd>
+  </dl>
+  <h2>Optional draft test</h2>
+  <div class="box">
+    <p>The button requests <code>target: active, send: false</code> once. It must append this fixed marker to the draft without sending it:</p>
+    <p><code id="marker"></code></p>
+    <p id="warning">Use a dedicated test chat. Capability support is not proof of correct host behavior; inspect the draft and discard the marker afterward.</p>
+    <label><input id="confirm" type="checkbox" disabled> I am using the desktop app or Work web in the intended test chat.</label>
+    <div class="actions">
+      <button id="append" disabled>Append marker to draft only</button>
+      <button id="verified" disabled>I checked: draft only, no turn started</button>
+    </div>
+  </div>
+  <h2>Local diagnostics</h2>
+  <p>Save host name/version, capability flags, and this test's stage. No conversation IDs, draft text, prompts, tool inputs, or host-context contents are recorded.</p>
+  <button id="save" disabled>Save diagnostics locally</button>
+  <p id="save-status" role="status"></p>
+  <script>/*__PROBE_BUNDLE__*/</script>
+</body>
+</html>

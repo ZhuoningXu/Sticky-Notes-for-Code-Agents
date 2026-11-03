@@ -1,0 +1,31 @@
+.DS_Store
+tmp/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+venv/
+.env
+.env.*
+!.env.example
+development/.data/
+development/.runs/
+development/.cache/
+development/macos/.build/
+
+# Local host settings and credentials are not source artifacts.
+.codex/
+.agents/
+.aws/
+.mcp.json
+.claude/settings.local.json
+*.log
+*.app/
+
+# Course artifacts and earlier designs stay local.
+/archive/
+/output/
+/docs/proposal/
+/docs/research/
+/scripts/render_pinned_memory_proposal.py
+/development/docs/*_zh.md

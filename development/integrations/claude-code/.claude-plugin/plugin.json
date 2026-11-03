@@ -1,0 +1,15 @@
+{
+  "name": "sticky-notes-bridge",
+  "displayName": "Sticky Notes Bridge",
+  "version": "0.1.0",
+  "description": "Explicitly connect this session to the native Sticky Notes app and append notes to its draft without sending.",
+  "author": { "name": "Sticky Notes Project" },
+  "userConfig": {
+    "bridge_directory": {
+      "type": "directory",
+      "title": "Native app bridge directory",
+      "description": "Absolute path to the prototype data directory's bridge folder. You can also pass this path to /sticky-connect.",
+      "required": false
+    }
+  }
+}

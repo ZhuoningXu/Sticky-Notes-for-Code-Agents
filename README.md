@@ -1,0 +1,176 @@
+# Sticky Notes for Code Agents
+
+A native macOS note window for the instructions you want a coding agent to keep using during a long conversation.
+
+Write one requirement per note, change it when the task changes, and keep separate notes for separate chats. The Codex integration supplies saved notes when you submit a message. A read-only MCP server exposes the same notes to compatible clients.
+
+**Status: course-project prototype.** The native app and Codex submission integration work. Claude Code support is an experimental draft adapter. This is a source distribution, not a one-click plugin installation. Cloning the repository does not connect it to an agent or install hooks.
+
+**Important limitation:** the app cannot detect which chat you click in the Codex sidebar. For **switch chat → edit notes → send message**, select the matching group in Sticky Notes manually. The optional **Follow latest Codex message** feature switches only after a message is submitted; it does not solve pre-submit chat following.
+
+## Start here
+
+| What you want to do | Where to go |
+| --- | --- |
+| Try the editor without an agent | [Quick start](#quick-start-local-app) |
+| Set up Codex automatic delivery | [Installation guide](docs/SETUP.md) |
+| Understand each button | [Daily use](#daily-use) |
+| Diagnose missing groups or notes | [Troubleshooting](#troubleshooting) |
+| Run tests or work on the code | [Development guide](development/README.md) |
+| Understand bindings and snapshots | [Architecture](development/docs/integration_design.md) |
+| Review what has actually been tested | [Verification status](development/docs/codex_integration.md) |
+
+## Current features
+
+| Feature | Current behavior / status |
+| --- | --- |
+| Native floating window | SwiftUI + AppKit; draggable, resizable, optional always-on-top. |
+| Settings window | Appearance, language, note groups, delivery mode, integration status. |
+| Instruction editing | Add, edit, delete, merge selected entries, split by nonempty lines. No model calls. |
+| Persistence | Local JSON; corrupt or unsupported data stops editing instead of being overwritten. |
+| Per-chat groups | Explicit host/session bindings. Manually created groups start unbound. |
+| Pause controls | Global and per-group switches stop delivery without deleting notes. |
+| Language | English UI by default; Chinese available in Settings. Notes are not translated. |
+| Copy | Copies the selected group's note block for you to paste. |
+| Codex automatic loading | Implemented; real smoke checks passed for initial notes, updates, and pause in a fresh thread. Requires setup and binding. |
+| Codex chat names | Reads real titles through metadata-only app-server requests; preserves custom names. |
+| Follow latest Codex message | Implemented for registered chats in the configured project. Manual selection turns it off. Not sidebar tracking. |
+| Read-only MCP | Implemented and tested with a real Codex client; lists groups and reads an explicit UUID. Does not force loading. |
+| Compaction recovery | Implemented and unit-tested; note-bearing recovery during real compaction remains unverified. |
+| Codex Insert | Native draft insertion is not connected. Use Copy or Automatic. A separate probe is experimental. |
+| Claude Code Insert | Mod source and mocked tests exist; no live-host validation. Automatic Claude injection is not implemented. |
+
+AI organization/compression, full prompt capture, sidebar selection tracking, automatic cross-project discovery, a shared database service, and the repository-task evaluation are **not implemented**. The project does not guarantee that a model will obey every note.
+
+## Quick start: local app
+
+Requirements: macOS 13+, Git, and Swift tools 5.9+ from Xcode or Apple Command Line Tools. No Python, Node.js, model account, or API key is needed for the local editor.
+
+```sh
+git clone https://github.com/ZhuoningXu/Sticky-Notes-for-Code-Agents.git
+cd Sticky-Notes-for-Code-Agents
+bash development/macos/build.sh
+open "development/.cache/native-prototype/Sticky Notes.app" --args --data-directory "$PWD/development/.data/native-ui-prototype"
+```
+
+The repository may require GitHub access. The build produces an unsigned development app, not a notarized release. Output stays in `development/.cache/`.
+
+You can now edit notes and use **Copy**. The initial local group has no agent binding. **Automatic** stays unavailable until a local Codex installation receipt exists; follow [SETUP.md](docs/SETUP.md).
+
+Run only one app instance per data directory. Keep the checkout at a stable path after installation: the default data path is embedded at build time, and agent configuration uses absolute paths.
+
+## Daily use
+
+### 1. Choose the right group
+
+Use the conversation menu at the top. Codex-bound groups display their actual chat title when available. Settings → Conversations lets you set a custom name or return to **Use Codex title**.
+
+**New local conversation** creates an unbound group. Giving it the same name as a Codex chat does not bind it. After installation, a hook event or the explicit connection helper registers the real chat; see [Connect a Codex chat](docs/SETUP.md#5-connect-a-codex-chat).
+
+Selection controls which notes you view and edit. Automatic delivery independently looks up the exact session that submitted the prompt. Selecting group A does not send A's notes to chat B.
+
+### 2. Write and organize instructions
+
+- Click **Add** and write one instruction per entry, such as “Keep the public API unchanged.”
+- Edit directly and check the saved/error status before submitting a task.
+- Use an entry's menu to split multiline text or delete the entry.
+- Use the bottom menu to select entries and merge them in their existing order.
+- Use the pin button to stay above ordinary windows; the gear opens Settings.
+
+Merge and split are text operations. There is no AI rewriting or operation-history undo system. Closing the window hides it; the menu-bar icon reopens it.
+
+### 3. Choose a delivery method
+
+**Copy** needs no integration. Copy, paste into the intended chat, review the draft, and send it yourself. Copy remains available when automatic delivery is paused.
+
+**Automatic (Codex hooks)** requires:
+
+1. Installed and trusted scoped hooks, plus a recognized local installation receipt.
+2. A group bound to the intended Codex session.
+3. Both global and group switches on.
+4. Settings → Integration → Mode set to Automatic.
+5. A Codex working directory inside this checkout or its subdirectories.
+
+Save the notes, then submit your task in that chat. No Insert click is needed. Each submission reads the saved version and freezes a snapshot for the turn. Edits made while the agent is working take effect on the next user submission.
+
+The complete automatic block is limited to **2,000 UTF-8 bytes including its wrapper**. This is not a character or token limit; non-ASCII text uses more bytes. Oversized or invalid enabled notes produce an error rather than silent truncation.
+
+**Insert** is a separate draft action. Codex hooks cannot edit the composer. The Claude bridge and Codex UI probe are experimental; neither establishes working native Codex Insert support.
+
+### 4. Pause or change notes
+
+Turn off the global switch, pause a group, or choose Manual mode to stop future automatic additions. These actions do not erase instructions already present in an agent conversation. Deleting or replacing a note cannot retroactively remove its old text from previous turns; behavior after revisions is part of the planned evaluation.
+
+Quitting the app does **not** disable installed hooks. They continue reading saved notes. Use a saved delivery switch or Manual mode to pause them.
+
+### 5. Optional message following
+
+The circular-arrow button enables **Follow latest Codex message**. It follows user submissions from registered chats in this project, displays the last message time, and defers switching while you edit a note in the active app. Manual group selection disables following.
+
+It cannot identify a newly opened blank chat, a sidebar click, or an arbitrary chat in another project. Keep it off if you want to select and edit notes before sending each message.
+
+## How it works
+
+```text
+Native macOS app
+    │ writes saved, user-managed instructions
+    ▼
+notebook.json
+    ├── Codex hook → exact session lookup → turn snapshot → host context
+    └── read-only MCP → list groups → read an explicit group UUID
+```
+
+MCP makes notes available as tools; a client must call them. Hooks provide automatic context at supported lifecycle events. A successful save, MCP read, or hook output is not proof of model compliance.
+
+The default setup covers **this repository checkout**, where the integration is developed and tested. It does not apply to every Codex project on the machine. See [architecture and scope](development/docs/integration_design.md).
+
+## Troubleshooting
+
+| Symptom | Check / action |
+| --- | --- |
+| Automatic is disabled | Complete the local smoke test and installation. A fresh clone has no receipt. |
+| New chat has no group | Check its working directory. Run the helper as a tool in that exact chat, or let its first real hook event register it. |
+| Sidebar clicks do not switch notes | Expected limitation. Select the matching group manually before editing. |
+| Another project is ignored | Expected with project-scoped hooks. App focus does not change the configured scope. |
+| Saved notes were not applied | Check binding, both switches, Automatic mode, and the next submission's hook status. |
+| No live adapter while Codex is idle | Hook registration is not a continuous draft heartbeat. This alone does not mean hooks are uninstalled. |
+| Insert unavailable | Codex native draft insertion is not connected. Use Copy or Automatic. |
+| Oversized notes | Shorten the full automatic block to fit 2,000 UTF-8 bytes. |
+| Custom name does not update | Use Settings → Conversations → Use Codex title. Unknown titles retain a short ID. |
+| Editing stopped after a file error | Preserve the original notebook and inspect the error; do not replace it with an empty file. |
+| Integration broke after moving files | Rebuild and review absolute MCP/hook paths. Avoid duplicate old/new handlers. |
+
+See [SETUP.md](docs/SETUP.md) for setup failures, custom paths, and removal.
+
+## Data and privacy
+
+Default storage is `development/.data/native-ui-prototype/notebook.json`. The app is its only writer; hooks and MCP read saved data. Notes are sent to the configured model host when automatic delivery or an MCP read is used.
+
+The app does not capture the full composer or copy chat histories. Title sync requests metadata only. Hook audits contain identifiers, hashes, sizes, timestamps, and outcomes; recovery snapshots contain the note text. MCP clients can list all groups in the configured notebook, so use a dedicated notebook when needed.
+
+Notes, snapshots, logs, config backups, virtual environments, build products, and host settings are excluded from Git. Raw live-model reports are local-only. Do not commit them when sharing a reproduction.
+
+## Repository layout
+
+```text
+README.md                          Product status and daily usage
+docs/SETUP.md                      Fresh installation and removal
+scripts/check.sh                   Local checks without model calls
+development/
+  macos/                          SwiftUI + AppKit app
+  integrations/
+    codex/                        Hooks, installer, binding, title lookup
+    codex-mcp/                    Read-only stdio MCP server
+    claude-code/                  Experimental Claude draft bridge
+    codex-ui-probe/                Experimental Codex MCP App probe
+  spikes/codex_smoke.py            Opt-in live Codex verification
+  docs/                           Architecture and verification status
+```
+
+Earlier course proposals, research notes, PDFs, and abandoned designs are kept outside the tracked source distribution. The [development guide](development/README.md) lists tests and outstanding work.
+
+## Research status
+
+The planned study starts with a pilot, then approximately 40 repository coding tasks comparing default host memory, explicitly refreshed Markdown, and the note workflow. Metrics include current-rule compliance, outdated-rule errors, executable task success, and cost.
+
+No repository-task study has established a memory improvement yet. Existing model smoke tests demonstrate integration behavior only. Better desktop integration and an effective memory method are separate outcomes.

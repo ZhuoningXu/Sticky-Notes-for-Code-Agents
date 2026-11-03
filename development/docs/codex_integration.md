@@ -1,0 +1,53 @@
+# Verification status
+
+This page distinguishes implementation, local tests, and live-host evidence. A fresh clone has no installed integration or local evidence receipt. Follow [SETUP.md](../../docs/SETUP.md).
+
+## Live evidence recorded during development
+
+The original Codex checks ran in October 2026 using CLI `0.162.0-alpha.17.2` with an existing ChatGPT login. These results are historical observations, not a claim of compatibility with every current release.
+
+| Check | Observed result |
+| --- | --- |
+| Initial hook delivery | A temporary Codex thread returned a random code present only in its bound note fixture. |
+| Updated notes | The next turn returned the new code. |
+| Global pause | A fresh thread with notes disabled returned the no-code answer. This does not test erasing earlier context. |
+| MCP read | Codex invoked the fixture tools and returned a code available through those reads. |
+| Real notebook connection | The installed MCP server listed native groups and read an explicit group successfully. |
+| Native UI | Editor, language, pause, settings, and installation receipt controls were inspected. |
+| Title sync and message follow | The native window displayed the actual host title. Manual selection disabled following; re-enabling returned to the group matching the last user message. |
+
+The smoke runner writes `development/.runs/codex-smoke/report.json` locally. It records answers, runtime events, adapter hashes, and verification time. That file, test chats, notebook contents, and config backups are not distributed. Reproduce evidence for your own installation.
+
+## Local coverage
+
+The local suites cover these behaviors without model calls:
+
+| Suite | Coverage |
+| --- | --- |
+| Swift self-checks | Editing, isolation, persistence/migration, pause controls, binding, draft acknowledgements, title aliases, message-follow selection. |
+| Codex Python | Immutable snapshots, compaction restore, exact session matching, scope, subagent isolation, malformed/oversized state, title lookup. |
+| MCP Python | Reader validation and real local SDK stdio handshake/tool calls. |
+| Claude Node | Explicit connection, correct draft target, append/deduplication, replay, gates, expiry, disconnect using a mocked host. |
+| UI probe Python/Node | Local stdio resources, diagnostic filtering, capability gates, and preservation of `send:false` on a fake bridge. |
+
+Run `bash scripts/check.sh --all` after preparing dependencies. Check the output for the actual results; tests are not evidence of features they do not exercise.
+
+## Still unverified or unavailable
+
+- **Real compaction recovery:** restoration is implemented and unit-tested. A real note-bearing compaction/continuation has not been validated. Merely observing a compact event with empty notes is insufficient.
+- **Codex native Insert:** not connected. The separate probe still needs a real host capability/draft/no-turn check.
+- **Claude Code:** source and mocked tests only; no live-host integration result and no automatic Claude injection adapter.
+- **Sidebar following:** unavailable. Submission-driven following cannot identify a chat before sending.
+- **Cross-project use:** default hooks are scoped to this checkout. A newly opened projectless chat will not be registered.
+- **Research effectiveness:** no repository-task experiment has established a memory benefit.
+
+The computer-use interface used during development denied access to Codex itself; no alternate UI automation was used to bypass that restriction. This limited desktop validation, not the independent app-server and MCP checks.
+
+## References
+
+- [Codex hook contract](https://learn.chatgpt.com/docs/hooks)
+- [Codex app-server](https://learn.chatgpt.com/docs/app-server)
+- [Plugin extensions](https://developers.openai.com/plugins/build/extensions)
+- [Hook implementation](../integrations/codex/README.md)
+- [MCP implementation](../integrations/codex-mcp/README.md)
+- [Draft probe](../integrations/codex-ui-probe/README.md)
