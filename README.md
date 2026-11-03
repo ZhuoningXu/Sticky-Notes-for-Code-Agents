@@ -4,6 +4,12 @@ A native macOS note window for the instructions you want a coding agent to keep 
 
 Write one requirement per note, change it when the task changes, and keep separate notes for separate chats. The Codex integration supplies saved notes when you submit a message. A read-only MCP server exposes the same notes to compatible clients.
 
+<img src="docs/images/note-window.jpg" alt="Sticky Notes window with an API cleanup group, three example instructions, and Add, Copy, Insert, and Settings controls" width="420">
+
+**Try the basic workflow:** choose a group at the top → click **Add** → write a short instruction → click **Copy** and paste it into your chat. After [Codex setup](docs/SETUP.md), **Automatic** supplies saved notes when you submit a message.
+
+*Screenshots show the actual macOS app with example local groups in Manual mode. These groups are not bound to real chats. The purple badge is a macOS capture indicator, not an app control.*
+
 **Status: course-project prototype.** The native app and Codex submission integration work. Claude Code support is an experimental draft adapter. This is a source distribution, not a one-click plugin installation. Cloning the repository does not connect it to an agent or install hooks.
 
 **Important limitation:** the app cannot detect which chat you click in the Codex sidebar. For **switch chat → edit notes → send message**, select the matching group in Sticky Notes manually. The optional **Follow latest Codex message** feature switches only after a message is submitted; it does not solve pre-submit chat following.
@@ -13,6 +19,7 @@ Write one requirement per note, change it when the task changes, and keep separa
 | What you want to do | Where to go |
 | --- | --- |
 | Try the editor without an agent | [Quick start](#quick-start-local-app) |
+| Follow the illustrated walkthrough | [Daily use](#daily-use) |
 | Set up Codex automatic delivery | [Installation guide](docs/SETUP.md) |
 | Understand each button | [Daily use](#daily-use) |
 | Diagnose missing groups or notes | [Troubleshooting](#troubleshooting) |
@@ -65,6 +72,10 @@ Run only one app instance per data directory. Keep the checkout at a stable path
 
 Use the conversation menu at the top. Codex-bound groups display their actual chat title when available. Settings → Conversations lets you set a custom name or return to **Use Codex title**.
 
+<img src="docs/images/conversation-picker.jpg" alt="Conversation menu with API cleanup selected and Documentation update available as a second group" width="360">
+
+*Click the group name, then choose the notes you want to edit. The checkmark shows the selected group.*
+
 **New local conversation** creates an unbound group. Giving it the same name as a Codex chat does not bind it. After installation, a hook event or the explicit connection helper registers the real chat; see [Connect a Codex chat](docs/SETUP.md#5-connect-a-codex-chat).
 
 Selection controls which notes you view and edit. Automatic delivery independently looks up the exact session that submitted the prompt. Selecting group A does not send A's notes to chat B.
@@ -76,6 +87,10 @@ Selection controls which notes you view and edit. Automatic delivery independent
 - Use an entry's menu to split multiline text or delete the entry.
 - Use the bottom menu to select entries and merge them in their existing order.
 - Use the pin button to stay above ordinary windows; the gear opens Settings.
+
+<img src="docs/images/merge-instructions.jpg" alt="Two instructions selected in the note window, with a Merge 2 button and a Done button at the bottom" width="385">
+
+**To merge:** open the bottom **…** menu → choose **Select and merge instructions** → select at least two entries → click **Merge 2** (the number changes with your selection). **Done** exits selection mode. To split an entry, write at least two nonempty lines, then use that entry's **…** menu → **Split by non-empty lines**.
 
 Merge and split are text operations. There is no AI rewriting or operation-history undo system. Closing the window hides it; the menu-bar icon reopens it.
 
@@ -90,6 +105,10 @@ Merge and split are text operations. There is no AI rewriting or operation-histo
 3. Both global and group switches on.
 4. Settings → Integration → Mode set to Automatic.
 5. A Codex working directory inside this checkout or its subdirectories.
+
+<img src="docs/images/integration-settings.jpg" alt="Settings with the Integration tab selected, a disabled Manual insert mode selector before hook setup, and the Follow latest Codex message option below" width="620">
+
+**Where to enable it:** click the gear in the note window → **Integration** → **Mode** → **Automatic (Codex hooks)**. The screenshot shows a fresh, unconfigured notebook, so Mode and message following are disabled. Complete [SETUP.md](docs/SETUP.md) to unlock Automatic; a disabled control here is expected before installation.
 
 Save the notes, then submit your task in that chat. No Insert click is needed. Each submission reads the saved version and freezes a snapshot for the turn. Edits made while the agent is working take effect on the next user submission.
 
