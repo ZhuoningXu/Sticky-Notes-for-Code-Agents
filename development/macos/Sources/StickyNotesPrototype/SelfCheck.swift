@@ -73,6 +73,7 @@ enum SelfCheck {
         try checkBridge(in: directory.appendingPathComponent("bridge"), expect: expect)
         try checkCodexFollowing(in: directory.appendingPathComponent("following"), expect: expect)
         try checkConnectedDeletion(in: directory.appendingPathComponent("store"), expect: expect)
+        try checkHistoryAndDelivery(in: directory.appendingPathComponent("recovery"), expect: expect)
         try book.removeConversation(a)
         try expect(book.conversations.map(\.id) == [b] && book.conversations[0].instructions[0].id == bNote,
                    "删除一个对话影响了另一个对话")
@@ -87,6 +88,78 @@ enum SelfCheck {
         try expect(corruptedContent == "{broken json", "读取损坏文件时覆盖了原文")
         print("PASS: \(checks) local checks (editing, isolation, migration, language, pause, bridge targeting, acknowledgements, persistence).")
         print("No real agent, API, hook or model was used. Temporary check data was removed.")
+    }
+
+    @MainActor
+    private static func checkHistoryAndDelivery(in directory: URL,
+                                                expect: (@autoclosure () -> Bool, String) throws -> Void) throws {
+        let store = NotebookStore(directory: directory)
+        defer { store.stopBridge() }
+        let a = store.current!.id
+        let note = store.change(reason: "Add instruction") { try $0.addInstruction("Keep the API", to: a) }!
+        let b = store.change { $0.addConversation(title: "Independent", host: .codex, project: "/repo-b") }!
+        store.change { try $0.addInstruction("Only B", to: b) }
+        store.selectConversation(a)
+        let historyCount = store.current!.history.count
+        store.change(historyKey: note) { try $0.updateInstruction(note, text: "Keep the public", in: a) }
+        store.change(historyKey: note) { try $0.updateInstruction(note, text: "Keep the public API", in: a) }
+        try expect(store.current!.history.count == historyCount + 1, "Typing was not coalesced")
+        store.change(reason: "Delete instruction") { try $0.removeInstruction(note, from: a) }
+        let recover = store.current!.history.last!
+        try expect(store.current!.instructions.isEmpty && recover.instructions.first?.text == "Keep the public API",
+                   "Deletion did not preserve previous instructions")
+        let reloaded = try NotebookFile(directory: directory).load()
+        try expect(reloaded.selectedConversation?.history.last == recover, "Recovery history was not persisted")
+        store.change { book in
+            book.isEnabled = false
+            book.conversations[0].enabled = false
+        }
+        let other = store.notebook.conversations.first { $0.id == b }!
+        store.restoreRevision(recover, groupID: a)
+        try expect(store.current!.instructions == recover.instructions && !store.notebook.isEnabled && !store.current!.enabled,
+                   "Restore changed delivery switches or lost original IDs")
+        try expect(store.notebook.conversations.first { $0.id == b } == other, "Restore changed another group")
+        try expect(store.current!.history.last?.instructions.isEmpty == true, "Restore did not preserve the replaced state")
+        for i in 0..<30 {
+            store.change { try $0.updateInstruction(note, text: "Revision \(i)", in: a) }
+        }
+        try expect(store.current!.history.count == 20, "History count was not bounded")
+        let allText = store.current!.instructionBlock
+        try expect(!allText.contains("Revision 0\n") && !allText.contains("Keep the public API"), "History leaked into the delivered note block")
+
+        var group = Conversation(title: "Bound", host: .codex, project: "/repo", instructions: [Instruction(text: "hello")],
+                                 hostSessionID: UUID().uuidString)
+        let overhead = AutomaticPayload.bytes(group) - 5
+        group.instructions[0].text = String(repeating: "a", count: 2000 - overhead)
+        try expect(AutomaticPayload.bytes(group) == 2000, "Exact byte boundary is wrong")
+        group.instructions[0].text += "中"
+        try expect(AutomaticPayload.bytes(group) == 2003, "UTF-8 bytes were counted as characters")
+        group.instructions[0].text = "\u{0085}\u{001C}"
+        try expect(AutomaticPayload.bytes(group) == 0, "Python whitespace-only notes must be excluded")
+        group.instructions[0].text = "Keep the API"
+        let session = group.hostSessionID!, turn = "fixture-turn", now = Date().timeIntervalSince1970
+        let runtime = directory.appendingPathComponent("snapshots-test")
+        let key = AgentBridge.key(host: .codex, sessionID: session)
+        let snapshotPath = runtime.appendingPathComponent("snapshots/\(key)/\(AutomaticPayload.hash(turn)).json")
+        let activePath = runtime.appendingPathComponent("active/\(key).json")
+        for path in [snapshotPath, activePath] { try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true) }
+        let context = AutomaticPayload.preview(group)
+        var snapshot: [String: Any] = ["schemaVersion": 1, "host": "Codex", "sessionID": session,
+                                      "conversationID": group.id.uuidString, "turnID": turn,
+                                      "version": String(repeating: "0", count: 64), "context": context,
+                                      "contentHash": AutomaticPayload.hash(context), "outputBytes": context.utf8.count, "createdAt": now]
+        try JSONSerialization.data(withJSONObject: snapshot).write(to: snapshotPath)
+        try JSONSerialization.data(withJSONObject: ["sessionID": session, "turnID": turn, "snapshot": snapshotPath.path]).write(to: activePath)
+        let read = DeliveredSnapshot.read(runtime: runtime, group: group)!
+        try expect(read.matches(group), "The current frozen payload was not recognized")
+        group.instructions[0].text = "Pending edit"
+        try expect(!read.matches(group), "Pending edits were shown as already prepared")
+        snapshot["contentHash"] = "wrong"
+        try JSONSerialization.data(withJSONObject: snapshot).write(to: snapshotPath)
+        try expect(DeliveredSnapshot.read(runtime: runtime, group: group) == nil, "Invalid snapshot digest was accepted")
+        snapshot["contentHash"] = AutomaticPayload.hash(context); snapshot["sessionID"] = "wrong-session"
+        try JSONSerialization.data(withJSONObject: snapshot).write(to: snapshotPath)
+        try expect(DeliveredSnapshot.read(runtime: runtime, group: group) == nil, "Another session's snapshot was accepted")
     }
 
     @MainActor

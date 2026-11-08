@@ -29,9 +29,9 @@ Successful evidence includes source hashes for `hook.py` and `configure.py`. The
 
 Reports, stderr, and fixture data stay under ignored `.runs/`. Do not upload raw reports or use the real native notebook as a fixture. The runner does not test real compaction, the desktop draft, Claude, or memory effectiveness on coding tasks.
 
-## Next live checks
+## Optional later investigations
 
-- Manual compaction with nonempty active notes, then continuation before a new user message.
+- Real compaction experiments are deferred from the engineering milestone; a later study may examine manual compaction with nonempty notes.
 - Automatic compaction within a user turn, while pending note edits remain inactive.
 - Independent same-project sessions with different notes.
 - A supported real Claude Mods runtime.

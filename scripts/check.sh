@@ -22,6 +22,10 @@ python3 -m unittest discover -s development/integrations/codex/tests -v
 bash development/macos/build.sh
 development/.cache/native-prototype/build/debug/StickyNotesPrototype --self-check \
   --data-directory "$TASK_ROOT/development/.runs/native-checks"
+python3 development/integrations/codex/tests/check_native_payload.py \
+  --executable development/.cache/native-prototype/build/debug/StickyNotesPrototype
+python3 demo/smoke.py
+python3 -m unittest discover -s demo/sample-project -p test_existing.py -v
 if [[ "$MODE" == "--all" ]]; then
   "$MCP_PYTHON" -m unittest discover -s development/integrations/codex-mcp/tests -v
   node --test development/integrations/claude-code/tests/*.test.js

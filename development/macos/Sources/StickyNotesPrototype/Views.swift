@@ -3,6 +3,7 @@ import SwiftUI
 
 // Avoid the newer SDK macro of the same name; retain the macOS 13 property wrapper.
 private typealias ViewState<Value> = SwiftUI.State<Value>
+private struct NoteSheetTarget: Identifiable { let id: UUID }
 
 struct StickyNoteView: View {
     @ObservedObject var store: NotebookStore
@@ -10,6 +11,7 @@ struct StickyNoteView: View {
     @ViewState private var selecting = false
     @ViewState private var selected: Set<UUID> = []
     @ViewState private var newConversation = false
+    @ViewState private var details: NoteSheetTarget?
     @FocusState private var editing: UUID?
 
     private var paper: Color {
@@ -19,6 +21,7 @@ struct StickyNoteView: View {
 
     private var canInsert: Bool {
         store.canEdit && store.isSaved && store.notebook.isEnabled && store.current?.enabled == true
+            && store.current?.host != .codex
             && store.current?.instructions.contains { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } == true
     }
 
@@ -157,6 +160,10 @@ struct StickyNoteView: View {
                     .disabled(!canInsert)
                     .help(store.tr("Insert into the connected agent conversation explicitly bound to these notes. Does not send.", "插入到已连接且明确绑定当前便签的 agent 对话，不会发送。"))
                     Menu {
+                        Button(store.tr("Delivery & history…", "递交详情与历史…")) {
+                            editing = nil
+                            if let id = store.current?.id { details = NoteSheetTarget(id: id) }
+                        }.disabled(store.current == nil)
                         Button(store.tr("Select and merge instructions", "选择并合并指令")) { selecting = true }
                             .disabled(store.current?.instructions.count ?? 0 < 2)
                         Button(store.tr("New conversation…", "新建对话…")) { newConversation = true }
@@ -178,9 +185,20 @@ struct StickyNoteView: View {
                 }
             }
             .buttonStyle(.borderless).font(.system(size: 12)).padding(.horizontal, 14).padding(.vertical, 11)
+            if store.current?.host == .codex {
+                HStack {
+                    Text("\(store.automaticBytes) / 2,000 " + store.tr("bytes", "字节"))
+                        .foregroundStyle(store.automaticTooLong ? Color.red : .secondary)
+                    Spacer()
+                    Button(store.tr("Details", "详情")) {
+                        editing = nil
+                        if let id = store.current?.id { details = NoteSheetTarget(id: id) }
+                    }.buttonStyle(.link)
+                }.font(.system(size: 11)).padding(.horizontal, 15).padding(.bottom, 5)
+            }
             HStack(spacing: 5) {
-                Circle().fill(store.isSaved ? Color.gray : Color.orange).frame(width: 5, height: 5)
-                Text(footerText).lineLimit(1)
+                Circle().fill(store.automaticTooLong ? Color.red : (store.isSaved ? Color.gray : Color.orange)).frame(width: 5, height: 5)
+                Text(footerText).lineLimit(2)
                 Spacer(minLength: 0)
             }
             .font(.system(size: 10)).foregroundStyle(.secondary)
@@ -189,6 +207,7 @@ struct StickyNoteView: View {
         .background(paper)
         .preferredColorScheme(store.notebook.paperStyle == .yellow ? .light : nil)
         .sheet(isPresented: $newConversation) { NewConversationView(store: store) }
+        .sheet(item: $details) { target in NoteDetailsView(store: store, groupID: target.id) }
         .onChange(of: store.notebook.selectedConversationID) { _ in
             selected = []; selecting = false; editing = nil
         }
@@ -200,6 +219,9 @@ struct StickyNoteView: View {
         if !store.isSaved { return store.tr("Not saved", "尚未保存") }
         if !store.notebook.isEnabled { return store.tr("Saved locally · Delivery paused", "已保存到本机 · 递交已暂停") }
         if store.current?.enabled == false { return store.tr("This note group is paused", "当前便签分组已暂停") }
+        if store.current?.host == .codex && store.automaticTooLong {
+            return store.tr("Saved · Too long for Automatic; shorten notes", "已保存 · 超出自动递交长度，请精简")
+        }
         if store.notebook.deliveryMode == .automatic {
             guard store.current?.host == .codex else {
                 return store.tr("Automatic supports Codex only · Use Copy or Insert", "自动模式仅支持 Codex · 请使用复制或插入")
@@ -208,7 +230,12 @@ struct StickyNoteView: View {
             guard let sessionID = store.current?.hostSessionID, !sessionID.isEmpty else {
                 return store.tr("Bind a Codex conversation to apply notes", "请绑定 Codex 对话后应用便签")
             }
-            return store.tr("Applies on next Codex prompt", "将在下一次 Codex 输入时应用")
+            guard store.isCurrentProjectInScope else { return store.tr("Outside the configured repository", "不在配置的仓库范围内") }
+            guard store.automaticBytes > 0 else { return store.tr("No instructions to load", "没有可加载的指令") }
+            if let snapshot = store.deliveredSnapshot, let group = store.current, snapshot.matches(group) {
+                return store.tr("Saved · Matches last prepared snapshot", "已保存 · 与最近准备的快照一致")
+            }
+            return store.tr("Saved · Waiting for next Codex prompt", "已保存 · 等待下一次 Codex 输入")
         }
         return store.tr("Manual mode · Not sent", "手动模式 · 未发送")
     }
@@ -231,7 +258,7 @@ struct StickyNoteView: View {
                 get: { store.notebook.conversations.first { $0.id == conversation.id }?
                     .instructions.first { $0.id == instruction.id }?.text ?? instruction.text },
                 set: { text in
-                    store.change { try $0.updateInstruction(instruction.id, text: text, in: conversation.id) }
+                    store.change(historyKey: instruction.id) { try $0.updateInstruction(instruction.id, text: text, in: conversation.id) }
                 }
             ))
             .font(.system(size: 14)).scrollContentBackground(.hidden)
@@ -241,7 +268,7 @@ struct StickyNoteView: View {
             .accessibilityLabel(store.tr("Instruction", "指令内容"))
             Menu {
                 Button(store.tr("Split by non-empty lines", "按非空行拆分")) {
-                    if store.change({ try $0.splitLines(instruction.id, in: conversation.id) }) != nil {
+                    if store.change(reason: "Split instruction", { try $0.splitLines(instruction.id, in: conversation.id) }) != nil {
                         selected.remove(instruction.id)
                     }
                 }
@@ -250,7 +277,7 @@ struct StickyNoteView: View {
                 Button(store.tr("Select and merge…", "选择并合并…")) { selecting = true; selected.insert(instruction.id) }
                 Divider()
                 Button(store.tr("Delete instruction", "删除指令"), role: .destructive) {
-                    store.change { try $0.removeInstruction(instruction.id, from: conversation.id) }
+                    store.change(reason: "Delete instruction") { try $0.removeInstruction(instruction.id, from: conversation.id) }
                     selected.remove(instruction.id)
                 }
             } label: { Image(systemName: "ellipsis") }
@@ -262,11 +289,11 @@ struct StickyNoteView: View {
             .fill(selected.contains(instruction.id) ? Color.accentColor.opacity(0.12) : .white.opacity(0.32)))
         .contextMenu {
             Button(store.tr("Split by non-empty lines", "按非空行拆分")) {
-                store.change { try $0.splitLines(instruction.id, in: conversation.id) }
+                store.change(reason: "Split instruction") { try $0.splitLines(instruction.id, in: conversation.id) }
             }
             Button(store.tr("Select and merge…", "选择并合并…")) { selecting = true; selected.insert(instruction.id) }
             Button(store.tr("Delete instruction", "删除指令"), role: .destructive) {
-                store.change { try $0.removeInstruction(instruction.id, from: conversation.id) }
+                store.change(reason: "Delete instruction") { try $0.removeInstruction(instruction.id, from: conversation.id) }
             }
         }
     }
@@ -279,12 +306,12 @@ struct StickyNoteView: View {
 
     private func addInstruction() {
         guard let id = store.current?.id else { return }
-        if let added = store.change({ try $0.addInstruction("", to: id) }) { editing = added }
+        if let added = store.change(reason: "Add instruction", { try $0.addInstruction("", to: id) }) { editing = added }
     }
 
     private func mergeSelection() {
         guard let id = store.current?.id else { return }
-        if let merged = store.change({ try $0.merge(selected, in: id) }) {
+        if let merged = store.change(reason: "Merge instructions", { try $0.merge(selected, in: id) }) {
             selected = []; selecting = false; editing = merged
         }
     }
@@ -329,6 +356,7 @@ struct ManagementView: View {
     var body: some View {
         TabView {
             general.tabItem { Label(store.tr("General", "通用"), systemImage: "gearshape") }
+            ConnectionSetupView(store: store).tabItem { Label(store.tr("Connection", "连接"), systemImage: "link") }
             conversations.tabItem { Label(store.tr("Conversations", "对话"), systemImage: "bubble.left.and.bubble.right") }
             integration.tabItem { Label(store.tr("Integration", "集成"), systemImage: "puzzlepiece.extension") }
         }

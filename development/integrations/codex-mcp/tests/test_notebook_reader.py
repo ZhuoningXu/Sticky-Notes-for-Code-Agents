@@ -43,6 +43,16 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(result["instructions"], [])
         self.assertEqual(result["instruction_count"], 1)
 
+    def test_recovery_history_is_never_exposed(self):
+        self.data["conversations"][0]["history"] = [{"id": str(uuid4()), "savedAt": 1000,
+            "reason": "Delete instruction", "instructions": [{"id": str(uuid4()), "text": "DELETED PRIVATE NOTE"}]}]
+        self.write()
+        listing = self.reader.list_note_groups()
+        notes = self.reader.read_pinned_notes(self.a)
+        self.assertNotIn("history", notes)
+        self.assertNotIn("DELETED PRIVATE NOTE", json.dumps([listing, notes]))
+        self.assertEqual(notes["instructions"][0]["text"], "ONLY A")
+
     def test_group_pause_does_not_disable_other_group(self):
         self.data["conversations"][0]["enabled"] = False
         self.write()

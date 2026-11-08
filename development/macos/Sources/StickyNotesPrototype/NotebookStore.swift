@@ -18,6 +18,8 @@ struct CodexHookEvent: Decodable, Equatable {
     let status: String
     let updatedAt: Double
     let conversationID: String?
+    let noteVersion: String?
+    let outputBytes: Int?
 }
 
 @MainActor
@@ -34,6 +36,10 @@ final class NotebookStore: ObservableObject {
     @Published private(set) var currentCodexHookEvent: CodexHookEvent?
     @Published private(set) var latestCodexMessage: CodexMessageActivity?
     @Published private(set) var codexTitleStatus = "pending"
+    @Published private(set) var deliveredSnapshot: DeliveredSnapshot?
+    @Published var setupProject = ""
+    @Published private(set) var setupStatus = ""
+    @Published private(set) var checkingSetup = false
     var isEditingInstruction = false
     let file: NotebookFile
     let bridge: AgentBridge
@@ -43,6 +49,10 @@ final class NotebookStore: ObservableObject {
     private var titleProcess: Process?
     private var lastTitleRefresh = Date.distantPast
     private var knownTitleSessions: Set<String> = []
+    private var editKey: UUID?
+    private var editGroup: UUID?
+    private var lastEditAt = Date.distantPast
+    private var setupProcess: Process?
 
     init(directory: URL) {
         file = NotebookFile(directory: directory)
@@ -61,6 +71,7 @@ final class NotebookStore: ObservableObject {
             if canEdit { persist() } else { try bridge.writeState(notebook, editable: false) }
         } catch { integrationMessage = error.localizedDescription }
         refreshCodexHookState()
+        setupProject = codexHookProjectRoot ?? Self.sourceRoot.path
         polling = Timer.publish(every: 1, on: .main, in: .common).autoconnect().sink { [weak self] _ in
             self?.pollBridge()
         }
@@ -112,11 +123,20 @@ final class NotebookStore: ObservableObject {
     }
 
     @discardableResult
-    func change<T>(_ operation: (inout Notebook) throws -> T) -> T? {
+    func change<T>(historyKey: UUID? = nil, reason: String = "Edit notes", _ operation: (inout Notebook) throws -> T) -> T? {
         guard canEdit else { return nil }
         do {
             var copy = notebook
             let result = try operation(&copy)
+            let now = Date()
+            for index in copy.conversations.indices {
+                guard let previous = notebook.conversations.first(where: { $0.id == copy.conversations[index].id }),
+                      previous.instructions != copy.conversations[index].instructions else { continue }
+                let coalesced = historyKey != nil && historyKey == editKey && editGroup == previous.id
+                    && now.timeIntervalSince(lastEditAt) < 2
+                if !coalesced { copy.conversations[index].remember(previous.instructions, reason: reason, at: now.timeIntervalSince1970) }
+                editKey = historyKey; editGroup = previous.id; lastEditAt = now
+            }
             let live = bridge.sessions()
             let removed = notebook.conversations.filter { old in !copy.conversations.contains { $0.id == old.id } }
             if removed.contains(where: { old in live.contains { $0.host == old.host && $0.sessionID == old.hostSessionID } }) {
@@ -205,6 +225,7 @@ final class NotebookStore: ObservableObject {
     func stopBridge() {
         polling?.cancel()
         titleProcess?.terminate()
+        setupProcess?.terminate()
         if let request = pendingInsert { bridge.cancel(request) }
         try? bridge.writeState(notebook, editable: false)
     }
@@ -264,7 +285,7 @@ final class NotebookStore: ObservableObject {
         guard !ids.isEmpty else { return }
         let elapsed = Date().timeIntervalSince(lastTitleRefresh)
         guard elapsed >= 60 || (ids != knownTitleSessions && elapsed >= 5) else { return }
-        let script = URL(fileURLWithPath: project).appendingPathComponent("development/integrations/codex/read_titles.py")
+        let script = Self.sourceRoot.appendingPathComponent("development/integrations/codex/read_titles.py")
         guard FileManager.default.fileExists(atPath: script.path) else { return }
         lastTitleRefresh = Date(); knownTitleSessions = ids
         let process = Process()
@@ -334,6 +355,8 @@ final class NotebookStore: ObservableObject {
             }
         }
         if currentCodexHookEvent != matched { currentCodexHookEvent = matched }
+        let snapshot = current.flatMap { DeliveredSnapshot.read(runtime: runtime, group: $0) }
+        if deliveredSnapshot != snapshot { deliveredSnapshot = snapshot }
     }
 
     private func readHookRecord<T: Decodable>(_ url: URL) -> T? {
@@ -391,5 +414,93 @@ final class NotebookStore: ObservableObject {
 
     func dismissError() {
         if isSaved { errorMessage = nil }
+    }
+}
+
+extension NotebookStore {
+    static var sourceRoot: URL {
+        var path = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { path.deleteLastPathComponent() }
+        return path
+    }
+
+    var automaticBytes: Int { current.map(AutomaticPayload.bytes) ?? 0 }
+    var automaticTooLong: Bool { automaticBytes > AutomaticPayload.limit }
+    var isCurrentProjectInScope: Bool {
+        guard let group = current, let root = codexHookProjectRoot else { return false }
+        return CodexConversationSync.isWithin(group.project, project: root)
+    }
+
+    func restoreRevision(_ revision: NoteRevision, groupID: UUID) {
+        change(reason: "Restore notes") { book in
+            guard let index = book.conversations.firstIndex(where: { $0.id == groupID }),
+                  book.conversations[index].history.contains(revision) else { throw NoteError.missingConversation }
+            book.conversations[index].instructions = revision.instructions
+        }
+    }
+
+    func chooseSetupProject() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.allowsMultipleSelection = false
+        panel.prompt = tr("Choose repository", "选择仓库")
+        panel.begin { [weak self] response in
+            guard response == .OK, let url = panel.url else { return }
+            self?.setupProject = url.resolvingSymlinksInPath().path
+            self?.setupStatus = ""
+        }
+    }
+
+    private func quoted(_ value: String) -> String { "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+
+    func setupCommand(apply: Bool = false) -> String {
+        let script = Self.sourceRoot.appendingPathComponent("development/integrations/codex/install.py").path
+        let report = Self.sourceRoot.appendingPathComponent("development/.runs/codex-smoke/report.json").path
+        return "/usr/bin/python3 " + quoted(script) + " --project-root " + quoted(setupProject)
+            + " --notebook " + quoted(file.url.path) + " --smoke-report " + quoted(report)
+            + " --replace-existing" + (apply ? " --apply" : " --dry-run")
+    }
+
+    var connectionCommand: String {
+        "/usr/bin/python3 " + quoted(Self.sourceRoot.appendingPathComponent("development/integrations/codex/connect_current.py").path)
+            + " --data-directory " + quoted(file.directory.path)
+    }
+
+    func copyCommand(_ text: String) {
+        NSPasteboard.general.clearContents()
+        if NSPasteboard.general.setString(text, forType: .string) {
+            setupStatus = tr("Command copied. Review it before running.", "命令已复制，请检查后运行。")
+        }
+    }
+
+    func checkSetup() {
+        guard !checkingSetup else { return }
+        let project = setupProject
+        let process = Process(); let pipe = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+        process.arguments = [Self.sourceRoot.appendingPathComponent("development/integrations/codex/doctor.py").path,
+                             "--project-root", project, "--notebook", file.url.path]
+        process.standardOutput = pipe; process.standardError = FileHandle.nullDevice
+        do { try process.run() }
+        catch { setupStatus = tr("Could not start local setup checks.", "无法启动本地连接检查。"); return }
+        checkingSetup = true; setupProcess = process
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 10) {
+            if process.isRunning { process.terminate() }
+        }
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let data = pipe.fileHandleForReading.readDataToEndOfFile(); process.waitUntilExit()
+            struct Report: Decodable {
+                struct Check: Decodable { let ok: Bool; let message: String }
+                let checks: [Check]; let note: String
+            }
+            let report = data.count <= 262_144 ? try? JSONDecoder().decode(Report.self, from: data) : nil
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.checkingSetup = false; self.setupProcess = nil
+                guard self.setupProject == project else { return }
+                self.setupStatus = report.map { r in r.checks.map { ($0.ok ? "✓ " : "• ") + $0.message }.joined(separator: "\n") + "\n\n" + r.note }
+                    ?? self.tr("Setup check failed or timed out. Check Python and the source path.", "连接检查失败或超时，请检查 Python 和源码路径。")
+                self.refreshCodexHookState()
+            }
+        }
     }
 }

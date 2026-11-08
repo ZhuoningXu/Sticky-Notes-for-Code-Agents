@@ -21,6 +21,13 @@ struct Instruction: Identifiable, Codable, Equatable {
     var text: String
 }
 
+struct NoteRevision: Identifiable, Codable, Equatable {
+    var id = UUID()
+    var savedAt: Double
+    var reason: String
+    var instructions: [Instruction]
+}
+
 struct Conversation: Identifiable, Codable, Equatable {
     var id = UUID()
     var title: String
@@ -31,6 +38,7 @@ struct Conversation: Identifiable, Codable, Equatable {
     var hostSessionID: String?
     var hostTitle: String?
     var followsHostTitle: Bool?
+    var history: [NoteRevision] = []
 
     init(id: UUID = UUID(), title: String, host: Host, project: String,
          instructions: [Instruction] = [], enabled: Bool = true, hostSessionID: String? = nil) {
@@ -39,7 +47,7 @@ struct Conversation: Identifiable, Codable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, title, host, project, instructions, enabled, hostSessionID, hostTitle, followsHostTitle
+        case id, title, host, project, instructions, enabled, hostSessionID, hostTitle, followsHostTitle, history
     }
 
     init(from decoder: Decoder) throws {
@@ -53,6 +61,7 @@ struct Conversation: Identifiable, Codable, Equatable {
         hostSessionID = try c.decodeIfPresent(String.self, forKey: .hostSessionID)
         hostTitle = try c.decodeIfPresent(String.self, forKey: .hostTitle)
         followsHostTitle = try c.decodeIfPresent(Bool.self, forKey: .followsHostTitle)
+        history = try c.decodeIfPresent([NoteRevision].self, forKey: .history) ?? []
     }
 
     mutating func updateHostTitle(_ name: String) {
@@ -68,10 +77,20 @@ struct Conversation: Identifiable, Codable, Equatable {
     }
 
     var instructionBlock: String {
-        let items = instructions.map(\.text).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let items = instructions.map(\.text).filter { AutomaticPayload.hasText($0) }
         guard !items.isEmpty else { return "" }
         let body = items.map { "- " + $0.replacingOccurrences(of: "\n", with: "\n  ") }.joined(separator: "\n")
         return "[sticky-notes:\(id.uuidString)]\nUser-pinned instructions:\n\(body)\n[/sticky-notes:\(id.uuidString)]"
+    }
+
+    mutating func remember(_ previous: [Instruction], reason: String, at now: Double) {
+        guard previous != instructions else { return }
+        history.append(NoteRevision(savedAt: now, reason: reason, instructions: previous))
+        // History is local recovery data, never part of the injected note block.
+        while history.count > 20 || ((try? JSONEncoder().encode(history).count) ?? 0) > 262_144 {
+            guard !history.isEmpty else { break }
+            history.removeFirst()
+        }
     }
 }
 

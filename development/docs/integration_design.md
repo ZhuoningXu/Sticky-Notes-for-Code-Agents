@@ -59,8 +59,27 @@ Codex hook registrations advertise `canInsertDraft:false`. The separate MCP App 
 
 ## Evidence and scope
 
-The installer preserves existing handlers, verifies exact trust hashes, and requires matching live smoke evidence before producing the native receipt. It does not configure MCP. The default installer/helper paths support this checkout, not arbitrary external repositories or remote hosts.
+The installer preserves existing handlers, verifies exact trust hashes, and requires matching live smoke evidence before producing the native receipt. It does not configure MCP. The source checkout is distinct from the configured working repository. `--project-root` selects one repository scope (including subdirectories); default data and backups remain in the source checkout. The connection helper accepts an explicit notebook directory and validates the invoking chat against the receipt scope. Remote hosts are not supported.
 
 Saved text, produced hook context, accepted draft text, and a model obeying requirements are different observations. Local suites validate data/protocol behavior; live smoke tests validate specific host paths; repository experiments must establish any memory-effectiveness claim.
 
 AI organization and a shared note service are future work. No model training or background note extraction is implemented.
+
+## Editing recovery and delivery inspection
+
+Each conversation optionally stores `history`, a bounded array of previous instruction
+lists with IDs, timestamps, and operation labels. Missing history migrates to an empty
+array. The native writer captures changes atomically with the notebook; typing within
+two seconds is coalesced. History is bounded to 20 entries / 256 KiB per group and is
+never included in the hook or MCP instruction output. Whole-group deletion removes it.
+Restore preserves instruction IDs and captures the state it replaces.
+
+The native byte counter uses the hook's whitespace and wrapper rules, verified against
+the Python payload for Unicode and length boundaries. It uses a fixed-width placeholder
+for the version hash. Details reads only a validated active snapshot path with matching
+session, group, turn, byte length, and content hash. It compares the frozen text with
+saved notes; it never infers model compliance from a local record.
+
+Connection setup copies explicit review/install/bind commands. The read-only doctor
+checks local scope, notebook, receipt, adapter source hashes and exact hook definitions.
+It does not query live trust, submit model prompts or modify user configuration.

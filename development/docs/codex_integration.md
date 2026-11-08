@@ -34,11 +34,11 @@ Run `bash scripts/check.sh --all` after preparing dependencies. Check the output
 
 ## Still unverified or unavailable
 
-- **Real compaction recovery:** restoration is implemented and unit-tested. A real note-bearing compaction/continuation has not been validated. Merely observing a compact event with empty notes is insufficient.
+- **Real compaction recovery:** restoration is implemented and unit-tested. A real note-bearing compaction/continuation has not been validated. This experiment is deferred from the current engineering milestone.
 - **Codex native Insert:** not connected. The separate probe still needs a real host capability/draft/no-turn check.
 - **Claude Code:** source and mocked tests only; no live-host integration result and no automatic Claude injection adapter.
 - **Sidebar following:** unavailable. Submission-driven following cannot identify a chat before sending.
-- **Cross-project use:** default hooks are scoped to this checkout. A newly opened projectless chat will not be registered.
+- **Repository scope:** choosing an external working repository is supported by the installer, connection helper and native setup controls, with isolated local tests. A fresh live host run against that new scope is still required on the target machine. Projectless and out-of-scope chats are ignored.
 - **Research effectiveness:** no repository-task experiment has established a memory benefit.
 
 The computer-use interface used during development denied access to Codex itself; no alternate UI automation was used to bypass that restriction. This limited desktop validation, not the independent app-server and MCP checks.

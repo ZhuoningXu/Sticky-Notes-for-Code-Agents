@@ -18,6 +18,7 @@ import uuid
 
 
 HERE = Path(__file__).resolve().parent
+SOURCE_ROOT = HERE.parents[2]
 EVENT_NAMES = {"SessionStart": "sessionStart", "UserPromptSubmit": "userPromptSubmit",
                "PostCompact": "postCompact", "SessionEnd": "sessionEnd"}
 REQUIRED_CHECKS = {"hook_initial", "hook_revision", "global_pause_fresh_thread", "codex_mcp_read"}
@@ -82,12 +83,28 @@ def own_command(command):
         return path in command
 
 
-def merge_hooks(original, generated):
+def merge_hooks(original, generated, replace_existing=False):
     existing = json.loads(original) if original is not None else {}
     if not isinstance(existing, dict) or not isinstance(existing.get("hooks", {}), dict):
         raise RuntimeError("Existing hooks.json is not a supported object; it was not changed.")
     merged = copy.deepcopy(existing)
     events = merged.setdefault("hooks", {})
+    if replace_existing:
+        # Replace only complete groups owned by this checkout. Never discard a
+        # mixed group or another plugin's handlers during a repository change.
+        for event, groups in events.items():
+            if not isinstance(groups, list):
+                raise RuntimeError("Existing hook event is not a list: " + event)
+            retained = []
+            for group in groups:
+                if not isinstance(group, dict) or not isinstance(group.get("hooks", []), list):
+                    raise RuntimeError("Malformed matcher group; nothing was changed.")
+                handlers = group.get("hooks", [])
+                own = [h for h in handlers if isinstance(h, dict) and own_command(h.get("command"))]
+                if own and (len(own) != len(handlers) or set(group) != {"hooks"}):
+                    raise RuntimeError("Sticky Notes shares a matcher group; review it manually before replacement.")
+                if not own: retained.append(group)
+            events[event] = retained
     found = {}
     for event, groups in events.items():
         if not isinstance(groups, list):
@@ -181,7 +198,7 @@ def user_layer(response, config_path):
 
 
 def trust_exact(root, backup_dir, generated, hooks_path, config_path, hooks_sha):
-    smoke = load_module("sticky_install_client", root / "development/spikes/codex_smoke.py")
+    smoke = load_module("sticky_install_client", SOURCE_ROOT / "development/spikes/codex_smoke.py")
     client = smoke.Client({}, backup_dir)
     try:
         client.call("initialize", {"clientInfo": {"name": "sticky-notes-installer", "version": "0.1.0"},
@@ -225,21 +242,22 @@ def run(args):
     root = args.project_root.resolve()
     if not root.is_dir():
         raise RuntimeError("Project root must be an existing directory.")
-    notebook = (args.notebook or root / "development/.data/native-ui-prototype/notebook.json").resolve()
+    notebook = (args.notebook or SOURCE_ROOT / "development/.data/native-ui-prototype/notebook.json").resolve()
     codex_home = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))).resolve()
     hooks_path = codex_home / "hooks.json"
     config_path = codex_home / "config.toml"
     original = read_optional(hooks_path)
     configure = load_module("sticky_install_configuration", HERE / "configure.py")
     generated = configure.configuration("/usr/bin/python3", notebook, None, root)
-    merged, added = merge_hooks(original, generated)
+    merged, added = merge_hooks(original, generated, args.replace_existing)
     replacement = json_bytes(merged) if added else original
     evidence = verify_smoke(args.smoke_report)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
-    backup_dir = root / "development/.runs/codex-install" / stamp
+    backup_dir = SOURCE_ROOT / "development/.runs/codex-install" / stamp
     plan = {"mode": "apply" if args.apply else "dry-run", "projectRoot": str(root), "notebook": str(notebook),
             "hooksFile": str(hooks_path), "originalSHA256": file_sha(original),
             "resultSHA256": file_sha(replacement), "backupDirectory": str(backup_dir),
+            "replaceExisting": args.replace_existing,
             "addedEvents": added, "existingIdenticalEvents": [event for event in generated["hooks"] if event not in added],
             "reviewedHooks": generated, "smokeEvidence": evidence,
             "willWriteInstallationReceipt": evidence is not None,
@@ -297,6 +315,8 @@ def main():
     parser.add_argument("--project-root", type=Path, required=True)
     parser.add_argument("--notebook", type=Path)
     parser.add_argument("--smoke-report", type=Path)
+    parser.add_argument("--replace-existing", action="store_true",
+                        help="Explicitly replace this checkout's old handlers when changing repository/notebook scope")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="Print the plan only (default)")
     mode.add_argument("--apply", action="store_true", help="Append hooks and persist trust for their exact reviewed hashes")

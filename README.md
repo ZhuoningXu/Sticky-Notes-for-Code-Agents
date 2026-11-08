@@ -8,7 +8,7 @@ Write one requirement per note, change it when the task changes, and keep separa
 
 **Try the basic workflow:** choose a group at the top → click **Add** → write a short instruction → click **Copy** and paste it into your chat. After [Codex setup](docs/SETUP.md), **Automatic** supplies saved notes when you submit a message.
 
-*Screenshots show the actual macOS app with example local groups in Manual mode. These groups are not bound to real chats. The purple badge is a macOS capture indicator, not an app control.*
+*The screenshots below show the earlier editor layout with example local groups in Manual mode; the current build also includes Connection, Details, and recovery history. These groups are not bound to real chats. The purple badge is a macOS capture indicator, not an app control.*
 
 **Status: course-project prototype.** The native app and Codex submission integration work. Claude Code support is an experimental draft adapter. This is a source distribution, not a one-click plugin installation. Cloning the repository does not connect it to an agent or install hooks.
 
@@ -20,6 +20,7 @@ Write one requirement per note, change it when the task changes, and keep separa
 | --- | --- |
 | Try the editor without an agent | [Quick start](#quick-start-local-app) |
 | Follow the illustrated walkthrough | [Daily use](#daily-use) |
+| Run the engineering demo | [Demo walkthrough](demo/README.md) |
 | Set up Codex automatic delivery | [Installation guide](docs/SETUP.md) |
 | Understand each button | [Daily use](#daily-use) |
 | Diagnose missing groups or notes | [Troubleshooting](#troubleshooting) |
@@ -35,6 +36,9 @@ Write one requirement per note, change it when the task changes, and keep separa
 | Settings window | Appearance, language, note groups, delivery mode, integration status. |
 | Instruction editing | Add, edit, delete, merge selected entries, split by nonempty lines. No model calls. |
 | Persistence | Local JSON; corrupt or unsupported data stops editing instead of being overwritten. |
+| Edit recovery | Up to 20 snapshots / 256 KiB per group; restore previous instructions through Details. |
+| Delivery details | Live UTF-8 byte count, next-submission preview, exact active-turn snapshot, and recent hook outcome. |
+| Connection setup | Choose a working repository, check local configuration, and copy explicit setup/binding commands. |
 | Per-chat groups | Explicit host/session bindings. Manually created groups start unbound. |
 | Pause controls | Global and per-group switches stop delivery without deleting notes. |
 | Language | English UI by default; Chinese available in Settings. Notes are not translated. |
@@ -92,7 +96,7 @@ Selection controls which notes you view and edit. Automatic delivery independent
 
 **To merge:** open the bottom **…** menu → choose **Select and merge instructions** → select at least two entries → click **Merge 2** (the number changes with your selection). **Done** exits selection mode. To split an entry, write at least two nonempty lines, then use that entry's **…** menu → **Split by non-empty lines**.
 
-Merge and split are text operations. There is no AI rewriting or operation-history undo system. Closing the window hides it; the menu-bar icon reopens it.
+Merge and split are text operations. **Details → Recover previous notes** restores earlier instructions, including deleted entries. Up to 20 snapshots / 256 KiB are kept per group; continuous typing is grouped until a two-second pause. Restore preserves instruction IDs and does not change other groups or delivery switches. History is saved locally and never injected. Whole-group deletion is not recoverable through this history. There is no AI rewriting. Closing the window hides it; the menu-bar icon reopens it.
 
 ### 3. Choose a delivery method
 
@@ -104,13 +108,15 @@ Merge and split are text operations. There is no AI rewriting or operation-histo
 2. A group bound to the intended Codex session.
 3. Both global and group switches on.
 4. Settings → Integration → Mode set to Automatic.
-5. A Codex working directory inside this checkout or its subdirectories.
+5. A Codex working directory inside the repository selected during setup, or one of its subdirectories.
 
 <img src="docs/images/integration-settings.jpg" alt="Settings with the Integration tab selected, a disabled Manual insert mode selector before hook setup, and the Follow latest Codex message option below" width="620">
 
 **Where to enable it:** click the gear in the note window → **Integration** → **Mode** → **Automatic (Codex hooks)**. The screenshot shows a fresh, unconfigured notebook, so Mode and message following are disabled. Complete [SETUP.md](docs/SETUP.md) to unlock Automatic; a disabled control here is expected before installation.
 
 Save the notes, then submit your task in that chat. No Insert click is needed. Each submission reads the saved version and freezes a snapshot for the turn. Edits made while the agent is working take effect on the next user submission.
+
+The footer displays the complete automatic block size. Click **Details** to compare saved notes with the last prepared turn snapshot and inspect its exact text, version, timestamp, and recent hook result. Pending edits are marked as waiting for the next submission. The preview uses a zero hash placeholder of the same length as the real version.
 
 The complete automatic block is limited to **2,000 UTF-8 bytes including its wrapper**. This is not a character or token limit; non-ASCII text uses more bytes. Oversized or invalid enabled notes produce an error rather than silent truncation.
 
@@ -141,20 +147,20 @@ notebook.json
 
 MCP makes notes available as tools; a client must call them. Hooks provide automatic context at supported lifecycle events. A successful save, MCP read, or hook output is not proof of model compliance.
 
-The default setup covers **this repository checkout**, where the integration is developed and tested. It does not apply to every Codex project on the machine. See [architecture and scope](development/docs/integration_design.md).
+The default scope is this checkout. **Settings → Connection** lets you choose a different working repository, check local setup, and copy review/install and chat-binding commands. The installer keeps source/runtime files in this checkout and scopes hooks to the selected working repository. Changing folders in the UI alone does not change installed hooks. One repository scope is configured at a time; this does not apply to every Codex project on the machine. See [architecture and scope](development/docs/integration_design.md).
 
 ## Troubleshooting
 
 | Symptom | Check / action |
 | --- | --- |
-| Automatic is disabled | Complete the local smoke test and installation. A fresh clone has no receipt. |
+| Automatic is disabled | Use Settings → Connection → Check local setup, then complete the smoke test and installation. A fresh clone has no receipt. |
 | New chat has no group | Check its working directory. Run the helper as a tool in that exact chat, or let its first real hook event register it. |
 | Sidebar clicks do not switch notes | Expected limitation. Select the matching group manually before editing. |
 | Another project is ignored | Expected with project-scoped hooks. App focus does not change the configured scope. |
 | Saved notes were not applied | Check binding, both switches, Automatic mode, and the next submission's hook status. |
 | No live adapter while Codex is idle | Hook registration is not a continuous draft heartbeat. This alone does not mean hooks are uninstalled. |
 | Insert unavailable | Codex native draft insertion is not connected. Use Copy or Automatic. |
-| Oversized notes | Shorten the full automatic block to fit 2,000 UTF-8 bytes. |
+| Oversized notes | Use the live byte count and Details preview; shorten the full block to fit 2,000 UTF-8 bytes. |
 | Custom name does not update | Use Settings → Conversations → Use Codex title. Unknown titles retain a short ID. |
 | Editing stopped after a file error | Preserve the original notebook and inspect the error; do not replace it with an empty file. |
 | Integration broke after moving files | Rebuild and review absolute MCP/hook paths. Avoid duplicate old/new handlers. |
@@ -175,6 +181,7 @@ Notes, snapshots, logs, config backups, virtual environments, build products, an
 README.md                          Product status and daily usage
 docs/SETUP.md                      Fresh installation and removal
 scripts/check.sh                   Local checks without model calls
+demo/                              Starter task, local smoke runner, live walkthrough
 development/
   macos/                          SwiftUI + AppKit app
   integrations/
@@ -188,8 +195,10 @@ development/
 
 Earlier course proposals, research notes, PDFs, and abandoned designs are kept outside the tracked source distribution. The [development guide](development/README.md) lists tests and outstanding work.
 
-## Research status
+## Current scope and research status
 
-The planned study starts with a pilot, then approximately 40 repository coding tasks comparing default host memory, explicitly refreshed Markdown, and the note workflow. Metrics include current-rule compliance, outdated-rule errors, executable task success, and cost.
+The current milestone focuses on the engineering workflow: connection, editing/recovery, observable delivery, and a reproducible demo. Real compaction experiments are deferred. The [demo guide](demo/README.md) separates synthetic local checks from a live coding walkthrough.
+
+The optional later study starts with a pilot, then approximately 40 repository coding tasks comparing default host memory, explicitly refreshed Markdown, and the note workflow. Metrics include current-rule compliance, outdated-rule errors, executable task success, and cost.
 
 No repository-task study has established a memory improvement yet. Existing model smoke tests demonstrate integration behavior only. Better desktop integration and an effective memory method are separate outcomes.

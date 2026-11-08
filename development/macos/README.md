@@ -41,7 +41,8 @@ Run one app instance per data directory. The JSON notebook does not coordinate c
 - **Insert** remains a transport experiment. The current Codex hook connection reports no draft-edit capability; use Copy or Automatic mode. The separate MCP App draft probe is prepared but has no real UI result.
 - **Follow latest Codex message** switches on this project's user-submission events. Sidebar clicks alone are not detected. The panel identifies the last-message group and time; manual group selection disables following, and active note editing defers a switch.
 - Codex-bound groups show the real host title when available. Names refresh through the public app-server metadata API without opening history or starting a model turn. Custom aliases remain available in Settings → Conversations.
-- Settings manage appearance, language, local conversations, and connection status.
+- Settings manage appearance, language, local conversations, and connection status. The Connection tab selects a working repository, runs read-only diagnostics, and copies reviewed setup/binding commands.
+- The footer counts the complete automatic payload in UTF-8 bytes. Details shows saved-note preview, frozen turn snapshot, and local edit recovery (20 snapshots / 256 KiB per group).
 
 Conversation names and host labels are local metadata. Selecting one does not switch another app's active chat or bind it to the most recent hook session. A foreground app notification identifies an app, not a conversation or Terminal tab.
 

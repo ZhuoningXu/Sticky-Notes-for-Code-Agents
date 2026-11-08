@@ -13,7 +13,7 @@ open "development/.cache/native-prototype/Sticky Notes.app" --args --data-direct
 
 Keep the app open during the connection steps. It creates the notebook and imports registered sessions. Its initial mode is Manual. Add, edit, merge/split, and Copy work without agent integration.
 
-Use one app process per notebook and keep the checkout at a stable path. The prototype installer and smoke runner use this checkout as the Codex project; they are not a general installer for arbitrary external repositories.
+Use one app process per notebook and keep the checkout at a stable path. The smoke runner uses this checkout for isolated verification. The installer can scope hooks to another working repository while keeping its source, data, and backups here. One repository scope is configured per installation.
 
 ## 2. Prepare Python and Codex
 
@@ -74,6 +74,16 @@ This does not test real compaction or native draft insertion. Do not edit the re
 
 ## 4. Install the scoped hooks
 
+The commands below use this checkout as the working repository. To work elsewhere,
+replace `--project-root "$PWD"` with `--project-root /absolute/working/repository`.
+The default notebook remains in this checkout; it is not created inside the target repository.
+
+In the app, **Settings → Connection** provides a folder picker, **Check local setup**,
+and copyable review/install commands using the actual notebook path. Selecting a folder
+alone changes no hooks. The check is local and read-only; it does not verify current
+host trust, login, or model behavior. Install commands still run in Terminal so their
+scope, evidence and changes can be reviewed.
+
 Print the proposed change first:
 
 ```sh
@@ -88,21 +98,23 @@ python3 development/integrations/codex/install.py --project-root "$PWD" \
   --smoke-report "$PWD/development/.runs/codex-smoke/report.json" --apply
 ```
 
-The installer adds four handlers to the Codex user hooks file, preserves unrelated handlers, backs up existing files under `development/.runs/codex-install/`, and records trust for those exact definitions through Codex's configuration API. Identical definitions are reused; conflicting definitions stop installation. It does not install MCP.
+The installer adds four handlers to the Codex user hooks file, preserves unrelated handlers, backs up existing files under `development/.runs/codex-install/`, and records trust for those exact definitions through Codex's configuration API. Identical definitions are reused; conflicting definitions stop installation unless you explicitly add `--replace-existing`. When changing repository or notebook scope, use that flag in both the dry run and apply commands. It replaces only complete handler groups owned by this checkout, preserves unrelated hooks, and refuses mixed groups. It does not install MCP.
 
 Only passing local smoke evidence matching the current adapter code allows the installer to write `development/.data/native-ui-prototype/bridge/codex-hook/installation.json`. The app detects that receipt and enables the Automatic mode control. Installing without a smoke report does not unlock it.
 
-Hooks affect chats whose working directory is this checkout or its subdirectories. A projectless chat or a chat in another repository will not be registered or receive notes. Existing chats may need their host configuration reloaded; opening a fresh chat in this project is the clearest first check.
+Hooks affect chats whose working directory is the configured repository or its subdirectories. A projectless chat or a chat in another repository will not be registered or receive notes. Existing chats may need their host configuration reloaded; opening a fresh chat in this project is the clearest first check.
 
 ## 5. Connect a Codex chat
 
-Keep the app open and use a Codex chat with this repository as its working directory. A real SessionStart or UserPromptSubmit event registers its session and the app imports a separate group.
+Keep the app open and use a Codex chat in the configured working repository. A real SessionStart or UserPromptSubmit event registers its session and the app imports a separate group.
 
-You can also ask Codex in the intended chat to execute this command **as a tool**, from the repository root:
+For the default setup, you can ask Codex in the intended chat to execute this command **as a tool**, from this checkout:
 
 ```sh
 python3 development/integrations/codex/connect_current.py
 ```
+
+For an external working repository or custom notebook, use **Settings → Connection → Copy chat connection command**. It supplies the helper's absolute path and `--data-directory`; run it as a tool in the intended chat within the configured scope.
 
 It reads that tool's `CODEX_THREAD_ID`. Running in an ordinary Terminal without that variable fails; do not invent an ID or select the most recent chat. The helper does not submit a message, inject context, or write the notebook.
 
@@ -149,7 +161,7 @@ Neither is required for the verified Codex submission path:
 
 The app accepts `--data-directory /absolute/path`. Hook installation accepts `--notebook /absolute/path/notebook.json`; MCP accepts `--data-directory`.
 
-The connection helper and smoke runner assume the checkout's default data directory. Keep default paths for the simplest supported setup. A custom notebook requires aligning app, hook, MCP, and registration paths; changing one does not change the others.
+The connection helper accepts `--data-directory`; Connection generates this argument for the running app's notebook. The smoke runner uses its own fixture data. A custom notebook requires aligning app, hook, MCP, and registration paths; changing one does not change the others.
 
 Quit the app before replacing/restoring its notebook. Retain the original as a backup. Snapshot and configuration backups can contain private data; keep them outside version control.
 
@@ -173,3 +185,17 @@ For removal:
 6. Remove checkout/build/data only after removing host commands that reference it and saving any notes you need.
 
 There is no automated uninstaller. A partial install may leave appended but untrusted hooks; inspect the backup and installer output before retrying.
+
+## Inspect delivery and recover edits
+
+The note footer counts the complete automatic block in UTF-8 bytes. **Details** shows
+saved-note preview, the active turn's exact prepared snapshot, its timestamp/version,
+and the latest hook outcome. Edits made after preparation are shown as pending.
+The preview's zero hash is a same-length placeholder, not an actual delivery receipt.
+
+**Details → Recover previous notes** keeps up to 20 snapshots / 256 KiB per group.
+Typing is coalesced until a two-second pause. Restoring a snapshot saves the replaced
+notes in history and changes only that group's instructions. Whole-group deletion
+still removes that group's history. Recovery history is local and is not injected.
+
+For a repeatable coding task and local smoke command, see [the engineering demo](../demo/README.md).

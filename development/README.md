@@ -23,7 +23,7 @@ Run from the repository root. The core suite requires macOS, Swift tools 5.9+, a
 bash scripts/check.sh --core
 ```
 
-This runs hook/title tests, builds the native app, and runs Swift self-checks on temporary fixture data. It does not register hooks or invoke a model.
+This runs hook/title/setup tests, builds the native app, runs Swift self-checks, compares native/Python payloads, and exercises the local demo with temporary fixture data. It does not register hooks or invoke a model.
 
 For all adapters, prepare Python 3.12 and Node.js 20+ with npm:
 
@@ -81,12 +81,10 @@ Only local tests use temporary fixtures. Do not edit a running user's notebook f
 
 Keep code and maintained documentation in English; the UI supports English and Chinese. Preserve existing data and bindings when updating the schema. Keep host integration claims separate from local protocol test results.
 
-Useful next work:
+The current engineering milestone includes Connection setup, explicit external repository
+scope, delivery details, live byte counts, edit recovery and the [demo walkthrough](../demo/README.md).
 
-1. Verify note-bearing recovery during real manual and within-turn compaction.
-2. Validate the Claude draft bridge in a supported installed host.
-3. Validate the Codex UI probe before connecting native draft Insert.
-4. Improve explicit connection/setup without treating recent activity as desktop selection.
-5. Pilot repository tasks with strong refreshed-Markdown baselines and executable checks.
-
-The requested pre-submit sidebar-follow workflow remains unsolved. A faster poll of user-submission events does not solve it.
+Remaining checks are fresh-machine installation and a live coding walkthrough. Real
+compaction experiments are deferred. Claude draft integration, sidebar following,
+AI organization and the larger repository-task study remain optional future work.
+The pre-submit sidebar-follow workflow remains unsolved; submission polling is not UI selection.
