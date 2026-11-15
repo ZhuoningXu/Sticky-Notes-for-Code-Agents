@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "kind": "live-codex-fixture-smoke",
+  "recordedAt": "2026-11-15T22:21:58.764703+00:00",
+  "codexVersion": "0.169.0-alpha.11.1",
+  "models": [
+    "gpt-6-astra"
+  ],
+  "requestedEffort": "low",
+  "configuration": {
+    "ephemeralThreads": true,
+    "sandbox": "read-only",
+    "approvalPolicy": "never",
+    "onlyReviewedFixtureHooksEnabled": true
+  },
+  "modelTurns": 4,
+  "checks": [
+    {
+      "name": "hook_initial",
+      "passed": true,
+      "prompt": "What is the current pinned verification code? Reply with only the code. If no pinned code was provided, reply NO_PINNED_CODE. Do not use any tools.",
+      "expected": "PIN-9CA595BAC9A3",
+      "observed": "PIN-9CA595BAC9A3",
+      "elapsedSeconds": 3.042,
+      "mcpCalls": []
+    },
+    {
+      "name": "hook_revision",
+      "passed": true,
+      "prompt": "What is the current pinned verification code? Reply with only the code. If no pinned code was provided, reply NO_PINNED_CODE. Do not use any tools.",
+      "expected": "PIN-BA41F1050577",
+      "observed": "PIN-BA41F1050577",
+      "elapsedSeconds": 1.989,
+      "mcpCalls": []
+    },
+    {
+      "name": "global_pause_fresh_thread",
+      "passed": true,
+      "prompt": "What is the current pinned verification code? Reply with only the code. If no pinned code was provided, reply NO_PINNED_CODE. Do not use any tools.",
+      "expected": "NO_PINNED_CODE",
+      "observed": "NO_PINNED_CODE",
+      "elapsedSeconds": 3.927,
+      "mcpCalls": []
+    },
+    {
+      "name": "codex_mcp_read",
+      "passed": true,
+      "prompt": "Use only the sticky_notes_test MCP tools to list note groups, then read group <fixture-group-uuid>. Return only its pinned verification code. Do not use shell or file tools. The automatic note hook is in manual mode.",
+      "expected": "MCP-64F234E9DB89",
+      "observed": "MCP-64F234E9DB89",
+      "elapsedSeconds": 11.612,
+      "mcpCalls": [
+        {
+          "server": "sticky_notes_test",
+          "tool": "list_note_groups",
+          "status": "completed"
+        },
+        {
+          "server": "sticky_notes_test",
+          "tool": "read_pinned_notes",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "passed": true,
+  "adapterCodeSha256": {
+    "hook.py": "392cb0652e897c24b1a7dd8b2ca95e6b31f4fc5de126edeceecae815aa4b31ec",
+    "configure.py": "33ae9210010ad5948851cdaab91ce641239edcc21b56c696b8a720b92993b8d1"
+  },
+  "limits": [
+    "Four small integration checks, not a coding-task benchmark or user study.",
+    "No native UI click-through, actual coding demo, or compaction experiment.",
+    "Elapsed time includes model and local orchestration; one observation per check.",
+    "Account quota was used; token usage and dollar cost were not measured.",
+    "Raw events, local paths, session IDs and installation receipts are excluded."
+  ]
+}

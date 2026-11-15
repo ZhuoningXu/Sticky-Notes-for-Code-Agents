@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "repeats": 5,
+  "timeoutSeconds": 10,
+  "prompt": "Review the next change while following the current pinned requirements.",
+  "comparison": [
+    {
+      "id": "initial_notes",
+      "notes": [
+        "Use only the Python standard library.",
+        "Keep parse_duration(text) unchanged."
+      ]
+    },
+    {
+      "id": "edited_requirement",
+      "notes": [
+        "Use only the Python standard library.",
+        "Invalid input must raise ValueError."
+      ]
+    },
+    {
+      "id": "deleted_requirement",
+      "notes": [
+        "Invalid input must raise ValueError."
+      ]
+    },
+    {
+      "id": "other_chat_selected",
+      "session": "b",
+      "notes": [
+        "Update documentation only."
+      ]
+    },
+    {
+      "id": "multiline_unicode",
+      "notes": [
+        "Keep these examples unchanged:\n  café, 中文, 📝",
+        "   "
+      ]
+    },
+    {
+      "id": "empty_group",
+      "notes": []
+    },
+    {
+      "id": "history_excluded",
+      "notes": [
+        "Use the current requirement only."
+      ],
+      "history": true
+    },
+    {
+      "id": "nested_working_directory",
+      "notes": [
+        "Preserve public interfaces."
+      ],
+      "cwd": "nested"
+    }
+  ],
+  "guards": [
+    {
+      "id": "global_pause",
+      "mutation": "global_off",
+      "expectedStatus": "global_disabled"
+    },
+    {
+      "id": "group_pause",
+      "mutation": "group_off",
+      "expectedStatus": "group_disabled"
+    },
+    {
+      "id": "manual_mode",
+      "mutation": "manual",
+      "expectedStatus": "manual_mode"
+    },
+    {
+      "id": "unbound_chat",
+      "mutation": "unbound",
+      "expectedStatus": "unbound"
+    },
+    {
+      "id": "outside_repository",
+      "mutation": "outside",
+      "expectedStatus": null
+    },
+    {
+      "id": "subagent_event",
+      "mutation": "subagent",
+      "expectedStatus": null
+    },
+    {
+      "id": "oversized_notes",
+      "mutation": "oversized",
+      "expectedStatus": "blocked_adapter_error"
+    },
+    {
+      "id": "invalid_notebook_json",
+      "mutation": "invalid_json",
+      "expectedStatus": "blocked_adapter_error"
+    },
+    {
+      "id": "duplicate_binding",
+      "mutation": "duplicate",
+      "expectedStatus": "blocked_adapter_error"
+    },
+    {
+      "id": "missing_turn_identity",
+      "mutation": "missing_turn",
+      "expectedStatus": "blocked_adapter_error"
+    },
+    {
+      "id": "missing_notebook",
+      "mutation": "missing_file",
+      "expectedStatus": "notebook_missing"
+    }
+  ]
+}

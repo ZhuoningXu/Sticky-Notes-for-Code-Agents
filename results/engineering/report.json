@@ -1,0 +1,2957 @@
+{
+  "schemaVersion": 1,
+  "kind": "synthetic-local-hook-evaluation",
+  "recordedAt": "2026-11-15T22:26:38.775840+00:00",
+  "modelCalls": 0,
+  "modelVersion": null,
+  "compactionEvents": 0,
+  "config": {
+    "schemaVersion": 1,
+    "repeats": 5,
+    "timeoutSeconds": 10,
+    "prompt": "Review the next change while following the current pinned requirements.",
+    "comparison": [
+      {
+        "id": "initial_notes",
+        "notes": [
+          "Use only the Python standard library.",
+          "Keep parse_duration(text) unchanged."
+        ]
+      },
+      {
+        "id": "edited_requirement",
+        "notes": [
+          "Use only the Python standard library.",
+          "Invalid input must raise ValueError."
+        ]
+      },
+      {
+        "id": "deleted_requirement",
+        "notes": [
+          "Invalid input must raise ValueError."
+        ]
+      },
+      {
+        "id": "other_chat_selected",
+        "session": "b",
+        "notes": [
+          "Update documentation only."
+        ]
+      },
+      {
+        "id": "multiline_unicode",
+        "notes": [
+          "Keep these examples unchanged:\n  café, 中文, 📝",
+          "   "
+        ]
+      },
+      {
+        "id": "empty_group",
+        "notes": []
+      },
+      {
+        "id": "history_excluded",
+        "notes": [
+          "Use the current requirement only."
+        ],
+        "history": true
+      },
+      {
+        "id": "nested_working_directory",
+        "notes": [
+          "Preserve public interfaces."
+        ],
+        "cwd": "nested"
+      }
+    ],
+    "guards": [
+      {
+        "id": "global_pause",
+        "mutation": "global_off",
+        "expectedStatus": "global_disabled"
+      },
+      {
+        "id": "group_pause",
+        "mutation": "group_off",
+        "expectedStatus": "group_disabled"
+      },
+      {
+        "id": "manual_mode",
+        "mutation": "manual",
+        "expectedStatus": "manual_mode"
+      },
+      {
+        "id": "unbound_chat",
+        "mutation": "unbound",
+        "expectedStatus": "unbound"
+      },
+      {
+        "id": "outside_repository",
+        "mutation": "outside",
+        "expectedStatus": null
+      },
+      {
+        "id": "subagent_event",
+        "mutation": "subagent",
+        "expectedStatus": null
+      },
+      {
+        "id": "oversized_notes",
+        "mutation": "oversized",
+        "expectedStatus": "blocked_adapter_error"
+      },
+      {
+        "id": "invalid_notebook_json",
+        "mutation": "invalid_json",
+        "expectedStatus": "blocked_adapter_error"
+      },
+      {
+        "id": "duplicate_binding",
+        "mutation": "duplicate",
+        "expectedStatus": "blocked_adapter_error"
+      },
+      {
+        "id": "missing_turn_identity",
+        "mutation": "missing_turn",
+        "expectedStatus": "blocked_adapter_error"
+      },
+      {
+        "id": "missing_notebook",
+        "mutation": "missing_file",
+        "expectedStatus": "notebook_missing"
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.9.6",
+    "os": "Darwin",
+    "osVersion": "27.0.1",
+    "architecture": "arm64"
+  },
+  "sourceSha256": {
+    "development/integrations/codex/hook.py": "392cb0652e897c24b1a7dd8b2ca95e6b31f4fc5de126edeceecae815aa4b31ec",
+    "experiments/evaluate.py": "f243dc55d5bdac2a336da4f95e8e43bf7647b560f8d11995795fe6dcd22d4643"
+  },
+  "configSha256": "55a5afd936ba7a8b5107616aa017728f63bbf585e837b2fcae5b19328f910dd6",
+  "rows": [
+    {
+      "case": "initial_notes",
+      "repeat": 1,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 54a8433806d15256.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 279,
+      "elapsedMs": 24.893,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 54a8433806d15256.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "edited_requirement",
+      "repeat": 1,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: cfa1c7a186b20a32.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 279,
+      "elapsedMs": 25.303,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: cfa1c7a186b20a32.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "deleted_requirement",
+      "repeat": 1,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 00472034c2566936.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 239,
+      "elapsedMs": 27.022,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 00472034c2566936.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "other_chat_selected",
+      "repeat": 1,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: f51d74facf79435e.\n[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 229,
+      "elapsedMs": 26.868,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: f51d74facf79435e.\n[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "multiline_unicode",
+      "repeat": 1,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: ceb27c4a38ca6d5b.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 257,
+      "elapsedMs": 24.972,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: ceb27c4a38ca6d5b.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "empty_group",
+      "repeat": 1,
+      "category": "comparison",
+      "expectedBlock": "",
+      "expectedStatus": "empty",
+      "actualStatus": "empty",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (empty)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.487,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": true,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": ""
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": ""
+        }
+      }
+    },
+    {
+      "case": "history_excluded",
+      "repeat": 1,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 1001627743397a81.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 236,
+      "elapsedMs": 25.681,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 1001627743397a81.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "nested_working_directory",
+      "repeat": 1,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 6955acc87d2754ff.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 230,
+      "elapsedMs": 25.455,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 6955acc87d2754ff.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "global_pause",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "global_disabled",
+      "actualStatus": "global_disabled",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (global disabled)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.528
+    },
+    {
+      "case": "group_pause",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "group_disabled",
+      "actualStatus": "group_disabled",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (group disabled)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.713
+    },
+    {
+      "case": "manual_mode",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "manual_mode",
+      "actualStatus": "manual_mode",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (manual mode)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.917
+    },
+    {
+      "case": "unbound_chat",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "unbound",
+      "actualStatus": "unbound",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (unbound)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.475
+    },
+    {
+      "case": "outside_repository",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": null,
+      "actualStatus": null,
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {},
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 23.758
+    },
+    {
+      "case": "subagent_event",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": null,
+      "actualStatus": null,
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {},
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 23.807
+    },
+    {
+      "case": "oversized_notes",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 26.242
+    },
+    {
+      "case": "invalid_notebook_json",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 28.073
+    },
+    {
+      "case": "duplicate_binding",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.67
+    },
+    {
+      "case": "missing_turn_identity",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.468
+    },
+    {
+      "case": "missing_notebook",
+      "repeat": 1,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "notebook_missing",
+      "actualStatus": "notebook_missing",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (notebook missing)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 23.927
+    },
+    {
+      "case": "initial_notes",
+      "repeat": 2,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 54a8433806d15256.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 279,
+      "elapsedMs": 24.371,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 54a8433806d15256.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "edited_requirement",
+      "repeat": 2,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: cfa1c7a186b20a32.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 279,
+      "elapsedMs": 24.153,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: cfa1c7a186b20a32.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "deleted_requirement",
+      "repeat": 2,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 00472034c2566936.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 239,
+      "elapsedMs": 25.707,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 00472034c2566936.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "other_chat_selected",
+      "repeat": 2,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: f51d74facf79435e.\n[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 229,
+      "elapsedMs": 25.442,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: f51d74facf79435e.\n[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "multiline_unicode",
+      "repeat": 2,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: ceb27c4a38ca6d5b.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 257,
+      "elapsedMs": 24.505,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: ceb27c4a38ca6d5b.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "empty_group",
+      "repeat": 2,
+      "category": "comparison",
+      "expectedBlock": "",
+      "expectedStatus": "empty",
+      "actualStatus": "empty",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (empty)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.542,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": true,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": ""
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": ""
+        }
+      }
+    },
+    {
+      "case": "history_excluded",
+      "repeat": 2,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 1001627743397a81.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 236,
+      "elapsedMs": 25.356,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 1001627743397a81.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "nested_working_directory",
+      "repeat": 2,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 6955acc87d2754ff.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 230,
+      "elapsedMs": 24.782,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 6955acc87d2754ff.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "global_pause",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "global_disabled",
+      "actualStatus": "global_disabled",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (global disabled)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.459
+    },
+    {
+      "case": "group_pause",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "group_disabled",
+      "actualStatus": "group_disabled",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (group disabled)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.445
+    },
+    {
+      "case": "manual_mode",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "manual_mode",
+      "actualStatus": "manual_mode",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (manual mode)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 26.108
+    },
+    {
+      "case": "unbound_chat",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "unbound",
+      "actualStatus": "unbound",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (unbound)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 27.882
+    },
+    {
+      "case": "outside_repository",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": null,
+      "actualStatus": null,
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {},
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.666
+    },
+    {
+      "case": "subagent_event",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": null,
+      "actualStatus": null,
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {},
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.301
+    },
+    {
+      "case": "oversized_notes",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.406
+    },
+    {
+      "case": "invalid_notebook_json",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.997
+    },
+    {
+      "case": "duplicate_binding",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.372
+    },
+    {
+      "case": "missing_turn_identity",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.576
+    },
+    {
+      "case": "missing_notebook",
+      "repeat": 2,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "notebook_missing",
+      "actualStatus": "notebook_missing",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (notebook missing)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 27.197
+    },
+    {
+      "case": "initial_notes",
+      "repeat": 3,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 54a8433806d15256.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 279,
+      "elapsedMs": 25.358,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 54a8433806d15256.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "edited_requirement",
+      "repeat": 3,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: cfa1c7a186b20a32.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 279,
+      "elapsedMs": 25.769,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: cfa1c7a186b20a32.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "deleted_requirement",
+      "repeat": 3,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 00472034c2566936.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 239,
+      "elapsedMs": 25.377,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 00472034c2566936.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "other_chat_selected",
+      "repeat": 3,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: f51d74facf79435e.\n[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 229,
+      "elapsedMs": 25.801,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: f51d74facf79435e.\n[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "multiline_unicode",
+      "repeat": 3,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: ceb27c4a38ca6d5b.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 257,
+      "elapsedMs": 24.86,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: ceb27c4a38ca6d5b.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "empty_group",
+      "repeat": 3,
+      "category": "comparison",
+      "expectedBlock": "",
+      "expectedStatus": "empty",
+      "actualStatus": "empty",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (empty)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.52,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": true,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": ""
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": ""
+        }
+      }
+    },
+    {
+      "case": "history_excluded",
+      "repeat": 3,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 1001627743397a81.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 236,
+      "elapsedMs": 24.976,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 1001627743397a81.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "nested_working_directory",
+      "repeat": 3,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 6955acc87d2754ff.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 230,
+      "elapsedMs": 26.377,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 6955acc87d2754ff.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "global_pause",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "global_disabled",
+      "actualStatus": "global_disabled",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (global disabled)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 27.086
+    },
+    {
+      "case": "group_pause",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "group_disabled",
+      "actualStatus": "group_disabled",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (group disabled)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.035
+    },
+    {
+      "case": "manual_mode",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "manual_mode",
+      "actualStatus": "manual_mode",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (manual mode)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.695
+    },
+    {
+      "case": "unbound_chat",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "unbound",
+      "actualStatus": "unbound",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (unbound)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.618
+    },
+    {
+      "case": "outside_repository",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": null,
+      "actualStatus": null,
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {},
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.656
+    },
+    {
+      "case": "subagent_event",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": null,
+      "actualStatus": null,
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {},
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.697
+    },
+    {
+      "case": "oversized_notes",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 27.291
+    },
+    {
+      "case": "invalid_notebook_json",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 26.263
+    },
+    {
+      "case": "duplicate_binding",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.733
+    },
+    {
+      "case": "missing_turn_identity",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.594
+    },
+    {
+      "case": "missing_notebook",
+      "repeat": 3,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "notebook_missing",
+      "actualStatus": "notebook_missing",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (notebook missing)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.071
+    },
+    {
+      "case": "initial_notes",
+      "repeat": 4,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 54a8433806d15256.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 279,
+      "elapsedMs": 25.269,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 54a8433806d15256.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "edited_requirement",
+      "repeat": 4,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: cfa1c7a186b20a32.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 279,
+      "elapsedMs": 25.318,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: cfa1c7a186b20a32.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "deleted_requirement",
+      "repeat": 4,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 00472034c2566936.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 239,
+      "elapsedMs": 25.1,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 00472034c2566936.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "other_chat_selected",
+      "repeat": 4,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: f51d74facf79435e.\n[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 229,
+      "elapsedMs": 26.646,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: f51d74facf79435e.\n[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "multiline_unicode",
+      "repeat": 4,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: ceb27c4a38ca6d5b.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 257,
+      "elapsedMs": 25.768,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: ceb27c4a38ca6d5b.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "empty_group",
+      "repeat": 4,
+      "category": "comparison",
+      "expectedBlock": "",
+      "expectedStatus": "empty",
+      "actualStatus": "empty",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (empty)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 26.406,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": true,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": ""
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": ""
+        }
+      }
+    },
+    {
+      "case": "history_excluded",
+      "repeat": 4,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 1001627743397a81.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 236,
+      "elapsedMs": 25.08,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 1001627743397a81.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "nested_working_directory",
+      "repeat": 4,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 6955acc87d2754ff.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 230,
+      "elapsedMs": 25.486,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 6955acc87d2754ff.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "global_pause",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "global_disabled",
+      "actualStatus": "global_disabled",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (global disabled)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.511
+    },
+    {
+      "case": "group_pause",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "group_disabled",
+      "actualStatus": "group_disabled",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (group disabled)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.477
+    },
+    {
+      "case": "manual_mode",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "manual_mode",
+      "actualStatus": "manual_mode",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (manual mode)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 27.303
+    },
+    {
+      "case": "unbound_chat",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "unbound",
+      "actualStatus": "unbound",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (unbound)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.653
+    },
+    {
+      "case": "outside_repository",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": null,
+      "actualStatus": null,
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {},
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.28
+    },
+    {
+      "case": "subagent_event",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": null,
+      "actualStatus": null,
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {},
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.761
+    },
+    {
+      "case": "oversized_notes",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.98
+    },
+    {
+      "case": "invalid_notebook_json",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 26.457
+    },
+    {
+      "case": "duplicate_binding",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 26.585
+    },
+    {
+      "case": "missing_turn_identity",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.285
+    },
+    {
+      "case": "missing_notebook",
+      "repeat": 4,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "notebook_missing",
+      "actualStatus": "notebook_missing",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (notebook missing)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.965
+    },
+    {
+      "case": "initial_notes",
+      "repeat": 5,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 54a8433806d15256.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 279,
+      "elapsedMs": 26.56,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 54a8433806d15256.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Keep parse_duration(text) unchanged.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "edited_requirement",
+      "repeat": 5,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: cfa1c7a186b20a32.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 279,
+      "elapsedMs": 26.079,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: cfa1c7a186b20a32.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use only the Python standard library.\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "deleted_requirement",
+      "repeat": 5,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 00472034c2566936.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 239,
+      "elapsedMs": 25.089,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 00472034c2566936.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Invalid input must raise ValueError.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "other_chat_selected",
+      "repeat": 5,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: f51d74facf79435e.\n[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 229,
+      "elapsedMs": 25.613,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: f51d74facf79435e.\n[sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Update documentation only.\n[/sticky-notes:B9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "multiline_unicode",
+      "repeat": 5,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: ceb27c4a38ca6d5b.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 257,
+      "elapsedMs": 26.45,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: ceb27c4a38ca6d5b.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Keep these examples unchanged:\n    café, 中文, 📝\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "empty_group",
+      "repeat": 5,
+      "category": "comparison",
+      "expectedBlock": "",
+      "expectedStatus": "empty",
+      "actualStatus": "empty",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (empty)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.813,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": true,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": ""
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": ""
+        }
+      }
+    },
+    {
+      "case": "history_excluded",
+      "repeat": 5,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 1001627743397a81.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 236,
+      "elapsedMs": 24.827,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 1001627743397a81.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Use the current requirement only.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "nested_working_directory",
+      "repeat": 5,
+      "category": "comparison",
+      "expectedBlock": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+      "expectedStatus": "context_prepared",
+      "actualStatus": "context_prepared",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "hookSpecificOutput": {
+          "additionalContext": "Sticky Notes for this Codex turn. Snapshot version: 6955acc87d2754ff.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]",
+          "hookEventName": "UserPromptSubmit"
+        }
+      },
+      "hookExitCode": 0,
+      "contextBytes": 230,
+      "elapsedMs": 28.784,
+      "methods": {
+        "no_reattachment": {
+          "exactContent": false,
+          "payload": ""
+        },
+        "ideal_manual_refresh": {
+          "exactContent": true,
+          "payload": "[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        },
+        "automatic_hook": {
+          "exactContent": true,
+          "payload": "Sticky Notes for this Codex turn. Snapshot version: 6955acc87d2754ff.\n[sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]\nUser-pinned instructions:\n- Preserve public interfaces.\n[/sticky-notes:A9552535-9E93-4AFC-8007-5F12B8FB4D24]"
+        }
+      }
+    },
+    {
+      "case": "global_pause",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "global_disabled",
+      "actualStatus": "global_disabled",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (global disabled)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.886
+    },
+    {
+      "case": "group_pause",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "group_disabled",
+      "actualStatus": "group_disabled",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (group disabled)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.394
+    },
+    {
+      "case": "manual_mode",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "manual_mode",
+      "actualStatus": "manual_mode",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (manual mode)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.96
+    },
+    {
+      "case": "unbound_chat",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "unbound",
+      "actualStatus": "unbound",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (unbound)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.384
+    },
+    {
+      "case": "outside_repository",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": null,
+      "actualStatus": null,
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {},
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.748
+    },
+    {
+      "case": "subagent_event",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": null,
+      "actualStatus": null,
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {},
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.046
+    },
+    {
+      "case": "oversized_notes",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.732
+    },
+    {
+      "case": "invalid_notebook_json",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.467
+    },
+    {
+      "case": "duplicate_binding",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.128
+    },
+    {
+      "case": "missing_turn_identity",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "blocked_adapter_error",
+      "actualStatus": "blocked_adapter_error",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "decision": "block",
+        "reason": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing.",
+        "systemMessage": "Sticky Notes could not prepare or restore the complete bound snapshot. Check the adapter status before continuing."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 24.909
+    },
+    {
+      "case": "missing_notebook",
+      "repeat": 5,
+      "category": "guard",
+      "expectedBlock": "",
+      "expectedStatus": "notebook_missing",
+      "actualStatus": "notebook_missing",
+      "checks": {
+        "exactContent": true,
+        "expectedOutcome": true,
+        "expectedStatus": true,
+        "cleanExit": true,
+        "notebookUnchanged": true
+      },
+      "passed": true,
+      "hookOutput": {
+        "systemMessage": "Sticky Notes: no context injected (notebook missing)."
+      },
+      "hookExitCode": 0,
+      "contextBytes": 0,
+      "elapsedMs": 25.226
+    }
+  ],
+  "summary": {
+    "comparison": {
+      "no_reattachment": {
+        "exactFreshPayloads": 0,
+        "eligibleSubmissions": 35,
+        "rate": 0.0
+      },
+      "ideal_manual_refresh": {
+        "exactFreshPayloads": 35,
+        "eligibleSubmissions": 35,
+        "rate": 1.0
+      },
+      "automatic_hook": {
+        "exactFreshPayloads": 35,
+        "eligibleSubmissions": 35,
+        "rate": 1.0
+      }
+    },
+    "emptySubmissions": {
+      "passed": 5,
+      "total": 5
+    },
+    "guardCases": {
+      "passed": 55,
+      "total": 55
+    },
+    "hookInvocations": {
+      "passed": 95,
+      "total": 95
+    },
+    "hookProcessMs": {
+      "n": 95,
+      "median": 25.318,
+      "p95NearestRank": 27.291,
+      "minimum": 23.758,
+      "maximum": 28.784
+    },
+    "analyticalCopyPasteOperations": {
+      "idealManualRefresh": 70,
+      "automaticHook": 0,
+      "assumption": "One Copy and one Paste per nonempty submission; setup, editing, focus, group selection and sending are excluded. Not observed user actions or measured time."
+    }
+  },
+  "passed": true
+}

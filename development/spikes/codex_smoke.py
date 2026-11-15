@@ -32,6 +32,32 @@ def toml(value):
     return json.dumps(value)
 
 
+def isolate_hooks(reviewed, generated):
+    """Trust reviewed fixture commands and disable other hooks for this process.
+
+    Installation-receipt indices can move when another plugin installs handlers.
+    Use the current hooks/list inventory instead, and verify it again before a turn.
+    """
+    commands = {handler['command'] for groups in generated['hooks'].values()
+                for group in groups for handler in group['hooks']}
+    handlers = [hook for entry in reviewed['data'] for hook in entry['hooks']]
+    fixtures = [hook for hook in handlers if hook.get('source') == 'sessionFlags'
+                and hook.get('command') in commands]
+    if len(fixtures) != 4 or {h['command'] for h in fixtures} != commands:
+        raise RuntimeError('Reviewed record must match all four exact fixture hook definitions')
+    fixture_keys = {hook['key'] for hook in fixtures}
+    state = {hook['key']: {'enabled': False} for hook in handlers if hook['key'] not in fixture_keys}
+    state.update({hook['key']: {'trusted_hash': hook['currentHash']} for hook in fixtures})
+    return state, fixture_keys
+
+
+def verify_isolation(hooks, fixture_keys):
+    handlers = [hook for entry in hooks['data'] for hook in entry['hooks']]
+    enabled = [hook for hook in handlers if hook.get('enabled')]
+    if {hook['key'] for hook in enabled} != fixture_keys or any(h.get('trustStatus') != 'trusted' for h in enabled):
+        raise RuntimeError('Fixture hooks are not exclusively enabled and trusted; no model tests were started')
+
+
 class Client:
     def __init__(self, config, directory):
         self.messages = queue.Queue()
@@ -91,6 +117,7 @@ class Client:
         self.log.close()
 
     def turn(self, thread_id, text):
+        started = time.monotonic()
         start = len(self.events)
         response = self.call("turn/start", {"threadId": thread_id, "input": [{"type": "text", "text": text}], "effort": "low"})
         turn_id = response["turn"]["id"]
@@ -108,7 +135,8 @@ class Client:
         messages = [event["params"]["item"]["text"] for event in events
                     if event.get("method") == "item/completed"
                     and event["params"].get("item", {}).get("type") == "agentMessage"]
-        return {"turnID": turn_id, "answer": messages[-1] if messages else "", "events": events}
+        return {"turnID": turn_id, "answer": messages[-1] if messages else "", "events": events,
+                "prompt": text, "elapsedSeconds": round(time.monotonic() - started, 3)}
 
 
 def fixture(path, session_id, code, enabled=True, mode="automatic"):
@@ -151,21 +179,7 @@ def main():
         if not args.reviewed_hooks:
             raise RuntimeError("Inspect and review hook source and exact configuration before running model tests")
         reviewed = json.loads(args.reviewed_hooks.read_text())
-        expected_commands = {handler["command"] for groups in generated["hooks"].values()
-                             for group in groups for handler in group["hooks"]}
-        reviewed_handlers = [hook for entry in reviewed["data"] for hook in entry["hooks"]
-                             if hook.get("source") == "sessionFlags" and hook.get("command") in expected_commands]
-        if len(reviewed_handlers) != 4:
-            raise RuntimeError("Reviewed record must match all four exact fixture hook definitions")
-        overrides["hooks.state"] = {hook["key"]: {"trusted_hash": hook["currentHash"]} for hook in reviewed_handlers}
-        # Do not let an already-installed copy discover these fixture threads in
-        # the real notebook. This changes only the test process configuration.
-        receipt_path = ROOT / "development/.data/native-ui-prototype/bridge/codex-hook/installation.json"
-        if receipt_path.exists():
-            receipt = json.loads(receipt_path.read_text())
-            for handler in receipt.get("trustedHooks", []):
-                if handler.get("key", "").startswith(str(Path.home() / ".codex/hooks.json") + ":"):
-                    overrides["hooks.state"][handler["key"]] = {"enabled": False}
+        overrides["hooks.state"], fixture_keys = isolate_hooks(reviewed, generated)
         mcp_root = ROOT / "development/integrations/codex-mcp"
         overrides["mcp_servers.sticky_notes_test"] = {
             "command": str(mcp_root / ".venv/bin/python"),
@@ -182,14 +196,15 @@ def main():
         if args.mode == "inspect":
             print(json.dumps({"initialized": initialized, "hooks": hooks}, indent=2), flush=True)
             return
-        custom = [h for entry in hooks["data"] for h in entry["hooks"] if h.get("source") == "sessionFlags"]
-        if not custom or any(h.get("trustStatus") != "trusted" for h in custom):
-            raise RuntimeError("Exact test hooks are not trusted; no model tests were started")
+        verify_isolation(hooks, fixture_keys)
         print("Exact reviewed test hooks are trusted for this invocation only.", flush=True)
-        report = {"codex": initialized["userAgent"], "scope": "ephemeral app-server threads; no desktop draft edits", "checks": []}
+        report = {"codex": initialized["userAgent"], "scope": "ephemeral app-server threads; no desktop draft edits",
+                  "requestedEffort": "low", "isolatedHooksVerified": True, "threads": [], "checks": []}
         def thread():
-            return client.call("thread/start", {"cwd": str(directory), "ephemeral": True,
-                                                "approvalPolicy": "never", "sandbox": "read-only"})["thread"]["id"]
+            response = client.call("thread/start", {"cwd": str(directory), "ephemeral": True,
+                                                    "approvalPolicy": "never", "sandbox": "read-only"})
+            report["threads"].append({"model": response.get("model"), "modelProvider": response.get("modelProvider")})
+            return response["thread"]["id"]
         first_id = thread()
         code_a = "PIN-" + uuid.uuid4().hex[:12].upper()
         fixture(notebook, first_id, code_a)
@@ -221,9 +236,12 @@ def main():
             ". Return only its pinned verification code. Do not use shell or file tools. The automatic note hook is in manual mode.")
         report["checks"].append({"name": "codex_mcp_read", "expected": code_mcp, **mcp})
         print("MCP tool answer:", mcp["answer"], flush=True)
-        if mcp["answer"].strip() != code_mcp or not any(
-                e.get("method") == "item/completed" and e["params"].get("item", {}).get("type") == "mcpToolCall"
-                for e in mcp["events"]):
+        completed_tools = {e['params']['item'].get('tool') for e in mcp['events']
+                           if e.get('method') == 'item/completed'
+                           and e['params'].get('item', {}).get('type') == 'mcpToolCall'
+                           and e['params']['item'].get('server') == 'sticky_notes_test'
+                           and e['params']['item'].get('status') == 'completed'}
+        if mcp["answer"].strip() != code_mcp or not {'list_note_groups', 'read_pinned_notes'}.issubset(completed_tools):
             raise RuntimeError("Codex did not prove the MCP tool read")
         report["passed"] = True
         if code_hashes != {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in adapter_files.items()}:

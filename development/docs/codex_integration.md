@@ -2,6 +2,14 @@
 
 This page distinguishes implementation, local tests, and live-host evidence. A fresh clone has no installed integration or local evidence receipt. Follow [SETUP.md](../../docs/SETUP.md).
 
+## November 15, 2026 update
+
+The four live fixture checks passed again with Codex `0.169.0-alpha.11.1` and resolved
+model `gpt-6-astra`, low requested effort. The run verified isolation from other hooks
+before starting model turns. See [shareable live evidence](../../results/live-smoke/README.md)
+and the [local delivery evaluation](../../results/engineering/README.md). These do not
+establish native UI click-through, a successful coding demo, or compaction recovery.
+
 ## Live evidence recorded during development
 
 The original Codex checks ran in October 2026 using CLI `0.162.0-alpha.17.2` with an existing ChatGPT login. These results are historical observations, not a claim of compatibility with every current release.

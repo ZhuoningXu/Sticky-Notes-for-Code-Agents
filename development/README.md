@@ -23,7 +23,9 @@ Run from the repository root. The core suite requires macOS, Swift tools 5.9+, a
 bash scripts/check.sh --core
 ```
 
-This runs hook/title/setup tests, builds the native app, runs Swift self-checks, compares native/Python payloads, and exercises the local demo with temporary fixture data. It does not register hooks or invoke a model.
+This runs hook/title/setup and evaluation/export/isolation tests, builds the native app, runs Swift self-checks, compares native/Python payloads, and exercises the local demo with temporary fixture data. It does not register hooks or invoke a model.
+
+Run `python3 experiments/evaluate.py --output development/.runs/evaluation` from the repository root for the separate 95-invocation engineering evaluation. Methods, baselines, data and shared results are in the [evaluation guide](../experiments/README.md). Costs and tested versions are in [resources](../docs/RESOURCES.md).
 
 For all adapters, prepare Python 3.12 and Node.js 20+ with npm:
 

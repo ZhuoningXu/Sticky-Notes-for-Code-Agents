@@ -5,6 +5,12 @@ pausing, and recovering notes. This is an engineering workflow demo, not a memor
 benchmark or a claim of improvement over another agent. Real compaction experiments
 are deferred.
 
+Use the [live acceptance record](../docs/LIVE_DEMO_CHECKLIST.md) during rehearsal.
+It is deliberately unfilled until the actual UI/coding steps are observed. The
+[engineering evaluation](../experiments/README.md) and [live fixture checks](../results/live-smoke/README.md)
+provide separate, reproducible evidence. See [resources/costs](../docs/RESOURCES.md)
+before preparing account access for the live coding turn.
+
 ## Rehearse local behavior
 
 From the repository root:

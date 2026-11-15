@@ -13,6 +13,8 @@ open "development/.cache/native-prototype/Sticky Notes.app" --args --data-direct
 
 Keep the app open during the connection steps. It creates the notebook and imports registered sessions. Its initial mode is Manual. Add, edit, merge/split, and Copy work without agent integration.
 
+See [resources and costs](RESOURCES.md) for workflow-specific requirements, tested versions, account usage and placeholder settings. The editor and local evaluation require no API key or model calls.
+
 Use one app process per notebook and keep the checkout at a stable path. The smoke runner uses this checkout for isolated verification. The installer can scope hooks to another working repository while keeping its source, data, and backups here. One repository scope is configured per installation.
 
 ## 2. Prepare Python and Codex
@@ -24,7 +26,7 @@ The full Codex setup additionally needs:
 - A logged-in local Codex installation supporting the app-server and hooks contracts.
 - Model quota for the opt-in live smoke test.
 
-The original live integration used Codex CLI `0.162.0-alpha.17.2` in October 2026. That result does not certify newer versions. Check your version and rerun the smoke test.
+The original live integration used Codex CLI `0.162.0-alpha.17.2` in October 2026. The four fixture checks were rerun on `0.169.0-alpha.11.1` on November 15, 2026; see the [recorded live result](../results/live-smoke/README.md). These observations do not certify every release. Check your version and rerun the smoke test.
 
 Set the executable for this terminal session. Use the path reported by `command -v codex`, or the desktop layout used during development:
 
@@ -69,6 +71,8 @@ python3 development/spikes/codex_smoke.py --mode smoke \
 ```
 
 The checks cover initial delivery, a changed note, global pause in a fresh thread, and a model-driven MCP read. Success writes `report.json` with `passed:true`, expected results, adapter source hashes, and a verification timestamp.
+
+The runner disables other hooks only in its temporary process configuration, using the current reviewed inventory. It checks again that only the fixture hooks are enabled/trusted before starting a model turn. If installed hooks change after inspection, repeat inspection and review; do not bypass a failed isolation check. A shareable summary can be generated with the [allowlisted exporter](../experiments/README.md#live-codex-smoke-evidence), while raw reports remain local.
 
 This does not test real compaction or native draft insertion. Do not edit the report or copy another machine's report to bypass checks. If hook source changes, generate new live evidence.
 

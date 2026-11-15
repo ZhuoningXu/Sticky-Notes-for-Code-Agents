@@ -21,6 +21,9 @@ Write one requirement per note, change it when the task changes, and keep separa
 | Try the editor without an agent | [Quick start](#quick-start-local-app) |
 | Follow the illustrated walkthrough | [Daily use](#daily-use) |
 | Run the engineering demo | [Demo walkthrough](demo/README.md) |
+| Reproduce engineering evaluation | [Methods and commands](experiments/README.md) · [Results](results/engineering/README.md) |
+| Check course repository requirements | [Rubric audit and remaining items](docs/REPOSITORY_RUBRIC.md) |
+| Check resources and account costs | [Resources and configuration](docs/RESOURCES.md) |
 | Set up Codex automatic delivery | [Installation guide](docs/SETUP.md) |
 | Understand each button | [Daily use](#daily-use) |
 | Diagnose missing groups or notes | [Troubleshooting](#troubleshooting) |
@@ -173,7 +176,19 @@ Default storage is `development/.data/native-ui-prototype/notebook.json`. The ap
 
 The app does not capture the full composer or copy chat histories. Title sync requests metadata only. Hook audits contain identifiers, hashes, sizes, timestamps, and outcomes; recovery snapshots contain the note text. MCP clients can list all groups in the configured notebook, so use a dedicated notebook when needed.
 
-Notes, snapshots, logs, config backups, virtual environments, build products, and host settings are excluded from Git. Raw live-model reports are local-only. Do not commit them when sharing a reproduction.
+User notes, snapshots, raw logs, config backups, virtual environments, build products, and host settings are excluded from Git. Raw live-model reports are local-only. The shared results contain invented scenario outputs and allowlisted live fixture codes, without raw host events or real conversation IDs.
+
+## Reproduce the engineering results
+
+```sh
+python3 experiments/evaluate.py --output development/.runs/evaluation
+```
+
+The [recorded evaluation](results/engineering/README.md) runs 19 synthetic scenarios five times. All 95 automatic-hook invocations met their expected outputs/statuses, including deliberate skip/block cases. Automatic delivery matched all 35 nonempty current-note payloads, as did an ideal manual refresh baseline. This measures fresh note delivery, not improved model memory or coding success. The manual baseline assumes correct copy/paste; it is not a user study.
+
+[Four real Codex fixture checks](results/live-smoke/README.md) also passed on November 15, 2026: initial delivery, changed notes, pause in a fresh chat, and MCP list/read. The report records the client/model, prompts and safe synthetic outputs. Native UI rehearsal and the full coding demo remain separate acceptance work. No real context-compaction experiment was run.
+
+See [evaluation methods](experiments/README.md), [data provenance](data/README.md), [resources/costs](docs/RESOURCES.md), and [TA feedback response](docs/TA_FEEDBACK.md).
 
 ## Repository layout
 
@@ -182,6 +197,9 @@ README.md                          Product status and daily usage
 docs/SETUP.md                      Fresh installation and removal
 scripts/check.sh                   Local checks without model calls
 demo/                              Starter task, local smoke runner, live walkthrough
+experiments/                       Scenario data, evaluator, analysis and safe live export
+results/                           Shared synthetic and live fixture evidence
+data/README.md                     Fixture provenance and preparation
 development/
   macos/                          SwiftUI + AppKit app
   integrations/
@@ -197,7 +215,7 @@ Earlier course proposals, research notes, PDFs, and abandoned designs are kept o
 
 ## Current scope and research status
 
-The current milestone focuses on the engineering workflow: connection, editing/recovery, observable delivery, and a reproducible demo. Real compaction experiments are deferred. The [demo guide](demo/README.md) separates synthetic local checks from a live coding walkthrough.
+The current milestone focuses on the engineering workflow: connection, editing/recovery, observable delivery, and a reproducible demo. Real compaction experiments are deferred. The [demo guide](demo/README.md) separates synthetic local checks from a live coding walkthrough. The [repository audit](docs/REPOSITORY_RUBRIC.md) maps implemented artifacts and remaining acceptance work to the course requirements.
 
 The optional later study starts with a pilot, then approximately 40 repository coding tasks comparing default host memory, explicitly refreshed Markdown, and the note workflow. Metrics include current-rule compliance, outdated-rule errors, executable task success, and cost.
 

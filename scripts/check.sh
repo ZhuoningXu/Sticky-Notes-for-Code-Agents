@@ -19,6 +19,7 @@ if [[ "$MODE" == "--all" ]]; then
   command -v npm >/dev/null
 fi
 python3 -m unittest discover -s development/integrations/codex/tests -v
+python3 -m unittest discover -s experiments/tests -v
 bash development/macos/build.sh
 development/.cache/native-prototype/build/debug/StickyNotesPrototype --self-check \
   --data-directory "$TASK_ROOT/development/.runs/native-checks"

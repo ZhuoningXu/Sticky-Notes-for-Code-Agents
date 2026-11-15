@@ -1,5 +1,41 @@
 # Engineering verification
 
+## November 15, 2026 repository audit
+
+The existing full local suite passed again. The evaluation/scoring, safe-export and
+live-test-isolation tests subsequently passed as an 18-test suite. Combined local
+coverage is **160 tests/checks** (the previous 142 plus those 18), separate from the
+95-invocation engineering evaluation and the four real Codex model turns below.
+
+| Check | Observed result | Scope |
+| --- | --- | --- |
+| Existing native and adapter suites | Passed | Same 142 checks listed in the earlier record. |
+| New evaluation/export/isolation tests | 18 passed | Reject misleading scores, raw/unrelated export data and non-isolated live tests. |
+| Engineering evaluation | 95 / 95 expected outcomes | 19 synthetic scenarios x 5 repeats; no model or compaction event. |
+| Analysis replay | Identical JSON metrics/observations | Regenerated summaries from the committed recorded rows. |
+| Clean source-copy build/core suite | Passed, 126 checks | Copied only distributable source into a new directory; no build cache, notebook, receipt or host settings copied. Used the same machine's toolchain. |
+| Live Codex fixture smoke | 4 / 4 passed | Initial note, revision, fresh-thread pause and explicit fixture MCP list/read. |
+
+The live run used Codex `0.169.0-alpha.11.1`, resolved model `gpt-6-astra` and low
+requested effort. It verified that only fixture hooks were enabled in the temporary
+test process; persistent host settings were not changed. See [live evidence](../results/live-smoke/README.md)
+and [engineering results](../results/engineering/README.md) for outputs and limits.
+
+The smoke helper now derives isolation from the current hook inventory, rather than
+positions in an old installation receipt. An earlier attempt exposed that weakness
+and is excluded from the shared live result. No test groups were imported into the
+real notebook. Only the corrected, verified-isolated run is reported above.
+
+Full native UI click-through, the actual coding walkthrough and installation on
+another machine remain pending. There was no real compaction experiment. The
+[rubric audit](REPOSITORY_RUBRIC.md) maps these limits to the requested deliverables.
+
+The clean-copy check ran `bash scripts/check.sh --core` from that copy. It establishes
+that the core command does not depend on the development notebook or existing build
+products; it does not establish a new user's account setup or a fresh-machine install.
+
+## November 7, 2026 implementation checks
+
 Recorded on November 7, 2026 for the connection, delivery-details and edit-recovery update.
 
 | Check | Result | What it establishes |
