@@ -5,6 +5,12 @@ pausing, and recovering notes. This is an engineering workflow demo, not a memor
 benchmark or a claim of improvement over another agent. Real compaction experiments
 are deferred.
 
+**For the verified desktop recording route, use [Claude Desktop](CLAUDE_RECORDING.md).**
+Its [December 3 rehearsal](../results/claude-demo/README.md) completed native Insert,
+actual coding, seven passing tests, note revisions, pause/resume, history recovery,
+and OS Copy/Paste. The Codex instructions below use automatic hooks; Claude uses
+an explicit Insert click followed by user review and Send.
+
 **December 3 observation:** the native-note → installed-hook → real coding → tests
 path passed. The [recorded rehearsal](../results/native-coding/README.md) separates
 observed steps from incomplete UI controls. A [six-run delivery comparison](../results/delivery-pilot/README.md)

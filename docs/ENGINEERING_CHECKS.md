@@ -1,5 +1,26 @@
 # Engineering verification
 
+## December 3, 2026 Claude Desktop rehearsal
+
+The [native Claude workflow](../results/claude-demo/README.md) completed with a real
+desktop session: explicit connection, draft Insert without sending, duplicate
+protection, coding and seven independently passing tests, updated requirements,
+pause/resume, delete/restore history, and actual OS Copy/Paste. Tests and task files
+retained their starter hashes. The [recording script](../demo/CLAUDE_RECORDING.md)
+contains the exact repeatable procedure.
+
+`claude plugin validate` passed on installed Claude Code **2.1.273** after fixing
+the unsupported lifecycle event and helper placement rejected by the host's
+capability analysis. All **19** mocked bridge tests passed, including the added
+`classic.SessionEnd` regression. The complete `bash scripts/check.sh --all` then
+passed with **161 local tests/checks**, including native build and both probe
+build/test suites. This count excludes the seven live coding acceptance tests.
+
+Claude Insert uses Mods APIs; it is not automatic per-turn injection or MCP. The
+Copy/Paste versus Insert comparison records real draft behavior and action counts,
+not human speed or an accuracy gain. No compaction experiment was run. The dated
+Codex rehearsal below is a separate, earlier result with its original UI limits.
+
 ## December 3, 2026 coding rehearsal
 
 `bash scripts/check.sh --all` passed again: the existing 160 local checks remain

@@ -2,6 +2,15 @@
 
 This page distinguishes implementation, local tests, and live-host evidence. A fresh clone has no installed integration or local evidence receipt. Follow [SETUP.md](../../docs/SETUP.md).
 
+## December 3, 2026 update
+
+The [Codex coding pilot](../../results/delivery-pilot/README.md) passed through the
+app-server API. The [Claude Desktop rehearsal](../../results/claude-demo/README.md)
+then completed real native Insert, code changes and seven passing tests, updated
+notes, pause/resume, history recovery, duplicate protection and OS Copy/Paste.
+These are separate delivery paths: Codex automatic hooks versus Claude explicit
+draft insertion. The earlier fixture checks below retain their original scope.
+
 ## November 15, 2026 update
 
 The four live fixture checks passed again with Codex `0.169.0-alpha.11.1` and resolved
@@ -44,7 +53,7 @@ Run `bash scripts/check.sh --all` after preparing dependencies. Check the output
 
 - **Real compaction recovery:** restoration is implemented and unit-tested. A real note-bearing compaction/continuation has not been validated. This experiment is deferred from the current engineering milestone.
 - **Codex native Insert:** not connected. The separate probe still needs a real host capability/draft/no-turn check.
-- **Claude Code:** source and mocked tests only; no live-host integration result and no automatic Claude injection adapter.
+- **Claude Code:** Desktop draft insertion is verified with v0.2.0. Automatic injection and terminal/VS Code composers remain unavailable or unverified.
 - **Sidebar following:** unavailable. Submission-driven following cannot identify a chat before sending.
 - **Repository scope:** choosing an external working repository is supported by the installer, connection helper and native setup controls, with isolated local tests. A fresh live host run against that new scope is still required on the target machine. Projectless and out-of-scope chats are ignored.
 - **Research effectiveness:** no repository-task experiment has established a memory benefit.

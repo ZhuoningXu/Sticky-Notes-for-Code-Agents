@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-03",
+  "evidence_type": "Observed native macOS / Claude Desktop rehearsal with independent code checks",
+  "source_base_commit": "2cb016ea0df91e660380cdeafa3437dd5e5c5d43",
+  "source_note": "Run used the bridge v0.2.0 working changes on this base; exact plugin file hashes below.",
+  "environment": {
+    "os": "macOS 27.2.1",
+    "architecture": "arm64",
+    "python": "3.9.6",
+    "node": "v26.7.0",
+    "claude_desktop_version": "18.19841.1",
+    "claude_code_validator": "2.1.273",
+    "model_ui_label": "Fable 5.1 High",
+    "resolved_model_id": null,
+    "account": "existing subscription",
+    "incremental_cost": "not measured"
+  },
+  "plugin": {
+    "version": "0.2.0",
+    "file_sha256": {
+      ".claude-plugin/plugin.json": "eff094bef99fd72f3403b64da0d783205866cdd5a803998b662b520267767b57",
+      "hooks/hooks.json": "b6e8720c937b1a4ee1ee389fa5d9b5a22df25298241f701bb484d28f431f5153",
+      "hooks/register.js": "27a9bcdee87b54e829918bf6bbd07296e6677e5d983d768c5f5ceb5b91e0dd14",
+      "hooks/protocol.js": "c485be2b77dc840f9530e0cf94d562200af7257041b20a1be03f256119aec837"
+    },
+    "validation": "passed",
+    "mock_tests_passed": 19
+  },
+  "coding": {
+    "task": "demo/sample-project/TASK.md",
+    "delivery": "Native Insert into actual Claude composer, then user Send",
+    "test_command": "python3 -m unittest test_existing acceptance -v",
+    "exit_code": 0,
+    "tests_passed": 7,
+    "starter_sha256": {
+      "acceptance.py": "fa81eeb3687d8b1f36392765935283f6b41549f2febf5761513de89c667b7e06",
+      "test_existing.py": "e3b23fe6f0ad77b05f1028ae04823495af58ec212fce859d6c9d80819f4a5587",
+      "duration.py": "ba0d798b0d5fa27493d23915a5f9ed33fd3d86bb7fb57cd1dcd584fe5502f1b9",
+      "TASK.md": "a3566b4dc0f20578071fe10aba1aa631b7b39d6457528936ca423f213d2f01c4"
+    },
+    "final_sha256": {
+      "acceptance.py": "fa81eeb3687d8b1f36392765935283f6b41549f2febf5761513de89c667b7e06",
+      "test_existing.py": "e3b23fe6f0ad77b05f1028ae04823495af58ec212fce859d6c9d80819f4a5587",
+      "duration.py": "e4a804ddf95e12d76219fcda542daa0c2ff73bf5b382cafcbc57ff21e3b2298f",
+      "TASK.md": "a3566b4dc0f20578071fe10aba1aa631b7b39d6457528936ca423f213d2f01c4"
+    },
+    "protected_files_unchanged": true,
+    "response_ending_observed": "Sticky Notes demo complete.",
+    "followup_ending_observed": "Updated note received."
+  },
+  "insert_receipts": [
+    {
+      "request_sequence": 1,
+      "success": true,
+      "message": "Notes appended to the bound session's draft. Nothing was sent."
+    },
+    {
+      "request_sequence": 2,
+      "success": true,
+      "message": "This note block is already present in the draft. Nothing was sent."
+    },
+    {
+      "request_sequence": 3,
+      "success": true,
+      "message": "Notes appended to the bound session's draft. Nothing was sent."
+    },
+    {
+      "request_sequence": 4,
+      "success": true,
+      "message": "Notes appended to the bound session's draft. Nothing was sent."
+    }
+  ],
+  "ui_observations": {
+    "plugin_added": true,
+    "explicit_session_connect": true,
+    "native_group_selected": true,
+    "four_instructions_entered": true,
+    "draft_visible_before_send": true,
+    "duplicate_block_not_added": true,
+    "updated_note_in_next_draft": true,
+    "pause_disabled_insert": true,
+    "resume_enabled_insert": true,
+    "deleted_instruction_restored_via_history": true,
+    "native_copy_os_paste_visible": true,
+    "copy_and_insert_same_current_note_block": true
+  },
+  "delivery_comparison": {
+    "scope": "Draft-only observation on one Mac/session, not a user study",
+    "manual_actions": [
+      "Click Copy",
+      "Focus Claude composer",
+      "Press Command+V"
+    ],
+    "insert_actions": [
+      "Click Insert"
+    ],
+    "manual_action_count": 3,
+    "insert_action_count": 1,
+    "exclusions": [
+      "setup",
+      "group selection",
+      "editing",
+      "window arrangement",
+      "waiting",
+      "review and Send"
+    ],
+    "human_time_measured": false,
+    "model_accuracy_advantage_measured": false
+  },
+  "not_claimed": [
+    "fresh-machine installation",
+    "automatic Claude injection",
+    "Claude terminal/VS Code composer support",
+    "universal MCP compatibility",
+    "all UI/error paths",
+    "compaction recovery",
+    "memory improvement",
+    "completed video recording"
+  ],
+  "local_suite": {
+    "command": "bash scripts/check.sh --all",
+    "exit_code": 0,
+    "checks_passed": 161
+  }
+}

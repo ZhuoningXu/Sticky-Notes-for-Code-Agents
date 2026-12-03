@@ -55,6 +55,7 @@ async function harness({ initialDraft = "Task details.\n", filled = true } = {})
   return {
     $, files, receipts, calls, statuses, key, command,
     connect: () => dispatch("sticky-connect"), disconnect: () => dispatch("sticky-disconnect"),
+    end: () => events.get("classic.SessionEnd")($, {}, async e => e),
     tick: () => timers[0](),
     send: data => files.set(`${DIRECTORY}/commands/${key}.json`, JSON.stringify(data)),
     result: () => { const value = files.get(`${DIRECTORY}/results/${REQUEST}.json`); return value ? JSON.parse(value) : undefined; },
@@ -129,6 +130,14 @@ test("Disconnect publishes attached=false and prevents further inserts", async (
   const h = await harness(); await h.connect(); await h.disconnect();
   assert.equal(h.heartbeat().attached, false);
   h.send(h.command()); await h.tick(); assert.equal(h.calls.length, 0);
+});
+
+test("the installed engine's classic SessionEnd detaches the bridge", async () => {
+  const h = await harness(); await h.connect();
+  await h.end();
+  assert.equal(h.heartbeat().attached, false);
+  h.send(h.command()); await h.tick();
+  assert.equal(h.calls.length, 0);
 });
 
 test("a session change disconnects instead of following a different chat", async () => {

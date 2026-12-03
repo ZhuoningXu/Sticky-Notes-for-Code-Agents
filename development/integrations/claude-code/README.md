@@ -2,7 +2,30 @@
 
 This is a reviewable Claude Code **Mods plugin** for the native macOS Sticky Notes prototype. It connects only after a user runs **Connect** in that exact Claude session. Native Insert requests append a marked note block to that session's composer. They never submit a prompt or call a model.
 
-**Status:** protocol and mocked runtime tests only. No live Claude Code host validation was recorded during development, so plugin loading, `claude plugin validate`, and the real CLI/Desktop/VS Code composers have **not** been integration-tested. Do not label the adapter as verified host support yet.
+**Status (December 3, 2026):** version 0.2.0 passes the installed Claude Code
+2.1.273 engine's `claude plugin validate` and 19 mocked runtime tests. Validation
+exposed two loading problems in 0.1.0: an unsupported `session.end` event and
+capability helpers nested inside `register`. The adapter now uses
+`classic.SessionEnd` and top-level helpers with per-registration connection state.
+The plugin was then installed in Claude Desktop and tested with the native app:
+explicit connection, Insert into the actual draft without sending, duplicate
+protection, a real coding turn with all seven tests passing, updated instructions,
+pause/resume, history restoration, and OS Copy/Paste all passed the observed steps.
+See the [live result](../../../results/claude-demo/README.md) and
+[recording walkthrough](../../../demo/CLAUDE_RECORDING.md). Terminal and VS Code
+composers remain unverified. Automatic Claude injection is not implemented.
+
+Create a local upload archive from the repository root:
+
+```sh
+python3 scripts/package_claude_plugin.py
+```
+
+The ZIP contains only the plugin manifest, hook configuration and two JavaScript
+source files. It contains no notebook, conversation history, credentials or logs.
+Packaging does not install or upload anything. Claude Desktop's **Plugins → Add →
+Upload plugin** sends that source archive to the user's Claude workspace; review
+that destination before uploading a private plugin.
 
 ## Runtime and transport
 
@@ -14,6 +37,12 @@ This is a reviewable Claude Code **Mods plugin** for the native macOS Sticky Not
 - Each session has one command slot. The native app must wait for a result or expiry before replacing that slot.
 
 ## Explicit Connect steps
+
+For the verified **Claude Desktop** route, upload the archive through **Plugins →
+Add → Upload plugin**, confirm **Sticky Notes Bridge v0.2.0** is added, then start a
+new Code session with the demo folder selected. Existing sessions do not necessarily
+load a newly added plugin. Follow the desktop [walkthrough](../../../demo/CLAUDE_RECORDING.md).
+The CLI route below is a configuration option; its composer was not live-tested.
 
 1. Build and open the native app with the prototype data directory. Leave its integration bridge enabled.
 2. On a machine with a compatible Claude Code Mods release, start a **test** interactive session from the chosen repository:

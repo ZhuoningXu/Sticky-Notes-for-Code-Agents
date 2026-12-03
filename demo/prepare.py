@@ -20,10 +20,10 @@ def main():
                     ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
     repo = target / 'repository'
     print('Fresh coding workspace: ' + str(repo))
-    print('Open a new Codex chat with this working directory, then connect that exact chat in Sticky Notes.')
+    print('Open a new Codex or Claude Code chat with this working directory, then connect that exact chat in Sticky Notes.')
     print('Baseline: cd ' + shlex.quote(str(repo)) + ' && python3 -m unittest test_existing -v')
     print('After the task: python3 -m unittest test_existing acceptance -v')
-    print('The acceptance tests intentionally fail before implementation. See demo/README.md for the full walkthrough.')
+    print('The acceptance tests intentionally fail before implementation. See demo/README.md or demo/CLAUDE_RECORDING.md.')
 
 
 if __name__ == '__main__': main()

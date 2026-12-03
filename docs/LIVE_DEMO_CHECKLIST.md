@@ -1,5 +1,11 @@
 # Live demo acceptance record
 
+The [Claude Desktop recording route](../demo/CLAUDE_RECORDING.md) now has a
+[completed observed rehearsal](../results/claude-demo/README.md), including actual
+Insert, coding/tests, updates, pause/resume, history and OS Copy/Paste. The template
+below is specifically for the **Codex automatic-hook** workflow; Claude results
+do not automatically check off Codex-only items.
+
 The [December 3 rehearsal record](../results/native-coding/README.md) contains
 actual results, including the successful coding path and the remaining UI steps.
 It does not turn the unchecked template below into observed passes.

@@ -12,7 +12,7 @@ is a mapping of evidence and gaps, not a prediction of the grade.
 | --- | --- | --- |
 | Modular, readable runnable application | [Native app](../development/macos/README.md), separate hooks/MCP, [architecture](../development/docs/integration_design.md) | Implemented; actual app and shared integration code are included. |
 | Interfaces and design choices documented | [Architecture](../development/docs/integration_design.md), adapter READMEs, [setup](SETUP.md) | Covers binding, immutable turn snapshots, gates, history, scope and protocol boundaries. |
-| Unit/integration/smoke tests | [Test runner](../scripts/check.sh), [verification](ENGINEERING_CHECKS.md), [demo](../demo/README.md) | Local suites and live fixture integration have evidence; full current UI click-through is pending. |
+| Unit/integration/smoke tests | [Test runner](../scripts/check.sh), [verification](ENGINEERING_CHECKS.md), [Claude rehearsal](../results/claude-demo/README.md) | Local suites, real integrations and the Claude desktop demo have evidence. This does not test every UI/error path. |
 | Invalid inputs and failures | [Guard evaluation](../experiments/README.md#failure-cases-and-interpretation) | Includes pause, scope, unbound, oversized, malformed and ambiguous inputs. |
 
 ## Experiment results and data (5%)
@@ -28,8 +28,9 @@ is a mapping of evidence and gaps, not a prediction of the grade.
 The engineering evaluation supports a bounded claim about delivery and controls.
 It does not establish better model memory, a measured human time saving or better
 coding success. No real compaction experiment is required for this chosen milestone.
-A small observed Copy/Paste-versus-Automatic task comparison would strengthen evidence
-of user benefit; the analytical operation count is not a substitute for observed usage.
+The [Claude UI comparison](../results/claude-demo/README.md) observed actual Copy →
+focus → Paste and one-click Insert producing the same draft block. This supplements
+the six-run Codex comparison; it is not a human timing study or evidence of accuracy gains.
 
 ## Step-by-step tutorial (5%)
 
@@ -38,16 +39,16 @@ of user benefit; the analytical operation count is not a substitute for observed
 | Prerequisites, dependencies, costs, settings | [Resources](RESOURCES.md), [setup](SETUP.md), pinned dependency files | Included; no secrets or fictitious API key requirement. |
 | Build, launch, demo and experiment commands | [README](../README.md), [demo](../demo/README.md), [evaluation](../experiments/README.md) | Local commands tested; a clean source-copy check is recorded in verification. A different machine remains untested. |
 | Inputs, steps and expected outputs | Demo starter/TASK/tests, illustrated README, scenario reports | Included. Starter acceptance tests intentionally fail until implemented. |
-| Troubleshooting, limits and recovery | [Troubleshooting](../README.md#troubleshooting), [setup/recovery](SETUP.md), [live checklist](LIVE_DEMO_CHECKLIST.md) | Included; latest Connection/Details screenshots and full UI rehearsal still pending. |
+| Troubleshooting, limits and recovery | [Troubleshooting](../README.md#troubleshooting), [Claude recording guide](../demo/CLAUDE_RECORDING.md), [live checklist](LIVE_DEMO_CHECKLIST.md) | Included; Claude pause and delete/restore were observed. Additional screenshots and Codex-specific UI coverage can still improve the tutorial. |
 
 ## Items still requiring observed results or course action
 
-1. Finish the remaining UI controls in the [acceptance record](LIVE_DEMO_CHECKLIST.md).
-   The [native-note coding path](../results/native-coding/README.md) passed, but
-   Details/history/pause UI steps and actual OS paste were not completed after
-   interface-control failures. The coding pilot is not a human interaction study.
-2. Rehearse the short live presentation; optionally record the working system as a
-   clearly labeled backup. This belongs mainly to the separate demo component.
+1. Record/present the [verified Claude workflow](../demo/CLAUDE_RECORDING.md).
+   Its native editing, Insert, coding/tests, history, pause and OS paste have been
+   observed. The recording itself has not been created.
+2. If presenting Codex-specific Details/hook controls, finish its separate
+   [acceptance record](LIVE_DEMO_CHECKLIST.md). Do not substitute Claude Insert
+   evidence for automatic Codex context delivery or claim a human timing study.
 3. Test setup on the teammate's machine if available; record issues rather than claiming
    a clean source-copy build is a fresh-machine installation.
 4. Ensure the instructors/TAs can access the private repository and submit the exact

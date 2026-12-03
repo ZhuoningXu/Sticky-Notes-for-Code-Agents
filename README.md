@@ -10,7 +10,7 @@ Write one requirement per note, change it when the task changes, and keep separa
 
 *The screenshots below show the earlier editor layout with example local groups in Manual mode; the current build also includes Connection, Details, and recovery history. These groups are not bound to real chats. The purple badge is a macOS capture indicator, not an app control.*
 
-**Status: course-project prototype.** The native app and Codex submission integration work. Claude Code support is an experimental draft adapter. This is a source distribution, not a one-click plugin installation. Cloning the repository does not connect it to an agent or install hooks.
+**Status: course-project prototype.** The native app, Codex submission integration, and Claude Desktop draft insertion have live evidence. The [Claude recording workflow](demo/CLAUDE_RECORDING.md) passed with actual code changes and seven passing tests. This is a source distribution with a packageable Claude plugin, not a one-click installation. Cloning does not connect an agent or install hooks.
 
 **Important limitation:** the app cannot detect which chat you click in the Codex sidebar. For **switch chat → edit notes → send message**, select the matching group in Sticky Notes manually. The optional **Follow latest Codex message** feature switches only after a message is submitted; it does not solve pre-submit chat following.
 
@@ -21,6 +21,7 @@ Write one requirement per note, change it when the task changes, and keep separa
 | Try the editor without an agent | [Quick start](#quick-start-local-app) |
 | Follow the illustrated walkthrough | [Daily use](#daily-use) |
 | Run the engineering demo | [Demo walkthrough](demo/README.md) |
+| Record the verified Claude Desktop workflow | [Recording script](demo/CLAUDE_RECORDING.md) · [Actual results](results/claude-demo/README.md) |
 | Reproduce engineering evaluation | [Methods and commands](experiments/README.md) · [Results](results/engineering/README.md) |
 | Check course repository requirements | [Rubric audit and remaining items](docs/REPOSITORY_RUBRIC.md) |
 | Check resources and account costs | [Resources and configuration](docs/RESOURCES.md) |
@@ -40,7 +41,7 @@ Write one requirement per note, change it when the task changes, and keep separa
 | Instruction editing | Add, edit, delete, merge selected entries, split by nonempty lines. No model calls. |
 | Persistence | Local JSON; corrupt or unsupported data stops editing instead of being overwritten. |
 | Edit recovery | Up to 20 snapshots / 256 KiB per group; restore previous instructions through Details. |
-| Delivery details | Live UTF-8 byte count, next-submission preview, exact active-turn snapshot, and recent hook outcome. |
+| Delivery details | Codex UTF-8 byte count, next-submission preview, exact active-turn snapshot, and recent hook outcome. History also works for Claude groups. |
 | Connection setup | Choose a working repository, check local configuration, and copy explicit setup/binding commands. |
 | Per-chat groups | Explicit host/session bindings. Manually created groups start unbound. |
 | Pause controls | Global and per-group switches stop delivery without deleting notes. |
@@ -52,7 +53,7 @@ Write one requirement per note, change it when the task changes, and keep separa
 | Read-only MCP | Implemented and tested with a real Codex client; lists groups and reads an explicit UUID. Does not force loading. |
 | Compaction recovery | Implemented and unit-tested; note-bearing recovery during real compaction remains unverified. |
 | Codex Insert | Native draft insertion is not connected. Use Copy or Automatic. A separate probe is experimental. |
-| Claude Code Insert | Mod source and mocked tests exist; no live-host validation. Automatic Claude injection is not implemented. |
+| Claude Code Insert | Mods bridge v0.2.0 verified in Claude Desktop: explicit connect, draft append, duplicate protection, and real coding. Terminal/VS Code composers unverified. Automatic Claude injection is not implemented. |
 
 AI organization/compression, full prompt capture, sidebar selection tracking, automatic cross-project discovery, a shared database service, and the repository-task evaluation are **not implemented**. The project does not guarantee that a model will obey every note.
 
@@ -123,7 +124,7 @@ The footer displays the complete automatic block size. Click **Details** to comp
 
 The complete automatic block is limited to **2,000 UTF-8 bytes including its wrapper**. This is not a character or token limit; non-ASCII text uses more bytes. Oversized or invalid enabled notes produce an error rather than silent truncation.
 
-**Insert** is a separate draft action. Codex hooks cannot edit the composer. The Claude bridge and Codex UI probe are experimental; neither establishes working native Codex Insert support.
+**Insert** is a separate draft action. The [Claude Desktop bridge](demo/CLAUDE_RECORDING.md) appends notes to the explicitly connected session's draft; you review and send. Repeating an identical block does not duplicate it. If an older version is still in the draft, remove that block before inserting updated notes. It does not automatically add notes to every Claude turn. Codex hooks cannot edit the composer; native Codex Insert remains unavailable.
 
 ### 4. Pause or change notes
 
@@ -145,7 +146,8 @@ Native macOS app
     ▼
 notebook.json
     ├── Codex hook → exact session lookup → turn snapshot → host context
-    └── read-only MCP → list groups → read an explicit group UUID
+    ├── read-only MCP → list groups → read an explicit group UUID
+    └── native Insert → local bridge → Claude Mods → bound session's draft
 ```
 
 MCP makes notes available as tools; a client must call them. Hooks provide automatic context at supported lifecycle events. A successful save, MCP read, or hook output is not proof of model compliance.
@@ -162,7 +164,7 @@ The default scope is this checkout. **Settings → Connection** lets you choose 
 | Another project is ignored | Expected with project-scoped hooks. App focus does not change the configured scope. |
 | Saved notes were not applied | Check binding, both switches, Automatic mode, and the next submission's hook status. |
 | No live adapter while Codex is idle | Hook registration is not a continuous draft heartbeat. This alone does not mean hooks are uninstalled. |
-| Insert unavailable | Codex native draft insertion is not connected. Use Copy or Automatic. |
+| Insert unavailable | For Codex, use Copy or Automatic. For Claude, install the bridge, explicitly connect this session, select its group, and enable global/group delivery. |
 | Oversized notes | Use the live byte count and Details preview; shorten the full block to fit 2,000 UTF-8 bytes. |
 | Custom name does not update | Use Settings → Conversations → Use Codex title. Unknown titles retain a short ID. |
 | Editing stopped after a file error | Preserve the original notebook and inspect the error; do not replace it with an empty file. |
@@ -172,7 +174,7 @@ See [SETUP.md](docs/SETUP.md) for setup failures, custom paths, and removal.
 
 ## Data and privacy
 
-Default storage is `development/.data/native-ui-prototype/notebook.json`. The app is its only writer; hooks and MCP read saved data. Notes are sent to the configured model host when automatic delivery or an MCP read is used.
+Default storage is `development/.data/native-ui-prototype/notebook.json`. The app is its only writer; hooks and MCP read saved data. Notes are sent to the configured model host when automatic delivery or an MCP read is used. Claude Insert puts notes into the host's draft; the user controls submission. Installing the Claude plugin through Upload sends its four source files to the user's Claude workspace, without notebook data or credentials.
 
 The app does not capture the full composer or copy chat histories. Title sync requests metadata only. Hook audits contain identifiers, hashes, sizes, timestamps, and outcomes; recovery snapshots contain the note text. MCP clients can list all groups in the configured notebook, so use a dedicated notebook when needed.
 
@@ -189,6 +191,8 @@ The [recorded evaluation](results/engineering/README.md) runs 19 synthetic scena
 [Four real Codex fixture checks](results/live-smoke/README.md) also passed on November 15, 2026: initial delivery, changed notes, pause in a fresh chat, and MCP list/read. The report records the client/model, prompts and safe synthetic outputs.
 
 On December 3, the [native-note coding path](results/native-coding/README.md) worked end to end: requirements entered in the macOS app reached the installed hook, and the real agent changed the starter code and passed all seven tests. Model requests used the Codex app-server API. Full desktop UI rehearsal remains partial because the interface-control tool timed out.
+
+Later that day, the [Claude Desktop rehearsal](results/claude-demo/README.md) completed the actual desktop workflow: native editing → Insert → visible unsent draft → Send → code changes → seven independently passing tests. Updated instructions, pause/resume, delete/restore, actual OS Copy/Paste and duplicate Insert were also observed. The [recording guide](demo/CLAUDE_RECORDING.md) provides exact steps. This does not retrospectively complete the separate Codex UI checklist.
 
 A separate [six-run coding pilot](results/delivery-pilot/README.md) compared an explicit note block in the user message with automatic hook delivery. Both conditions passed all tests in 3/3 runs. The explicit baseline was assembled programmatically; this is not a human Copy/Paste timing study. See the [protocol and commands](experiments/CODING_PILOT.md). No real context-compaction experiment was run.
 
@@ -209,7 +213,7 @@ development/
   integrations/
     codex/                        Hooks, installer, binding, title lookup
     codex-mcp/                    Read-only stdio MCP server
-    claude-code/                  Experimental Claude draft bridge
+    claude-code/                  Claude Mods draft bridge (desktop verified)
     codex-ui-probe/                Experimental Codex MCP App probe
   spikes/codex_smoke.py            Opt-in live Codex verification
   docs/                           Architecture and verification status

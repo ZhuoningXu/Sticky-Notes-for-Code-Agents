@@ -86,7 +86,10 @@ Keep code and maintained documentation in English; the UI supports English and C
 The current engineering milestone includes Connection setup, explicit external repository
 scope, delivery details, live byte counts, edit recovery and the [demo walkthrough](../demo/README.md).
 
-Remaining checks are fresh-machine installation and a live coding walkthrough. Real
-compaction experiments are deferred. Claude draft integration, sidebar following,
-AI organization and the larger repository-task study remain optional future work.
+The [Claude Desktop walkthrough](../demo/CLAUDE_RECORDING.md) has passed a real
+desktop rehearsal with coding, tests and note controls. Remaining work includes
+fresh-machine installation, recording/presenting the workflow and the separate
+Codex UI checklist. Real compaction experiments are deferred. Automatic Claude
+injection, sidebar following, AI organization and the larger repository-task study
+remain future work.
 The pre-submit sidebar-follow workflow remains unsolved; submission polling is not UI selection.
