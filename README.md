@@ -176,7 +176,7 @@ Default storage is `development/.data/native-ui-prototype/notebook.json`. The ap
 
 The app does not capture the full composer or copy chat histories. Title sync requests metadata only. Hook audits contain identifiers, hashes, sizes, timestamps, and outcomes; recovery snapshots contain the note text. MCP clients can list all groups in the configured notebook, so use a dedicated notebook when needed.
 
-User notes, snapshots, raw logs, config backups, virtual environments, build products, and host settings are excluded from Git. Raw live-model reports are local-only. The shared results contain invented scenario outputs and allowlisted live fixture codes, without raw host events or real conversation IDs.
+User notes, snapshots, raw logs, config backups, virtual environments, build products, and host settings are excluded from Git. Raw live-model reports are local-only. Shared results contain invented scenario outputs, allowlisted live fixture codes, and the small coding pilot's generated code and metrics, without raw host events or real conversation IDs.
 
 ## Reproduce the engineering results
 
@@ -186,7 +186,11 @@ python3 experiments/evaluate.py --output development/.runs/evaluation
 
 The [recorded evaluation](results/engineering/README.md) runs 19 synthetic scenarios five times. All 95 automatic-hook invocations met their expected outputs/statuses, including deliberate skip/block cases. Automatic delivery matched all 35 nonempty current-note payloads, as did an ideal manual refresh baseline. This measures fresh note delivery, not improved model memory or coding success. The manual baseline assumes correct copy/paste; it is not a user study.
 
-[Four real Codex fixture checks](results/live-smoke/README.md) also passed on November 15, 2026: initial delivery, changed notes, pause in a fresh chat, and MCP list/read. The report records the client/model, prompts and safe synthetic outputs. Native UI rehearsal and the full coding demo remain separate acceptance work. No real context-compaction experiment was run.
+[Four real Codex fixture checks](results/live-smoke/README.md) also passed on November 15, 2026: initial delivery, changed notes, pause in a fresh chat, and MCP list/read. The report records the client/model, prompts and safe synthetic outputs.
+
+On December 3, the [native-note coding path](results/native-coding/README.md) worked end to end: requirements entered in the macOS app reached the installed hook, and the real agent changed the starter code and passed all seven tests. Model requests used the Codex app-server API. Full desktop UI rehearsal remains partial because the interface-control tool timed out.
+
+A separate [six-run coding pilot](results/delivery-pilot/README.md) compared an explicit note block in the user message with automatic hook delivery. Both conditions passed all tests in 3/3 runs. The explicit baseline was assembled programmatically; this is not a human Copy/Paste timing study. See the [protocol and commands](experiments/CODING_PILOT.md). No real context-compaction experiment was run.
 
 See [evaluation methods](experiments/README.md), [data provenance](data/README.md), [resources/costs](docs/RESOURCES.md), and [TA feedback response](docs/TA_FEEDBACK.md).
 
@@ -219,4 +223,4 @@ The current milestone focuses on the engineering workflow: connection, editing/r
 
 The optional later study starts with a pilot, then approximately 40 repository coding tasks comparing default host memory, explicitly refreshed Markdown, and the note workflow. Metrics include current-rule compliance, outdated-rule errors, executable task success, and cost.
 
-No repository-task study has established a memory improvement yet. Existing model smoke tests demonstrate integration behavior only. Better desktop integration and an effective memory method are separate outcomes.
+No repository-task study has established a memory improvement yet. The coding pilot demonstrates delivery and task completion on one small task, with no measured accuracy advantage. Better desktop integration and an effective memory method are separate outcomes.

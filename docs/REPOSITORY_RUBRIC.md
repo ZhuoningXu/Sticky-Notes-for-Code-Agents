@@ -1,6 +1,6 @@
 # Repository rubric audit
 
-Reviewed November 15, 2026 against **CSCI-GA 3033-091 Final Project Deliverables**,
+Updated December 3, 2026 against **CSCI-GA 3033-091 Final Project Deliverables**,
 Fall 2026, pages 1, 2, 7 and 8, in the course PDF supplied by the team. The course
 document is not redistributed here. Repository submission is due December 15, 2026.
 It is worth **15% of the project grade**, split into three 5% categories. This audit
@@ -21,8 +21,8 @@ is a mapping of evidence and gaps, not a prediction of the grade.
 | --- | --- | --- |
 | Shareable data and preprocessing | [Data guide](../data/README.md), [scenario data](../experiments/cases.json) | Synthetic fixtures included; no private notes or unavailable issue dataset. |
 | Configurations, model versions and prompts | [Local report](../results/engineering/report.json), [live fixture result](../results/live-smoke/README.md) | Local evaluation has no model; live report records resolved model/client and synthetic prompts. |
-| Baselines and metrics | [Evaluator](../experiments/evaluate.py), [results](../results/engineering/README.md) | No reattachment and ideal manual refresh compared with automatic fresh-payload delivery. Manual baseline is modeled, not a user study. |
-| Representative outputs and failure cases | Full synthetic rows in the local report; allowlisted live result; guard table | Exact outputs and deliberate failure inputs are shared; unknown failures and real coding reliability are not established. |
+| Baselines and metrics | [Synthetic evaluator](../experiments/evaluate.py), [real coding pilot](../results/delivery-pilot/README.md) | Six real coding runs compare explicit-message notes with automatic hooks. The explicit baseline is programmatic, not a human copying study. |
+| Representative outputs and failure cases | Synthetic rows, guard table, [generated code and results](../results/delivery-pilot/README.md) | Actual code and passing test outcomes are shared for one small coding task; broader repository reliability is not established. |
 | Runnable analysis | [Reproduction commands](../experiments/README.md) | Re-execute hooks or regenerate analysis from recorded rows. |
 
 The engineering evaluation supports a bounded claim about delivery and controls.
@@ -42,8 +42,10 @@ of user benefit; the analytical operation count is not a substitute for observed
 
 ## Items still requiring observed results or course action
 
-1. Run the native UI + actual coding demo and fill the [acceptance record](LIVE_DEMO_CHECKLIST.md).
-   Current four live fixture checks prove connectivity, not the full coding walkthrough.
+1. Finish the remaining UI controls in the [acceptance record](LIVE_DEMO_CHECKLIST.md).
+   The [native-note coding path](../results/native-coding/README.md) passed, but
+   Details/history/pause UI steps and actual OS paste were not completed after
+   interface-control failures. The coding pilot is not a human interaction study.
 2. Rehearse the short live presentation; optionally record the working system as a
    clearly labeled backup. This belongs mainly to the separate demo component.
 3. Test setup on the teammate's machine if available; record issues rather than claiming

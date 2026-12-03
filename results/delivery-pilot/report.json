@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "kind": "fixture-pilot",
+  "date": "2026-12-03",
+  "dateSource": "raw report file modification time (UTC)",
+  "task": "duration parser extension",
+  "sourceCommitBeforeRun": "d61eef9b24e54b0b0d131429129d178b188be161",
+  "sourceHashes": {
+    "experiments/compare_delivery.py": "7a99518b124e62af3c516202712f08b0d7a087e371ceba5d5c99600531a3e698",
+    "experiments/live_coding.py": "489bcc5a744032cd32bf277339d291f59825eb5daaee5131eb613af33cdbc91f",
+    "development/integrations/codex/hook.py": "392cb0652e897c24b1a7dd8b2ca95e6b31f4fc5de126edeceecae815aa4b31ec",
+    "development/integrations/codex/configure.py": "33ae9210010ad5948851cdaab91ce641239edcc21b56c696b8a720b92993b8d1"
+  },
+  "client": "Codex Desktop/0.171.0-alpha.13.2 (Mac OS 27.2.1; arm64) dumb (sticky-coding-rehearsal; 0.1.0)",
+  "model": "gpt-6-astra",
+  "effort": "low",
+  "notes": [
+    "Use only the Python standard library. Do not add dependencies.",
+    "Keep the public function signature parse_duration(text) unchanged.",
+    "Return integer seconds. Invalid input must raise ValueError."
+  ],
+  "taskPrompt": "Implement TASK.md in this directory. Run the existing and acceptance tests. Do not modify the tests. Use shell/file tools only, and work only in the current task directory. Do not use MCP tools, other projects, or other runs.",
+  "noteOrigin": "isolated fixture notebook",
+  "baselineInput": "Programmatically assembled note block in the user message; not an observed OS paste",
+  "modelInvocation": "Codex app-server API; not the Codex desktop composer",
+  "humanParticipants": 0,
+  "humanOperationTiming": "not measured",
+  "billingCost": "not measured; existing subscription",
+  "contextCompactionTested": false,
+  "summary": {
+    "explicit_user_message": {
+      "runs": 3,
+      "testPassRuns": 3,
+      "verifiedDeliveryRuns": 3,
+      "medianTurnSeconds": 26.403
+    },
+    "automatic_hook": {
+      "runs": 3,
+      "testPassRuns": 3,
+      "verifiedDeliveryRuns": 3,
+      "medianTurnSeconds": 26.048
+    }
+  },
+  "runs": [
+    {
+      "key": "manual-1",
+      "model": "gpt-6-astra",
+      "elapsedSeconds": 27.521,
+      "turnStatus": "completed",
+      "testExitCode": 0,
+      "testsUnchanged": true,
+      "signatureUnchanged": true,
+      "imports": [
+        "re"
+      ],
+      "changedFiles": [
+        "duration.py"
+      ],
+      "deliveryVerified": true,
+      "condition": "explicit_user_message",
+      "testCount": 7,
+      "allTestsPassed": true,
+      "exactInputVerified": true,
+      "hostHookResultVerified": true,
+      "hookStatuses": [
+        "manual_mode"
+      ],
+      "preparedBytes": 0,
+      "sourceHashesBefore": {
+        "acceptance.py": "fa81eeb3687d8b1f36392765935283f6b41549f2febf5761513de89c667b7e06",
+        "test_existing.py": "e3b23fe6f0ad77b05f1028ae04823495af58ec212fce859d6c9d80819f4a5587",
+        "duration.py": "ba0d798b0d5fa27493d23915a5f9ed33fd3d86bb7fb57cd1dcd584fe5502f1b9",
+        "TASK.md": "a3566b4dc0f20578071fe10aba1aa631b7b39d6457528936ca423f213d2f01c4"
+      },
+      "resultCodeSha256": "56ebec953e69ab15c3cc0bc6383e357aba792729a63798910234d0d2f7f04270"
+    },
+    {
+      "key": "auto-1",
+      "model": "gpt-6-astra",
+      "elapsedSeconds": 23.567,
+      "turnStatus": "completed",
+      "testExitCode": 0,
+      "testsUnchanged": true,
+      "signatureUnchanged": true,
+      "imports": [
+        "re"
+      ],
+      "changedFiles": [
+        "duration.py"
+      ],
+      "deliveryVerified": true,
+      "condition": "automatic_hook",
+      "testCount": 7,
+      "allTestsPassed": true,
+      "exactInputVerified": true,
+      "hostHookResultVerified": true,
+      "hookStatuses": [
+        "context_prepared"
+      ],
+      "preparedBytes": 397,
+      "sourceHashesBefore": {
+        "acceptance.py": "fa81eeb3687d8b1f36392765935283f6b41549f2febf5761513de89c667b7e06",
+        "test_existing.py": "e3b23fe6f0ad77b05f1028ae04823495af58ec212fce859d6c9d80819f4a5587",
+        "duration.py": "ba0d798b0d5fa27493d23915a5f9ed33fd3d86bb7fb57cd1dcd584fe5502f1b9",
+        "TASK.md": "a3566b4dc0f20578071fe10aba1aa631b7b39d6457528936ca423f213d2f01c4"
+      },
+      "resultCodeSha256": "b80f29da05ba20d6f5d5ca78a10ad10d877c49b7216559180b8e4384b8b41611"
+    },
+    {
+      "key": "auto-2",
+      "model": "gpt-6-astra",
+      "elapsedSeconds": 26.048,
+      "turnStatus": "completed",
+      "testExitCode": 0,
+      "testsUnchanged": true,
+      "signatureUnchanged": true,
+      "imports": [
+        "re"
+      ],
+      "changedFiles": [
+        "duration.py"
+      ],
+      "deliveryVerified": true,
+      "condition": "automatic_hook",
+      "testCount": 7,
+      "allTestsPassed": true,
+      "exactInputVerified": true,
+      "hostHookResultVerified": true,
+      "hookStatuses": [
+        "context_prepared"
+      ],
+      "preparedBytes": 397,
+      "sourceHashesBefore": {
+        "acceptance.py": "fa81eeb3687d8b1f36392765935283f6b41549f2febf5761513de89c667b7e06",
+        "test_existing.py": "e3b23fe6f0ad77b05f1028ae04823495af58ec212fce859d6c9d80819f4a5587",
+        "duration.py": "ba0d798b0d5fa27493d23915a5f9ed33fd3d86bb7fb57cd1dcd584fe5502f1b9",
+        "TASK.md": "a3566b4dc0f20578071fe10aba1aa631b7b39d6457528936ca423f213d2f01c4"
+      },
+      "resultCodeSha256": "12bea7501cc099191e9efc3e2f5642fcf1e3b14dd69268dee243b24f3bfb20dc"
+    },
+    {
+      "key": "manual-2",
+      "model": "gpt-6-astra",
+      "elapsedSeconds": 21.883,
+      "turnStatus": "completed",
+      "testExitCode": 0,
+      "testsUnchanged": true,
+      "signatureUnchanged": true,
+      "imports": [
+        "re"
+      ],
+      "changedFiles": [
+        "duration.py"
+      ],
+      "deliveryVerified": true,
+      "condition": "explicit_user_message",
+      "testCount": 7,
+      "allTestsPassed": true,
+      "exactInputVerified": true,
+      "hostHookResultVerified": true,
+      "hookStatuses": [
+        "manual_mode"
+      ],
+      "preparedBytes": 0,
+      "sourceHashesBefore": {
+        "acceptance.py": "fa81eeb3687d8b1f36392765935283f6b41549f2febf5761513de89c667b7e06",
+        "test_existing.py": "e3b23fe6f0ad77b05f1028ae04823495af58ec212fce859d6c9d80819f4a5587",
+        "duration.py": "ba0d798b0d5fa27493d23915a5f9ed33fd3d86bb7fb57cd1dcd584fe5502f1b9",
+        "TASK.md": "a3566b4dc0f20578071fe10aba1aa631b7b39d6457528936ca423f213d2f01c4"
+      },
+      "resultCodeSha256": "bebbc6eab0acef46aac4b6e4db7c1ecca422f8691f312b06ba1548e83ed52dd3"
+    },
+    {
+      "key": "manual-3",
+      "model": "gpt-6-astra",
+      "elapsedSeconds": 26.403,
+      "turnStatus": "completed",
+      "testExitCode": 0,
+      "testsUnchanged": true,
+      "signatureUnchanged": true,
+      "imports": [
+        "re"
+      ],
+      "changedFiles": [
+        "duration.py"
+      ],
+      "deliveryVerified": true,
+      "condition": "explicit_user_message",
+      "testCount": 7,
+      "allTestsPassed": true,
+      "exactInputVerified": true,
+      "hostHookResultVerified": true,
+      "hookStatuses": [
+        "manual_mode"
+      ],
+      "preparedBytes": 0,
+      "sourceHashesBefore": {
+        "acceptance.py": "fa81eeb3687d8b1f36392765935283f6b41549f2febf5761513de89c667b7e06",
+        "test_existing.py": "e3b23fe6f0ad77b05f1028ae04823495af58ec212fce859d6c9d80819f4a5587",
+        "duration.py": "ba0d798b0d5fa27493d23915a5f9ed33fd3d86bb7fb57cd1dcd584fe5502f1b9",
+        "TASK.md": "a3566b4dc0f20578071fe10aba1aa631b7b39d6457528936ca423f213d2f01c4"
+      },
+      "resultCodeSha256": "077f851c529a39ef737bb163ab1f9098b0a1f7bf51b97689e86d42bbe437be80"
+    },
+    {
+      "key": "auto-3",
+      "model": "gpt-6-astra",
+      "elapsedSeconds": 26.46,
+      "turnStatus": "completed",
+      "testExitCode": 0,
+      "testsUnchanged": true,
+      "signatureUnchanged": true,
+      "imports": [
+        "re"
+      ],
+      "changedFiles": [
+        "duration.py"
+      ],
+      "deliveryVerified": true,
+      "condition": "automatic_hook",
+      "testCount": 7,
+      "allTestsPassed": true,
+      "exactInputVerified": true,
+      "hostHookResultVerified": true,
+      "hookStatuses": [
+        "context_prepared"
+      ],
+      "preparedBytes": 397,
+      "sourceHashesBefore": {
+        "acceptance.py": "fa81eeb3687d8b1f36392765935283f6b41549f2febf5761513de89c667b7e06",
+        "test_existing.py": "e3b23fe6f0ad77b05f1028ae04823495af58ec212fce859d6c9d80819f4a5587",
+        "duration.py": "ba0d798b0d5fa27493d23915a5f9ed33fd3d86bb7fb57cd1dcd584fe5502f1b9",
+        "TASK.md": "a3566b4dc0f20578071fe10aba1aa631b7b39d6457528936ca423f213d2f01c4"
+      },
+      "resultCodeSha256": "78fc803ce6e9f72c760c570bfeb54bc778a5f92b730552dcc62779fb93f22676"
+    }
+  ]
+}

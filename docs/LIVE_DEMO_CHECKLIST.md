@@ -1,5 +1,9 @@
 # Live demo acceptance record
 
+The [December 3 rehearsal record](../results/native-coding/README.md) contains
+actual results, including the successful coding path and the remaining UI steps.
+It does not turn the unchecked template below into observed passes.
+
 Use this with the [coding walkthrough](../demo/README.md). The record below is a
 template: unchecked items are **not observed passes**. Copy it to an ignored local
 run directory, fill it during rehearsal, and share a sanitized result afterward.

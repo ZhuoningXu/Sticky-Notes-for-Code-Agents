@@ -1,5 +1,26 @@
 # Engineering verification
 
+## December 3, 2026 coding rehearsal
+
+`bash scripts/check.sh --all` passed again: the existing 160 local checks remain
+separate from the new model runs. The native app's Connection screen also passed
+all five local checks.
+
+- [Native-note coding path](../results/native-coding/README.md): UI-authored notes,
+  installed hooks and real code generation; explicit and automatic conditions each
+  passed all seven tests in fresh task directories.
+- [Isolated delivery pilot](../results/delivery-pilot/README.md): three real coding
+  runs per condition, all passing. Identical starter hashes, fixed model/effort,
+  independent test execution, exact delivery verification and shared code outputs.
+- [New runners and protocol](../experiments/CODING_PILOT.md): raw reports stay local;
+  allowlisted results contain no host paths, session IDs or raw model messages.
+
+The explicit-message baseline was assembled programmatically. Native Copy showed
+success, but actual OS paste was not verified. Codex desktop UI control was denied;
+later native-control calls timed out. Full Details/history/pause UI rehearsal
+therefore remains partial. No human timing study or real compaction experiment was
+performed. Historical verification records follow.
+
 ## November 15, 2026 repository audit
 
 The existing full local suite passed again. The evaluation/scoring, safe-export and

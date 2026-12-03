@@ -5,6 +5,12 @@ pausing, and recovering notes. This is an engineering workflow demo, not a memor
 benchmark or a claim of improvement over another agent. Real compaction experiments
 are deferred.
 
+**December 3 observation:** the native-note → installed-hook → real coding → tests
+path passed. The [recorded rehearsal](../results/native-coding/README.md) separates
+observed steps from incomplete UI controls. A [six-run delivery comparison](../results/delivery-pilot/README.md)
+also passed; its explicit-message baseline was prepared programmatically, not by
+observed OS copy/paste. See [reproduction commands](../experiments/CODING_PILOT.md).
+
 Use the [live acceptance record](../docs/LIVE_DEMO_CHECKLIST.md) during rehearsal.
 It is deliberately unfilled until the actual UI/coding steps are observed. The
 [engineering evaluation](../experiments/README.md) and [live fixture checks](../results/live-smoke/README.md)
