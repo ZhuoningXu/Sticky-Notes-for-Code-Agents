@@ -8,6 +8,7 @@
 | Core checks and local evaluation | macOS + Swift for `check.sh`; Python 3.9+ for hooks/evaluation | No model calls or paid service. The Python-only evaluator also targets Linux; the recorded run is macOS. |
 | Full local adapter suite | Above + Python 3.12 venv + Node.js 20+/npm | Dependency downloads; no model account required. |
 | Automatic Codex delivery and live smoke/demo | Compatible local Codex CLI/app-server, logged-in account and available quota | Uses that account's allowance. No separate API key is required by our adapter. |
+| Claude Desktop Insert and live demo | Native app + Python 3.9+ for packaging/preparation; compatible Claude Desktop Code/Mods plugin runtime | Signed-in account and quota for coding turns. The bridge itself makes no model call and needs no separate API key. [Setup](GETTING_STARTED.md). |
 | Optional read-only MCP | Pinned MCP Python environment and an MCP client | Server is local. Client/model use may consume its own quota. |
 
 No training, GPU server, embedding database or cloud hosting is required. The app is
@@ -26,6 +27,9 @@ The November 15, 2026 checks used macOS 27.0.1 on arm64, Apple Swift 6.4,
 Python 3.9.6 for core hooks/evaluation, the project's Python 3.12 MCP environment,
 and Node.js 26.7.0. Consult the [evaluation report](../results/engineering/report.json)
 and [live result](../results/live-smoke/README.md) for exact runtime/source metadata.
+The December 3 Claude walkthrough used Claude Desktop 18.19841.1 and Sticky Notes
+Bridge 0.2.0; its installed CLI validator was Claude Code 2.1.273. See the
+[desktop result](../results/claude-demo/README.md) for the complete recorded environment.
 These are observed versions, not a claim that every newer release is compatible.
 
 ## Dependency and configuration entry points

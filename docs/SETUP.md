@@ -1,6 +1,16 @@
-# Installation and removal
+# Codex setup, optional MCP, and removal
 
-Start from a fresh clone and run commands from the repository root unless noted. The local editor, Codex hooks, MCP server, and draft experiments are separate components.
+**For the app and Claude Desktop route, start with the [illustrated installation
+guide](GETTING_STARTED.md).** It covers cloning, plugin upload, selecting the supplied
+task folder, and connecting the exact Claude session. Then use the
+[illustrated demo](../demo/CLAUDE_RECORDING.md). Claude Insert does not require the
+Codex setup below.
+
+This page covers the shared app build, automatic Codex hooks, optional read-only
+MCP, custom paths and removal. Start from a fresh clone using
+[the clone instructions](GETTING_STARTED.md#1-check-the-requirements-and-clone),
+then run commands from the repository root unless noted. Each integration is
+installed separately; cloning alone does not connect an agent.
 
 ## 1. Build and open the local app
 
@@ -154,11 +164,11 @@ Reconnect/reload the client if its tool list does not refresh. Available tools:
 
 MCP neither binds the calling chat nor inserts notes every turn. It reads the latest saved notes, while hooks can restore an active-turn snapshot. See the [MCP README](../development/integrations/codex-mcp/README.md).
 
-## Optional draft experiments
+## Claude Desktop and optional Codex draft probe
 
 Neither is required for the verified Codex submission path:
 
-- [Claude Code draft bridge](../development/integrations/claude-code/README.md): compatible Mods runtime and explicit `/sticky-connect` required. Mocked tests only; automatic injection is not implemented.
+- [Claude Desktop draft bridge](GETTING_STARTED.md): package the source ZIP, upload it through Claude Plugins, start a new Code session, and explicitly run `/sticky-connect`. Version 0.2.0 completed the [real desktop walkthrough](../demo/CLAUDE_RECORDING.md), including draft insertion, coding and seven independent passing tests. Automatic Claude injection is not implemented; terminal and VS Code composers remain unverified.
 - [Codex UI probe](../development/integrations/codex-ui-probe/README.md): Node.js/npm to build, MCP Python environment to serve. Actual host UI capability and draft insertion remain unverified. Building it does not enable the native Insert button.
 
 ## Custom paths and backups

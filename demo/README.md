@@ -1,9 +1,19 @@
-# Engineering demo
+# Demo overview and supplied coding task
 
 Show a small coding task with user-managed requirements, then demonstrate editing,
 pausing, and recovering notes. This is an engineering workflow demo, not a memory
 benchmark or a claim of improvement over another agent. Real compaction experiments
 are deferred.
+
+## Choose your route
+
+| You want to… | Follow this path |
+| --- | --- |
+| Start from a fresh clone | [Install the app and Claude bridge](../docs/GETTING_STARTED.md), then the illustrated demo. |
+| Run the visible desktop workflow | [Claude screenshot walkthrough](CLAUDE_RECORDING.md): exact clicks, prompts, expected results and troubleshooting. |
+| Demonstrate automatic Codex delivery | [Codex setup](../docs/SETUP.md), then [the coding steps below](#prepare-a-live-coding-example). |
+| Check local behavior without a model account | [Local rehearsal commands](#rehearse-local-behavior). |
+| Record or explain the completed workflow | [Recording run of show](CLAUDE_RECORDING.md#recording-run-of-show). |
 
 **For the verified desktop recording route, use [Claude Desktop](CLAUDE_RECORDING.md).**
 Its [December 3 rehearsal](../results/claude-demo/README.md) completed native Insert,
@@ -23,6 +33,35 @@ It is deliberately unfilled until the actual UI/coding steps are observed. The
 provide separate, reproducible evidence. See [resources/costs](../docs/RESOURCES.md)
 before preparing account access for the live coding turn.
 
+## Understand the supplied task
+
+The [starter project](sample-project/) is a small duration parser using Python's
+standard library. It is included in the repository; no dataset download or extra
+Python package is needed.
+
+| File | Role |
+| --- | --- |
+| [TASK.md](sample-project/TASK.md) | Add hours, uppercase units and spaces, keeping units in hours/minutes/seconds order. |
+| [duration.py](sample-project/duration.py) | The starter the agent will modify; `parse_duration(text)` is its public function. |
+| [test_existing.py](sample-project/test_existing.py) | Three existing tests that must continue to pass. |
+| [acceptance.py](sample-project/acceptance.py) | Four acceptance tests for the requested behavior. |
+
+Expected examples include `1h` → `3600` and `1H 2M 3S` → `3723`. The notes add
+requirements about dependencies, the function signature and invalid input. The
+Claude walkthrough adds a fourth, visible reply-ending requirement.
+
+Always run `python3 demo/prepare.py` from the repository root to create a fresh
+copy. Open the printed **Fresh coding workspace** in the agent and run tests
+**inside that folder**. Do not ask the agent to edit the tracked starter directly.
+Before implementation the three existing tests pass and the combined seven-test
+suite reports three errors. After implementation all seven should pass, with the
+task specification and test files unchanged.
+
+For another rehearsal, run preparation again and connect a new session to its
+new folder. The script preserves previous runs and never changes your notes or
+host configuration. Its `--parent` option places a fresh copy under another
+configured repository when needed for Codex hook scope.
+
 ## Rehearse local behavior
 
 From the repository root:
@@ -39,6 +78,9 @@ notebook, changes host settings, starts a model, or tests compaction. The report
 timings are local hook process timings, not agent response times.
 
 ## Prepare a live coding example
+
+**This route uses Automatic, not the native Insert button.** The illustrated
+Claude route uses the same task but a different delivery method.
 
 1. Complete [Codex setup](../docs/SETUP.md), then open Sticky Notes. In Settings →
    **Connection**, select the working repository and click **Check local setup**.

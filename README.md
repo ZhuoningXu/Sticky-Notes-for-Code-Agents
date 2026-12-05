@@ -2,13 +2,13 @@
 
 A native macOS note window for the instructions you want a coding agent to keep using during a long conversation.
 
-Write one requirement per note, change it when the task changes, and keep separate notes for separate chats. The Codex integration supplies saved notes when you submit a message. A read-only MCP server exposes the same notes to compatible clients.
+Write one requirement per note, change it when the task changes, and keep separate notes for separate chats. Codex hooks supply saved notes when you submit a message. In a connected Claude Desktop Code session, **Insert** adds them to an unsent draft for you to review and send. A read-only MCP server exposes the same notes to compatible clients.
 
-<img src="docs/images/note-window.jpg" alt="Sticky Notes window with an API cleanup group, three example instructions, and Add, Copy, Insert, and Settings controls" width="420">
+<img src="docs/images/demo/02-four-instructions.png" alt="Actual demo requirements in the native note window, with Add, Copy and Insert controls" width="420">
+
+*The current demo uses four editable requirements. Scroll to see the complete fourth item. Follow the [illustrated installation guide](docs/GETTING_STARTED.md) and [step-by-step demo](demo/CLAUDE_RECORDING.md) to reproduce the workflow.*
 
 **Try the basic workflow:** choose a group at the top → click **Add** → write a short instruction → click **Copy** and paste it into your chat. After [Codex setup](docs/SETUP.md), **Automatic** supplies saved notes when you submit a message.
-
-*The screenshots below show the earlier editor layout with example local groups in Manual mode; the current build also includes Connection, Details, and recovery history. These groups are not bound to real chats. The purple badge is a macOS capture indicator, not an app control.*
 
 **Status: course-project prototype.** The native app, Codex submission integration, and Claude Desktop draft insertion have live evidence. The [Claude recording workflow](demo/CLAUDE_RECORDING.md) passed with actual code changes and seven passing tests. This is a source distribution with a packageable Claude plugin, not a one-click installation. Cloning does not connect an agent or install hooks.
 
@@ -18,10 +18,11 @@ Write one requirement per note, change it when the task changes, and keep separa
 
 | What you want to do | Where to go |
 | --- | --- |
+| Install from a fresh clone and connect Claude | [Illustrated installation guide](docs/GETTING_STARTED.md) |
 | Try the editor without an agent | [Quick start](#quick-start-local-app) |
-| Follow the illustrated walkthrough | [Daily use](#daily-use) |
-| Run the engineering demo | [Demo walkthrough](demo/README.md) |
-| Record the verified Claude Desktop workflow | [Recording script](demo/CLAUDE_RECORDING.md) · [Actual results](results/claude-demo/README.md) |
+| Run the supplied task with screenshots | [Step-by-step Claude demo](demo/CLAUDE_RECORDING.md) |
+| Choose Claude, Codex or local checks | [Demo overview and task description](demo/README.md) |
+| Prepare a recording or screenshot explanation | [Run of show](demo/CLAUDE_RECORDING.md#recording-run-of-show) · [Actual results](results/claude-demo/README.md) |
 | Reproduce engineering evaluation | [Methods and commands](experiments/README.md) · [Results](results/engineering/README.md) |
 | Check course repository requirements | [Rubric audit and remaining items](docs/REPOSITORY_RUBRIC.md) |
 | Check resources and account costs | [Resources and configuration](docs/RESOURCES.md) |
@@ -31,6 +32,37 @@ Write one requirement per note, change it when the task changes, and keep separa
 | Run tests or work on the code | [Development guide](development/README.md) |
 | Understand bindings and snapshots | [Architecture](development/docs/integration_design.md) |
 | Review what has actually been tested | [Verification status](development/docs/codex_integration.md) |
+
+## From installation to your first demo
+
+For the illustrated desktop route, follow these steps in order. Each linked step
+includes exact commands or text and a checkpoint. The screenshots are from a real
+December 3, 2026 walkthrough; use your own paths and session IDs.
+
+| Step | Where | What you should see |
+| --- | --- | --- |
+| 1. [Build and open the app](docs/GETTING_STARTED.md#2-build-and-open-the-native-app) | Terminal → Sticky Notes | A floating yellow note window. |
+| 2. [Package and upload the bridge](docs/GETTING_STARTED.md#3-package-and-install-the-claude-plugin) | Terminal → Claude Plugins | Sticky Notes Bridge v0.2.0 marked Added. |
+| 3. [Prepare a fresh task](docs/GETTING_STARTED.md#4-create-a-fresh-demo-task-folder) | Terminal → new Claude Code session | A new unsolved copy of the supplied Python project. |
+| 4. [Connect and select the group](docs/GETTING_STARTED.md#6-connect-this-session-and-select-its-note-group) | Claude `/sticky-connect` → note group menu | Matching folder and short session ID in both apps. |
+| 5. [Add notes, Insert, and Send](demo/CLAUDE_RECORDING.md#2-add-four-separate-requirements) | Native editor → Claude draft | The task plus all four current requirements before submission. |
+| 6. [Verify, edit, pause and restore](demo/CLAUDE_RECORDING.md#6-verify-the-task-independently) | Terminal and native editor | Seven passing tests, an updated reply ending, and recovered notes. |
+
+**Before Insert:** the Claude input box contains just the task.
+
+<img src="docs/images/demo/03-task-before-insert.png" alt="Claude demo input before Insert, containing only the coding task" width="850">
+
+**After Insert:** the same unsent draft includes the current note block. You still
+review it and click **Send** yourself.
+
+<img src="docs/images/demo/04-task-after-insert.png" alt="The same Claude input after Insert, with all four user-pinned requirements appended" width="850">
+
+The supplied task extends a duration parser; it needs no downloaded dataset or
+third-party Python packages. [The full walkthrough](demo/CLAUDE_RECORDING.md) shows
+how to test it independently, update a requirement, and prepare another fresh run.
+For automatic Codex delivery, use [Codex setup](docs/SETUP.md) and the
+[Codex demo](demo/README.md#prepare-a-live-coding-example) instead. Claude Insert,
+Codex hooks, and MCP reads are separate paths with different triggers.
 
 ## Current features
 
@@ -74,7 +106,16 @@ You can now edit notes and use **Copy**. The initial local group has no agent bi
 
 Run only one app instance per data directory. Keep the checkout at a stable path after installation: the default data path is embedded at build time, and agent configuration uses absolute paths.
 
+**Next:** for Claude, continue with [plugin installation](docs/GETTING_STARTED.md#3-package-and-install-the-claude-plugin).
+For Codex, use [the automatic-delivery setup](docs/SETUP.md). To try only the editor,
+continue below with Add and Copy.
+
 ## Daily use
+
+*The group-picker, merge and settings images in this section use an earlier editor
+layout with example local groups. They explain those controls; the current Claude
+workflow above and in the demo guide uses real connected groups. A purple badge in
+an older capture is a macOS capture indicator, not an app control.*
 
 ### 1. Choose the right group
 
@@ -201,10 +242,12 @@ See [evaluation methods](experiments/README.md), [data provenance](data/README.m
 ## Repository layout
 
 ```text
-README.md                          Product status and daily usage
-docs/SETUP.md                      Fresh installation and removal
+README.md                          Overview, demo entry points and daily usage
+docs/GETTING_STARTED.md            Illustrated app + Claude installation
+docs/images/demo/                 Actual demo screenshots and provenance
+docs/SETUP.md                      Codex hooks, optional MCP and removal
 scripts/check.sh                   Local checks without model calls
-demo/                              Starter task, local smoke runner, live walkthrough
+demo/                              Starter task, local smoke runner, illustrated walkthrough
 experiments/                       Scenario data, evaluator, analysis and safe live export
 results/                           Shared synthetic and live fixture evidence
 data/README.md                     Fixture provenance and preparation
