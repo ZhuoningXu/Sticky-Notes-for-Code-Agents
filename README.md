@@ -14,6 +14,35 @@ Write one requirement per note, change it when the task changes, and keep separa
 
 **Important limitation:** the app cannot detect which chat you click in the Codex sidebar. For **switch chat → edit notes → send message**, select the matching group in Sticky Notes manually. The optional **Follow latest Codex message** feature switches only after a message is submitted; it does not solve pre-submit chat following.
 
+## Codex and Claude: which action do I use?
+
+These are the two delivery paths implemented and tested in this project:
+
+| Step or behavior | Codex: Automatic | Claude Desktop Code: Insert |
+| --- | --- | --- |
+| One-time setup | Install and trust the scoped hooks. | Install Sticky Notes Bridge v0.2.0. |
+| Connect a chat | Ask Codex to run the chat connection helper as a tool in that exact chat. | Run `/sticky-connect <absolute bridge path>` in that exact Code session. |
+| Prepare the notes | Select the matching group, save notes, enable both delivery switches, and select Automatic mode. | Select the matching group, save notes, and enable both delivery switches. |
+| Each message that should carry the current notes | Submit normally. **No Insert click is needed.** | **Click Insert → inspect the draft → click Send. Repeat for each message that should carry the current notes.** |
+| Where the notes appear | The submission hook provides extra context; it does not paste text into the input box. | The current note block appears in the unsent input box. Insert does not send it. |
+| Current limitation | Native Codex Insert is not connected. | Automatic per-message note delivery is not implemented. Selecting Automatic in the app does not enable it for Claude. |
+
+Connecting a chat only establishes its binding. It does not deliver notes by
+itself. An earlier note block may remain in conversation history, but that is not
+a fresh delivery of the current list. MCP is a separate read-only path; registering
+it does not force a read on every message.
+
+**Why the difference?** Our adapters currently use different integration points:
+a submission hook for Codex and a draft-editing API for Claude. This describes
+our implementation, not a lack of Claude Code APIs. Claude Code also documents
+[`UserPromptSubmit` hooks that can add context](https://code.claude.com/docs/en/hooks#userpromptsubmit-decision-control).
+We have not implemented or validated that automatic route for Sticky Notes on
+Claude. The verified Claude demo uses Insert so users can inspect the exact block
+before sending. See the [adapter explanation](development/integrations/claude-code/README.md#why-this-adapter-uses-insert).
+
+Follow [Codex connection and automatic delivery](docs/SETUP.md#5-connect-a-codex-chat)
+or [Claude connection and group selection](docs/GETTING_STARTED.md#6-connect-this-session-and-select-its-note-group).
+
 ## Start here
 
 | What you want to do | Where to go |
@@ -165,7 +194,7 @@ The footer displays the complete automatic block size. Click **Details** to comp
 
 The complete automatic block is limited to **2,000 UTF-8 bytes including its wrapper**. This is not a character or token limit; non-ASCII text uses more bytes. Oversized or invalid enabled notes produce an error rather than silent truncation.
 
-**Insert** is a separate draft action. The [Claude Desktop bridge](demo/CLAUDE_RECORDING.md) appends notes to the explicitly connected session's draft; you review and send. Repeating an identical block does not duplicate it. If an older version is still in the draft, remove that block before inserting updated notes. It does not automatically add notes to every Claude turn. Codex hooks cannot edit the composer; native Codex Insert remains unavailable.
+**Insert** is a separate draft action. The [Claude Desktop bridge](demo/CLAUDE_RECORDING.md) appends notes to the explicitly connected session's draft; you review and send. **Click Insert before each Claude message that should carry the current notes.** Connecting once, editing a note, or selecting Automatic does not add the list to later Claude messages. Repeating an identical block does not duplicate it. If an older version is still in the draft, remove that block before inserting updated notes. The Codex hook path does not edit the composer; native Codex Insert remains unavailable.
 
 ### 4. Pause or change notes
 

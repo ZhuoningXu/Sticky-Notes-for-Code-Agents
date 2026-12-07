@@ -120,6 +120,12 @@ Hooks affect chats whose working directory is the configured repository or its s
 
 ## 5. Connect a Codex chat
 
+**Codex uses automatic submission hooks, not the Claude Insert workflow.** After
+binding and enabling Automatic, submit messages normally. Each submission reads
+the saved notes for that exact chat and provides them as extra context. The input
+box is not changed, and no Insert click is needed. MCP registration alone does not
+enable this behavior. [Compare the two workflows](../README.md#codex-and-claude-which-action-do-i-use).
+
 Keep the app open and use a Codex chat in the configured working repository. A real SessionStart or UserPromptSubmit event registers its session and the app imports a separate group.
 
 For the default setup, you can ask Codex in the intended chat to execute this command **as a tool**, from this checkout:

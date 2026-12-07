@@ -142,6 +142,11 @@ in the note window.”
 
 **Where:** yellow Sticky Notes window → bottom **Insert**, then Claude's input box.
 
+**This step is required for each Claude message that should carry the current
+notes.** Connect binds the session; it does not turn on automatic delivery. Insert
+changes only the draft, so you still click Send. Codex's Automatic mode is a
+different workflow and does not activate automatic Claude delivery.
+
 1. Click Insert once and wait for the draft to update.
 2. Check that the original task remains in Claude's input box.
 3. Look for `[sticky-notes:…]`, `User-pinned instructions:`, all four requirements,

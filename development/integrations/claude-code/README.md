@@ -15,6 +15,30 @@ See the [live result](../../../results/claude-demo/README.md) and
 [recording walkthrough](../../../demo/CLAUDE_RECORDING.md). Terminal and VS Code
 composers remain unverified. Automatic Claude injection is not implemented.
 
+## Why this adapter uses Insert
+
+This adapter uses `$.prompt.fill({ text, mode: "append" })` to add a note block to
+the connected session's unsent draft. The user can inspect the text before Send.
+It does not register a `UserPromptSubmit` handler for automatic note delivery and
+does not submit the draft. Repeat Insert for each message that should include the
+current notes; connecting or saving a note alone does not update the draft.
+
+Claude Code does have an automatic context mechanism:
+[`UserPromptSubmit` hooks](https://code.claude.com/docs/en/hooks#userpromptsubmit-decision-control)
+can return plain-text context or `hookSpecificOutput.additionalContext`. The
+[official reference](https://code.claude.com/docs/en/hooks#hook-lifecycle) describes
+hooks across Claude Code surfaces, including Desktop. Therefore, this project's
+manual Claude workflow should not be described as a missing Claude API. It is the
+adapter we have implemented and validated. A future automatic adapter would need
+its own session binding, pause/update checks, installation, and real-host validation.
+The documented API alone does not establish that such an adapter already works
+with this notebook or our tested host version.
+
+For the user-facing comparison, see
+[Codex and Claude: which action do I use?](../../../README.md#codex-and-claude-which-action-do-i-use).
+
+## Package the plugin
+
 Create a local upload archive from the repository root:
 
 ```sh

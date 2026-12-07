@@ -23,6 +23,11 @@ The Claude plugin is a Mods draft bridge. It is distinct from this project's MCP
 server. Use Claude Desktop's **Code** view for the steps below; terminal and VS Code
 composers have not been verified.
 
+**For every Claude message that should include the current notes:** save the
+notes → click **Insert** → inspect the draft → click **Send**. Connect only binds
+the session. It does not enable automatic delivery, and the app's Automatic mode
+is for Codex hooks. [Compare the two workflows](../README.md#codex-and-claude-which-action-do-i-use).
+
 ## 1. Check the requirements and clone
 
 **Where:** Terminal.
@@ -202,6 +207,10 @@ directory's `bridge` subfolder instead.
 it with the local app. The app creates or reuses a group bound to that exact session.
 The bridge directory carries local connection state, Insert requests and receipts.
 Connect does not insert notes, send a task, install MCP, or choose another chat.
+
+After connecting, use Insert for each message that should carry the current list.
+If you edit a note after inserting it into an unsent draft, remove the old marked
+block and Insert again; the draft does not update itself.
 
 | Path | Used for |
 | --- | --- |
