@@ -1,6 +1,6 @@
 ---
 name: install-sticky-notes
-description: Install, connect, or repair the macOS Sticky Notes for Code Agents prototype for Codex automatic delivery or Claude Desktop Code draft insertion. Use for this project's setup, not general note taking or unrelated memory tools.
+description: Install, connect, or repair the macOS Sticky Notes for Code Agents prototype for Codex automatic delivery or Claude Desktop Code Insert/automatic delivery. Use for this project's setup, not general note taking or unrelated memory tools.
 ---
 
 # Install Sticky Notes for Code Agents
@@ -126,11 +126,18 @@ folder; the coding-demo preparation step is optional for installation.
    actual **unsent** draft. If a user sends a verification turn, report its result
    separately. Preserve any existing draft; do not send it without authorization.
 
-The current Claude adapter requires Insert before each message that should carry
-the current notes, then user review and Send. Automatic mode is Codex-specific.
-Claude Code has context hooks, but this project's automatic Claude route is not
-implemented. Desktop Code is the tested surface; ordinary Chat, terminal and
-VS Code composer support must not be inferred from that result.
+The default Claude route requires Insert before each message, then user review
+and Send. Bridge 0.3.0 adds per-session `/sticky-auto on|off`; read
+`docs/CLAUDE_AUTOMATIC.md` if the user requests it. Do not enable it for an
+Insert-only request. Its runtime checks are not a live Desktop model test. The
+native delivery-mode picker still controls Codex only. Reconnect resets Claude
+Automatic to off; global/group pause applies to both hosts.
+Repository evidence covers Desktop Code Insert and the v0.3.0 automatic article
+demo, including a saved edit on the next message. See
+`results/claude-automatic/README.md`. This is not proof of a fresh installation on
+this Mac, ordinary web Chat, terminal/VS Code support, or universal model compliance.
+For an authorized automatic demo, verify both an initial note-bearing response and
+a response after editing the note, without Insert or repeating the rule in the task.
 
 ## Finish with a usable handoff
 
@@ -138,7 +145,9 @@ Report the host, source/data/working paths, verified stages, and remaining actio
 Distinguish **built**, **installed/configured**, **chat bound**, **notes delivered**,
 and **model response checked**. Give the exact connection command for this Mac and
 the matching group/ID when known. Explain the relevant next-message action:
-Codex submits normally in Automatic; Claude uses Insert, review, Send.
+Codex submits normally in Automatic; Claude uses Insert, review, Send by default,
+or submits normally after an explicitly requested `/sticky-auto on`. Distinguish
+mode activation, prepared/accepted context, and an observed model response.
 
 Keep test markers in a separate test group and remove/pause them through the app
 when finished, as authorized. Do not erase earlier conversation history. Follow

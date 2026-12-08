@@ -12,6 +12,7 @@ struct AgentSession: Codable, Equatable {
     var canInsertDraft: Bool
     var attached: Bool
     var updatedAt: Double
+    var automaticContext: Bool? = nil
 
     var key: String { AgentBridge.key(host: host, sessionID: sessionID) }
 

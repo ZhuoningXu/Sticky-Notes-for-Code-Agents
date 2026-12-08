@@ -193,7 +193,7 @@ MCP neither binds the calling chat nor inserts notes every turn. It reads the la
 
 Neither is required for the verified Codex submission path:
 
-- [Claude Desktop draft bridge](GETTING_STARTED.md): package the source ZIP, upload it through Claude Plugins, start a new Code session, and explicitly run `/sticky-connect`. Version 0.2.0 completed the [real desktop walkthrough](../demo/CLAUDE_RECORDING.md), including draft insertion, coding and seven independent passing tests. Automatic Claude injection is not implemented; terminal and VS Code composers remain unverified.
+- [Claude Desktop draft bridge](GETTING_STARTED.md): package the source ZIP, upload it through Claude Plugins, start a new Code session, and explicitly run `/sticky-connect`. Version 0.2.0 completed the [real desktop walkthrough](../demo/CLAUDE_RECORDING.md), including draft insertion, coding and seven independent passing tests. Bridge 0.3.0 adds [opt-in automatic delivery](CLAUDE_AUTOMATIC.md), verified in a [real Desktop rehearsal](../results/claude-automatic/README.md): initial notes and a saved edit both reached the next response without Insert. Terminal and VS Code composers remain unverified.
 - [Codex UI probe](../development/integrations/codex-ui-probe/README.md): Node.js/npm to build, MCP Python environment to serve. Actual host UI capability and draft insertion remain unverified. Building it does not enable the native Insert button.
 
 ## Custom paths and backups

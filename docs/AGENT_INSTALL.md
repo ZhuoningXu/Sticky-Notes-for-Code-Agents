@@ -51,13 +51,34 @@ Reuse an existing checkout if available; otherwise clone it into a stable local 
 
 I want the bridge added to my Claude Desktop workspace. If your permitted GUI tools can do the upload, follow their approval requirements; otherwise finish preparing the ZIP and give me its exact path plus Plugins → Your plugins → Add → Upload plugin. Do not claim it is installed until that stage is confirmed.
 
-Give me the exact /sticky-connect command for this Mac, to run in a fresh local Code session. Explain how to compare /sticky-status with the note group's Bound session, then verify Insert in an unsent draft. Leave Send to me. Report which stages you actually verified and any manual action still needed. Explain that Claude currently needs Insert before each message that should carry the current notes.
+Give me the exact /sticky-connect command for this Mac, to run in a fresh local Code session. Explain how to compare /sticky-status with the note group's Bound session, then verify Insert in an unsent draft. Leave Send to me. Report which stages you actually verified and any manual action still needed. Explain that this requested manual mode needs Insert before each message that should carry the current notes. Mention the separate opt-in /sticky-auto on path in Bridge 0.3.0 and its verification limits.
 ```
 
 Expected outcome: the native app and Claude bridge are ready, the intended Code
 session is explicitly connected, and Insert can append a current note block to
 that session's unsent draft. Preparing the ZIP is only one stage. Send and a model
 response are separate checks.
+
+## Copy a prompt: Claude Desktop Code Automatic
+
+Use this version if you want to send normally without Insert. It explicitly
+includes a small real-message check, which uses your model account quota.
+
+```text
+Install or update Sticky Notes for Code Agents on this Mac for Claude Desktop Code automatic delivery, without clicking Insert for each message.
+
+Source: https://github.com/ZhuoningXu/Sticky-Notes-for-Code-Agents
+
+Reuse the existing checkout, notebook, and compatible configuration. Read skills/install-sticky-notes/SKILL.md, docs/GETTING_STARTED.md, and docs/CLAUDE_AUTOMATIC.md. Build/open the native app if needed and install or replace Sticky Notes Bridge with version 0.3.0. I want it uploaded to my Claude Desktop workspace. Confirm the installed version and Added state. Preserve existing notes, avoid duplicate plugins, and do not install Codex hooks or permanent MCP for this request.
+
+Use a fresh local Code session and a separate demo note group. I authorize the three short model requests in the article demo: a plain baseline before connecting, the same task after connecting and adding four notes, and a new task after editing only the ending-marker note. Enter the notes through the native app. Compare /sticky-status with the group's Bound session, enable global/group delivery, and run /sticky-auto on. Both note-bearing requests must be sent without Insert or copying the rules into the task.
+
+Verify the actual outputs and /sticky-status after the runs. Do not treat local tests, a generated ZIP, Automatic ON, or context_accepted alone as proof that the model followed the notes. If GUI access fails, finish independent setup and tell me the exact remaining step. Leave the demo group available and report which stages actually passed.
+```
+
+This follows the [observed Desktop rehearsal](../results/claude-automatic/README.md).
+That result supports the procedure; the installing agent should still verify the
+requested stages on the target Mac.
 
 ## Optional: keep the installation skill in your agent
 
@@ -139,7 +160,7 @@ trust or model behavior, and a packed plugin cannot certify an installed one.
 
 Connecting does not force the note window to select the imported group. Users
 still match the session ID and select it manually. Codex then uses **Automatic**;
-Claude uses **Insert → inspect → Send**. MCP list/read access is a separate option.
+Claude uses **Insert → inspect → Send** by default, or an explicit `/sticky-auto on` opt-in after connection. See [automatic delivery](CLAUDE_AUTOMATIC.md) for verification limits. MCP list/read access is a separate option.
 
 This installation skill has structural/package checks, but has not yet been
 forward-tested through a complete installation on a clean second Mac. The existing

@@ -1,6 +1,6 @@
-# Claude Code draft bridge prototype
+# Claude Code note bridge prototype
 
-This is a reviewable Claude Code **Mods plugin** for the native macOS Sticky Notes prototype. It connects only after a user runs **Connect** in that exact Claude session. Native Insert requests append a marked note block to that session's composer. They never submit a prompt or call a model.
+This is a reviewable Claude Code **Mods plugin** for the native macOS Sticky Notes prototype. It connects only after a user runs **Connect** in that exact Claude session. Native Insert requests append a marked note block to that session's composer. They never submit a prompt or call a model. Version 0.3.0 also provides an opt-in `prompt.submit` hook that adds current saved notes when the user sends.
 
 **Status (December 3, 2026):** version 0.2.0 passes the installed Claude Code
 2.1.273 engine's `claude plugin validate` and 19 mocked runtime tests. Validation
@@ -13,29 +13,23 @@ protection, a real coding turn with all seven tests passing, updated instruction
 pause/resume, history restoration, and OS Copy/Paste all passed the observed steps.
 See the [live result](../../../results/claude-demo/README.md) and
 [recording walkthrough](../../../demo/CLAUDE_RECORDING.md). Terminal and VS Code
-composers remain unverified. Automatic Claude injection is not implemented.
+composers remain unverified. This is historical v0.2.0 evidence, not proof of the new automatic route.
 
-## Why this adapter uses Insert
+## Insert and Automatic
 
-This adapter uses `$.prompt.fill({ text, mode: "append" })` to add a note block to
-the connected session's unsent draft. The user can inspect the text before Send.
-It does not register a `UserPromptSubmit` handler for automatic note delivery and
-does not submit the draft. Repeat Insert for each message that should include the
-current notes; connecting or saving a note alone does not update the draft.
+Insert remains the default, using `$.prompt.fill` so the user can inspect notes
+before Send. Version **0.3.0** adds `/sticky-auto on` after explicit Connect.
+The `prompt.submit` handler reads the saved notebook, verifies the exact binding,
+and appends one context block with `next({ ...e, context: [...] })`. It does not
+edit the draft or submit another prompt. `/sticky-auto off` restores manual use;
+reconnecting resets Automatic to off.
 
-Claude Code does have an automatic context mechanism:
-[`UserPromptSubmit` hooks](https://code.claude.com/docs/en/hooks#userpromptsubmit-decision-control)
-can return plain-text context or `hookSpecificOutput.additionalContext`. The
-[official reference](https://code.claude.com/docs/en/hooks#hook-lifecycle) describes
-hooks across Claude Code surfaces, including Desktop. Therefore, this project's
-manual Claude workflow should not be described as a missing Claude API. It is the
-adapter we have implemented and validated. A future automatic adapter would need
-its own session binding, pause/update checks, installation, and real-host validation.
-The documented API alone does not establish that such an adapter already works
-with this notebook or our tested host version.
-
-For the user-facing comparison, see
-[Codex and Claude: which action do I use?](../../../README.md#codex-and-claude-which-action-do-i-use).
+See the [complete automatic guide](../../../docs/CLAUDE_AUTOMATIC.md) for commands,
+limits, duplicate protection, and evidence. On December 7, 2026, 48 Node checks,
+Claude Code 2.1.335 validation, and a real Mods-runtime fixture check passed. The
+installed Desktop 0.3.0 plugin also completed a [live article demo](../../../results/claude-automatic/README.md):
+two model responses without Insert, including a newly saved ending marker on the
+next message. Both outputs met the four demo requirements.
 
 ## Package the plugin
 
@@ -63,7 +57,7 @@ that destination before uploading a private plugin.
 ## Explicit Connect steps
 
 For the verified **Claude Desktop** route, upload the archive through **Plugins →
-Add → Upload plugin**, confirm **Sticky Notes Bridge v0.2.0** is added, then start a
+Add → Upload plugin**, confirm **Sticky Notes Bridge v0.3.0** is added (the earlier recording shows v0.2.0), then start a
 new Code session with the demo folder selected. Existing sessions do not necessarily
 load a newly added plugin. Follow the desktop [walkthrough](../../../demo/CLAUDE_RECORDING.md).
 The CLI route below is a configuration option; its composer was not live-tested.
@@ -84,10 +78,10 @@ The CLI route below is a configuration option; its composer was not live-tested.
    Alternatively configure the plugin's `bridge_directory` option through Claude's plugin configuration and run `/sticky-connect` with no argument. No global configuration is changed by this repository.
 
 4. The native app imports the attached session as its own note group. Select that group explicitly, add notes, and click **Insert**. Confirm that the block was appended and **no turn was sent**.
-5. `/sticky-status` shows the explicit connection. `/sticky-disconnect` stops inserts and publishes `attached:false`.
+5. Optionally run `/sticky-auto on` and send ordinary messages without Insert. `/sticky-status` shows the explicit connection, mode, and last automatic status. `/sticky-disconnect` stops inserts and publishes `attached:false`.
 6. After `/clear`, `/resume`, or a project/session identity change, connect again. The adapter does not silently follow another chat. A stopped process is removed by heartbeat expiry even if it could not publish a final disconnect.
 
-`canInsertDraft:true` advertises the configured capability while attached; it does not prove that a composer is currently mounted. Each Insert checks `$.prompt.fill(...).isFilled`. A dialog, headless session, unsupported surface, or disconnected client may refuse it.
+A headless session may connect for Automatic with `canInsertDraft:false`. `canInsertDraft:true` advertises the configured capability while attached; it does not prove that a composer is currently mounted. Each Insert checks `$.prompt.fill(...).isFilled`. A dialog, headless session, unsupported surface, or disconnected client may refuse it.
 
 ## Protocol v1
 
@@ -108,7 +102,7 @@ The adapter writes `sessions/{sessionKey}.json`:
 }
 ```
 
-The title is a folder/session-ID label, not a claimed host conversation title. No draft or chat summary is exported.
+The title is a folder/session-ID label, not a claimed host conversation title. No draft or chat summary is exported. The optional `automaticContext` heartbeat field reports this connection's opt-in mode; older apps ignore it.
 
 The native app writes `state.json` with `schemaVersion:1`, `enabled`, `updatedAt`, and `bindings:[{host,sessionID,conversationID,enabled}]`. Before editing the composer, the adapter requires an enabled bridge and exactly one enabled binding matching the command's host session and native conversation ID.
 
@@ -131,6 +125,8 @@ A persistent plugin-store receipt claims each request before editing. Duplicate 
 
 ```sh
 node --test development/integrations/claude-code/tests/*.test.js
+claude plugin validate development/integrations/claude-code
+claude plugin test development/integrations/claude-code
 ```
 
 The tests use an in-memory Mods API mock and exercise session identity, explicit connection, binding/expiry gates, duplicate blocks, request replay, failed fills, disconnect, and partial JSON. They do not establish host integration compatibility. On a machine with Claude Code, also run `claude plugin validate` on this directory and inspect the types generated for that installed version before loading into a real workflow.
@@ -142,4 +138,4 @@ The tests use an in-memory Mods API mock and exercise session identity, explicit
 - [Mods API](https://code.claude.com/docs/en/plugins/mods/api): immediate commands, filesystem and timer runtime, and the non-atomic `$.fs.write` limitation.
 - [Manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference): `userConfig` directory options and authoritative host validation.
 
-Automatic frontmost-chat following, draft extraction, automatic note injection, MCP packaging, and model calls are outside this adapter prototype.
+Frontmost-chat following, draft export, MCP packaging, and plugin-initiated model calls are outside this adapter prototype. Opt-in automatic context is supported on ordinary user submissions; it does not trigger an additional model call.

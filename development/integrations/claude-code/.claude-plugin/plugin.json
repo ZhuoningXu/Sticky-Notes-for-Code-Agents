@@ -1,8 +1,8 @@
 {
   "name": "sticky-notes-bridge",
   "displayName": "Sticky Notes Bridge",
-  "version": "0.2.0",
-  "description": "Explicitly connect this session to the native Sticky Notes app and append notes to its draft without sending.",
+  "version": "0.3.0",
+  "description": "Connect this session to Sticky Notes. Use Insert to preview notes or opt into automatic context on each submitted prompt with /sticky-auto on.",
   "author": {
     "name": "Sticky Notes Project"
   },

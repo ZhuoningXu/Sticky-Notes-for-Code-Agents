@@ -11,6 +11,7 @@ are deferred.
 | --- | --- |
 | Start from a fresh clone | [Install the app and Claude bridge](../docs/GETTING_STARTED.md), then the illustrated demo. |
 | Run the visible desktop workflow | [Claude screenshot walkthrough](CLAUDE_RECORDING.md): exact clicks, prompts, expected results and troubleshooting. |
+| Run a quick Claude demo without Insert | [Automatic article demo](../docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check), with a plain baseline and a saved-note update check. |
 | Demonstrate automatic Codex delivery | [Codex setup](../docs/SETUP.md), then [the coding steps below](#prepare-a-live-coding-example). |
 | Check local behavior without a model account | [Local rehearsal commands](#rehearse-local-behavior). |
 | Record or explain the completed workflow | [Recording run of show](CLAUDE_RECORDING.md#recording-run-of-show). |
@@ -18,8 +19,10 @@ are deferred.
 **For the verified desktop recording route, use [Claude Desktop](CLAUDE_RECORDING.md).**
 Its [December 3 rehearsal](../results/claude-demo/README.md) completed native Insert,
 actual coding, seven passing tests, note revisions, pause/resume, history recovery,
-and OS Copy/Paste. The Codex instructions below use automatic hooks; Claude uses
-an explicit Insert click followed by user review and Send.
+and OS Copy/Paste. That illustrated route uses explicit Insert, review, and Send.
+Bridge 0.3.0 also passed a [December 7 automatic rehearsal](../results/claude-automatic/README.md)
+with real responses and updated notes, without Insert. The Codex instructions below
+use its separate automatic hooks.
 
 **December 3 observation:** the native-note → installed-hook → real coding → tests
 path passed. The [recorded rehearsal](../results/native-coding/README.md) separates

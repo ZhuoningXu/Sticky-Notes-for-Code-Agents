@@ -16,6 +16,11 @@ will differ. Click a screenshot to open it at full size. See
 [screenshot provenance](../docs/images/demo/README.md) and the
 [separate recorded engineering result](../results/claude-demo/README.md).
 
+**Want a shorter demo without Insert?** Use the [Bridge 0.3.0 automatic article
+workflow](../docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check). It was verified with
+a plain baseline, automatic notes, and a saved marker edit on the next message.
+The screenshots and steps below document the separate manual Insert coding route.
+
 ## The task and the two windows
 
 The agent will extend `parse_duration(text)` in a small Python project. The starter

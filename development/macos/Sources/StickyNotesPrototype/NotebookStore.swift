@@ -31,6 +31,7 @@ final class NotebookStore: ObservableObject {
     @Published private(set) var integrationMessage: String?
     @Published private(set) var lastHostName: String?
     @Published private(set) var adapterSessionCount = 0
+    @Published private(set) var claudeAutomaticSessionIDs: Set<String> = []
     @Published private(set) var codexHookAvailable = false
     @Published private(set) var codexHookProjectRoot: String?
     @Published private(set) var currentCodexHookEvent: CodexHookEvent?
@@ -235,6 +236,8 @@ final class NotebookStore: ObservableObject {
         let now = Date().timeIntervalSince1970
         let sessions = bridge.sessions(at: now)
         if adapterSessionCount != sessions.count { adapterSessionCount = sessions.count }
+        let automaticClaude = Set(sessions.filter { $0.host == .claudeCode && $0.automaticContext == true }.map(\.sessionID))
+        if claudeAutomaticSessionIDs != automaticClaude { claudeAutomaticSessionIDs = automaticClaude }
         let codexSessions = codexHookProjectRoot.map {
             CodexConversationSync.registrations(bridge: bridge, project: $0, at: now)
         } ?? []

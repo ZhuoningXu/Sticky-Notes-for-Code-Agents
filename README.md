@@ -2,7 +2,7 @@
 
 A native macOS note window for the instructions you want a coding agent to keep using during a long conversation.
 
-Write one requirement per note, change it when the task changes, and keep separate notes for separate chats. Codex hooks supply saved notes when you submit a message. In a connected Claude Desktop Code session, **Insert** adds them to an unsent draft for you to review and send. A read-only MCP server exposes the same notes to compatible clients.
+Write one requirement per note, change it when the task changes, and keep separate notes for separate chats. Codex hooks supply saved notes when you submit a message. In a connected Claude Code session, **Insert** adds them to an unsent draft; Bridge **0.3.0** also offers `/sticky-auto on` to add saved notes when you send. The automatic path was verified in a real Desktop demo, including a saved edit taking effect on the next message. A read-only MCP server exposes the same notes to compatible clients.
 
 <img src="docs/images/demo/02-four-instructions.png" alt="Actual demo requirements in the native note window, with Add, Copy and Insert controls" width="420">
 
@@ -10,35 +10,34 @@ Write one requirement per note, change it when the task changes, and keep separa
 
 **Try the basic workflow:** choose a group at the top → click **Add** → write a short instruction → click **Copy** and paste it into your chat. After [Codex setup](docs/SETUP.md), **Automatic** supplies saved notes when you submit a message.
 
-**Status: course-project prototype.** The native app, Codex submission integration, and Claude Desktop draft insertion have live evidence. The [Claude recording workflow](demo/CLAUDE_RECORDING.md) passed with actual code changes and seven passing tests. This is a source distribution with a packageable Claude plugin, not a one-click installation. Cloning does not connect an agent or install hooks.
+**Status: course-project prototype.** The native app, Codex submission integration, and Claude Desktop Insert and automatic delivery have live evidence. The [Claude recording workflow](demo/CLAUDE_RECORDING.md) passed with actual code changes and seven passing tests. This is a source distribution with a packageable Claude plugin, not a one-click installation. Cloning does not connect an agent or install hooks.
 
 **Important limitation:** the app cannot detect which chat you click in the Codex sidebar. For **switch chat → edit notes → send message**, select the matching group in Sticky Notes manually. The optional **Follow latest Codex message** feature switches only after a message is submitted; it does not solve pre-submit chat following.
 
 ## Codex and Claude: which action do I use?
 
-These are the two delivery paths implemented and tested in this project:
+Codex Automatic, Claude Insert, and Claude Automatic have live evidence. The [Claude Automatic guide](docs/CLAUDE_AUTOMATIC.md) includes a short before/after demo and a saved-note update check; see the [observed results](results/claude-automatic/README.md).
 
-| Step or behavior | Codex: Automatic | Claude Desktop Code: Insert |
+| Step or behavior | Codex: Automatic | Claude Code: Insert or Automatic |
 | --- | --- | --- |
-| One-time setup | Install and trust the scoped hooks. | Install Sticky Notes Bridge v0.2.0. |
+| One-time setup | Install and trust the scoped hooks. | Install Sticky Notes Bridge v0.3.0 (older screenshots show v0.2.0). |
 | Connect a chat | Ask Codex to run the chat connection helper as a tool in that exact chat. | Run `/sticky-connect <absolute bridge path>` in that exact Code session. |
 | Prepare the notes | Select the matching group, save notes, enable both delivery switches, and select Automatic mode. | Select the matching group, save notes, and enable both delivery switches. |
-| Each message that should carry the current notes | Submit normally. **No Insert click is needed.** | **Click Insert → inspect the draft → click Send. Repeat for each message that should carry the current notes.** |
-| Where the notes appear | The submission hook provides extra context; it does not paste text into the input box. | The current note block appears in the unsent input box. Insert does not send it. |
-| Current limitation | Native Codex Insert is not connected. | Automatic per-message note delivery is not implemented. Selecting Automatic in the app does not enable it for Claude. |
+| Each message that should carry the current notes | Submit normally. **No Insert click is needed.** | Default: **Insert → inspect → Send**. With `/sticky-auto on`: **Send normally, without Insert**. |
+| Where the notes appear | The submission hook provides extra context; it does not paste text into the input box. | Insert shows the block in the unsent draft. Automatic adds model context on Send without changing the visible task. |
+| Current limitation | Native Codex Insert is not connected. | Enable `/sticky-auto on` for each connected session. Reconnecting resets it to off. The native mode picker controls Codex only; terminal/VS Code remain unverified. |
 
 Connecting a chat only establishes its binding. It does not deliver notes by
 itself. An earlier note block may remain in conversation history, but that is not
 a fresh delivery of the current list. MCP is a separate read-only path; registering
 it does not force a read on every message.
 
-**Why the difference?** Our adapters currently use different integration points:
-a submission hook for Codex and a draft-editing API for Claude. This describes
-our implementation, not a lack of Claude Code APIs. Claude Code also documents
-[`UserPromptSubmit` hooks that can add context](https://code.claude.com/docs/en/hooks#userpromptsubmit-decision-control).
-We have not implemented or validated that automatic route for Sticky Notes on
-Claude. The verified Claude demo uses Insert so users can inspect the exact block
-before sending. See the [adapter explanation](development/integrations/claude-code/README.md#why-this-adapter-uses-insert).
+**How the paths differ:** Codex uses its submission hook. Claude Insert uses
+`$.prompt.fill`, while the new automatic route uses the documented Mods
+[`prompt.submit` context field](https://code.claude.com/docs/en/plugins/mods/events#rewrite-or-add-to-a-prompt).
+Both Claude paths require an explicit session binding. Connect starts in manual
+mode; `/sticky-auto on` opts this session in. See [setup, status meanings, and
+verification limits](docs/CLAUDE_AUTOMATIC.md).
 
 Follow [Codex connection and automatic delivery](docs/SETUP.md#5-connect-a-codex-chat)
 or [Claude connection and group selection](docs/GETTING_STARTED.md#6-connect-this-session-and-select-its-note-group).
@@ -61,6 +60,7 @@ and reports any remaining GUI actions.
 | Reproduce engineering evaluation | [Methods and commands](experiments/README.md) · [Results](results/engineering/README.md) |
 | Check course repository requirements | [Rubric audit and remaining items](docs/REPOSITORY_RUBRIC.md) |
 | Check resources and account costs | [Resources and configuration](docs/RESOURCES.md) |
+| Try Claude automatic delivery without Insert | [Claude Automatic guide](docs/CLAUDE_AUTOMATIC.md) |
 | Set up Codex automatic delivery | [Installation guide](docs/SETUP.md) |
 | Match a chat to its notes using the session ID | [Verify the bound session](#verify-the-bound-session) |
 | Understand each button | [Daily use](#daily-use) |
@@ -71,14 +71,16 @@ and reports any remaining GUI actions.
 
 ## From installation to your first demo
 
-For the illustrated desktop route, follow these steps in order. Each linked step
+For a quick **no-Insert** demonstration, use the [three-request article demo](docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check): plain baseline → connect and fill notes → repeat task → edit a note and send a new topic.
+
+For the illustrated coding route with manual Insert, follow these steps in order. Each linked step
 includes exact commands or text and a checkpoint. The screenshots are from a real
 December 3, 2026 walkthrough; use your own paths and session IDs.
 
 | Step | Where | What you should see |
 | --- | --- | --- |
 | 1. [Build and open the app](docs/GETTING_STARTED.md#2-build-and-open-the-native-app) | Terminal → Sticky Notes | A floating yellow note window. |
-| 2. [Package and upload the bridge](docs/GETTING_STARTED.md#3-package-and-install-the-claude-plugin) | Terminal → Claude Plugins | Sticky Notes Bridge v0.2.0 marked Added. |
+| 2. [Package and upload the bridge](docs/GETTING_STARTED.md#3-package-and-install-the-claude-plugin) | Terminal → Claude Plugins | Sticky Notes Bridge v0.3.0 marked Added; reference screenshot is v0.2.0. |
 | 3. [Prepare a fresh task](docs/GETTING_STARTED.md#4-create-a-fresh-demo-task-folder) | Terminal → new Claude Code session | A new unsolved copy of the supplied Python project. |
 | 4. [Connect and select the group](docs/GETTING_STARTED.md#6-connect-this-session-and-select-its-note-group) | Claude `/sticky-connect` → note group menu | Matching folder and short session ID in both apps. |
 | 5. [Add notes, Insert, and Send](demo/CLAUDE_RECORDING.md#2-add-four-separate-requirements) | Native editor → Claude draft | The task plus all four current requirements before submission. |
@@ -121,7 +123,8 @@ Codex hooks, and MCP reads are separate paths with different triggers.
 | Read-only MCP | Implemented and tested with a real Codex client; lists groups and reads an explicit UUID. Does not force loading. |
 | Compaction recovery | Implemented and unit-tested; note-bearing recovery during real compaction remains unverified. |
 | Codex Insert | Native draft insertion is not connected. Use Copy or Automatic. A separate probe is experimental. |
-| Claude Code Insert | Mods bridge v0.2.0 verified in Claude Desktop: explicit connect, draft append, duplicate protection, and real coding. Terminal/VS Code composers unverified. Automatic Claude injection is not implemented. |
+| Claude Code Insert | Mods bridge v0.2.0 verified in Claude Desktop: explicit connect, draft append, duplicate protection, and real coding. Terminal/VS Code composers unverified. v0.3.0 preserves this route. |
+| Claude Automatic | Opt-in `/sticky-auto on`; fresh saved notes on ordinary user submissions. Verified in Desktop: two real responses without Insert, including a changed marker on the next message. [Evidence](results/claude-automatic/README.md). |
 
 AI organization/compression, full prompt capture, sidebar selection tracking, automatic cross-project discovery, a shared database service, and the repository-task evaluation are **not implemented**. The project does not guarantee that a model will obey every note.
 
@@ -175,8 +178,8 @@ group. You do not need to memorize the ID.
 | Claude Desktop Code | Run `/sticky-status` in that chat. When connected, its status includes `Sticky Notes attached to <session ID> at <bridge path>`. The connection label also shows a short ID for quick matching. |
 | Codex | Read the connection helper's output: `Registered this exact Codex chat for the native app: <session ID>`. If needed, ask that chat to read `CODEX_THREAD_ID` from its tool environment and report the value. |
 
-In Sticky Notes, select a group, click **Details**, then read **Next submission →
-Bound session**. You can also use **Settings → Integration → Status → Bound
+In Sticky Notes, select a group, open **… → Delivery & history** (called
+**Details** in older layouts), then read **Next submission → Bound session**. You can also use **Settings → Integration → Status → Bound
 session**. Match the full ID with the agent's output; the text can be selected and
 copied. This is the host session ID, not the note group's own UUID.
 
@@ -222,11 +225,11 @@ The footer displays the complete automatic block size. Click **Details** to comp
 
 The complete automatic block is limited to **2,000 UTF-8 bytes including its wrapper**. This is not a character or token limit; non-ASCII text uses more bytes. Oversized or invalid enabled notes produce an error rather than silent truncation.
 
-**Insert** is a separate draft action. The [Claude Desktop bridge](demo/CLAUDE_RECORDING.md) appends notes to the explicitly connected session's draft; you review and send. **Click Insert before each Claude message that should carry the current notes.** Connecting once, editing a note, or selecting Automatic does not add the list to later Claude messages. Repeating an identical block does not duplicate it. If an older version is still in the draft, remove that block before inserting updated notes. The Codex hook path does not edit the composer; native Codex Insert remains unavailable.
+**Insert** is a separate draft action. The [Claude Desktop bridge](demo/CLAUDE_RECORDING.md) appends notes to the explicitly connected session's draft; you review and send. **In manual mode, click Insert before each Claude message that should carry the current notes.** With Bridge 0.3.0, use [`/sticky-auto on`](docs/CLAUDE_AUTOMATIC.md) to add notes at Send instead. Connecting alone leaves Automatic off, and the native mode picker controls Codex only. Repeating an identical block does not duplicate it. If an older version is still in the draft, remove that block before inserting updated notes. The Codex hook path does not edit the composer; native Codex Insert remains unavailable.
 
 ### 4. Pause or change notes
 
-Turn off the global switch, pause a group, or choose Manual mode to stop future automatic additions. These actions do not erase instructions already present in an agent conversation. Deleting or replacing a note cannot retroactively remove its old text from previous turns; behavior after revisions is part of the planned evaluation.
+Turn off the global switch or pause a group to stop future automatic additions. For Codex, choosing Manual also stops them; for Claude, use `/sticky-auto off`. These actions do not erase instructions already present in an agent conversation. Deleting or replacing a note cannot retroactively remove its old text from previous turns; behavior after revisions is part of the planned evaluation.
 
 Quitting the app does **not** disable installed hooks. They continue reading saved notes. Use a saved delivery switch or Manual mode to pause them.
 
@@ -245,7 +248,8 @@ Native macOS app
 notebook.json
     ├── Codex hook → exact session lookup → turn snapshot → host context
     ├── read-only MCP → list groups → read an explicit group UUID
-    └── native Insert → local bridge → Claude Mods → bound session's draft
+    ├── native Insert → local bridge → Claude Mods → bound session's draft
+    └── Claude /sticky-auto on → prompt.submit → bound session's saved notes as context
 ```
 
 MCP makes notes available as tools; a client must call them. Hooks provide automatic context at supported lifecycle events. A successful save, MCP read, or hook output is not proof of model compliance.
@@ -272,7 +276,7 @@ See [SETUP.md](docs/SETUP.md) for setup failures, custom paths, and removal.
 
 ## Data and privacy
 
-Default storage is `development/.data/native-ui-prototype/notebook.json`. The app is its only writer; hooks and MCP read saved data. Notes are sent to the configured model host when automatic delivery or an MCP read is used. Claude Insert puts notes into the host's draft; the user controls submission. Installing the Claude plugin through Upload sends its four source files to the user's Claude workspace, without notebook data or credentials.
+Default storage is `development/.data/native-ui-prototype/notebook.json`. The app is its only writer; hooks and MCP read saved data. Notes are sent to the configured model host when Codex/Claude automatic delivery or an MCP read is used. Claude Insert puts notes into the host's draft; the user controls submission. Installing the Claude plugin through Upload sends its four source files to the user's Claude workspace, without notebook data or credentials.
 
 The app does not capture the full composer or copy chat histories. Title sync requests metadata only. Hook audits contain identifiers, hashes, sizes, timestamps, and outcomes; recovery snapshots contain the note text. MCP clients can list all groups in the configured notebook, so use a dedicated notebook when needed.
 
@@ -291,6 +295,8 @@ The [recorded evaluation](results/engineering/README.md) runs 19 synthetic scena
 On December 3, the [native-note coding path](results/native-coding/README.md) worked end to end: requirements entered in the macOS app reached the installed hook, and the real agent changed the starter code and passed all seven tests. Model requests used the Codex app-server API. Full desktop UI rehearsal remains partial because the interface-control tool timed out.
 
 Later that day, the [Claude Desktop rehearsal](results/claude-demo/README.md) completed the actual desktop workflow: native editing → Insert → visible unsent draft → Send → code changes → seven independently passing tests. Updated instructions, pause/resume, delete/restore, actual OS Copy/Paste and duplicate Insert were also observed. The [recording guide](demo/CLAUDE_RECORDING.md) provides exact steps. This does not retrospectively complete the separate Codex UI checklist.
+
+On December 7, the [Claude Automatic rehearsal](results/claude-automatic/README.md) verified Bridge 0.3.0 in the actual Desktop UI: a plain baseline, a response with four native notes delivered without Insert, and a second response using a newly saved marker. Both automatic turns reported `context_accepted`; their actual outputs met the four requirements. This checks delivery and next-message updates, not long-context memory.
 
 A separate [six-run coding pilot](results/delivery-pilot/README.md) compared an explicit note block in the user message with automatic hook delivery. Both conditions passed all tests in 3/3 runs. The explicit baseline was assembled programmatically; this is not a human Copy/Paste timing study. See the [protocol and commands](experiments/CODING_PILOT.md). No real context-compaction experiment was run.
 

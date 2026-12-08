@@ -116,3 +116,23 @@ The user notebook and installed host configuration were not modified by this upd
 Restart an existing native app process to use the rebuilt executable. Source changes
 leave the injection hook and its configuration generator unchanged, so their historical
 smoke source hashes are unaffected.
+
+## Claude Automatic, December 7, 2026
+
+Bridge 0.3.0 adds opt-in automatic context at user submission. The 48 Node checks
+cover the existing Insert path plus fresh automatic reads, exact session/project
+binding, independent group selection, pause/empty gates, duplicate/stale blocks,
+UTF-8 limits, background-event exclusion, disconnect races, and downstream errors.
+One test through Claude Code 2.1.335's real Mods dispatcher verifies opt-in,
+context propagation, unchanged task text, no draft edit, and opt-out.
+`claude plugin validate` succeeds on that version. The native app builds and its
+54 local self-checks pass. See [commands and evidence limits](CLAUDE_AUTOMATIC.md).
+
+The [live Desktop rehearsal](../results/claude-automatic/README.md) subsequently
+verified the installed v0.3.0 plugin with real model responses: a plain baseline,
+then automatic delivery of four native notes, then a saved marker edit used by the
+next message. Neither automatic turn used Insert. Both reported `context_accepted`;
+the actual responses met all four requirements (83 and 81 body words). Final
+`/sticky-status` confirmed Automatic ON and the accepted delivery. These are
+observed UI/model checks, separate from the fixture suite. Earlier Insert, coding,
+and Codex results are unchanged; no real compaction experiment was run.

@@ -219,6 +219,12 @@ struct StickyNoteView: View {
         if !store.isSaved { return store.tr("Not saved", "尚未保存") }
         if !store.notebook.isEnabled { return store.tr("Saved locally · Delivery paused", "已保存到本机 · 递交已暂停") }
         if store.current?.enabled == false { return store.tr("This note group is paused", "当前便签分组已暂停") }
+        if store.current?.host == .claudeCode {
+            if let sessionID = store.current?.hostSessionID, store.claudeAutomaticSessionIDs.contains(sessionID) {
+                return store.tr("Claude Automatic on · See /sticky-status for delivery", "Claude 自动递交已开启 · 用 /sticky-status 查看递交结果")
+            }
+            return store.tr("Claude: Insert, or /sticky-auto on with Bridge 0.3+", "Claude：点 Insert，或在 Bridge 0.3+ 中运行 /sticky-auto on")
+        }
         if store.current?.host == .codex && store.automaticTooLong {
             return store.tr("Saved · Too long for Automatic; shorten notes", "已保存 · 超出自动递交长度，请精简")
         }
@@ -466,14 +472,14 @@ struct ManagementView: View {
     private var integration: some View {
         Form {
             Section(store.tr("Delivery", "递交方式")) {
-                Picker(store.tr("Mode", "模式"), selection: Binding(
+                Picker(store.tr("Codex delivery mode", "Codex 递交模式"), selection: Binding(
                     get: { store.notebook.deliveryMode }, set: { mode in store.change { $0.deliveryMode = mode } }
                 )) {
                     Text(store.displayName(for: DeliveryMode.manual)).tag(DeliveryMode.manual)
                     Text(store.displayName(for: DeliveryMode.automatic)).tag(DeliveryMode.automatic)
                 }
                 .disabled(!store.codexHookAvailable || !store.canEdit)
-                Text(store.tr("Automatic mode currently supports Codex only. Notes apply on the next Codex prompt; the active turn keeps its own snapshot for compaction recovery.", "自动模式目前仅支持 Codex。便签在下一次 Codex 输入时应用；当前轮次保留自己的快照，用于压缩后恢复。"))
+                Text(store.tr("This setting controls Codex hooks. For Claude Bridge 0.3+, run /sticky-auto on in the connected chat to add saved notes on each Send, or /sticky-auto off to use Insert. The global and conversation switches apply to both hosts.", "此设置控制 Codex hooks。Claude Bridge 0.3+ 请在已连接的对话中运行 /sticky-auto on，每次发送时附加已保存便签；/sticky-auto off 切回 Insert。总开关和分组开关对两者都生效。"))
                     .font(.caption).foregroundStyle(.secondary)
                     .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)

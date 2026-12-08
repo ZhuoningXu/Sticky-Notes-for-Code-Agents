@@ -12,24 +12,27 @@ Your folder names, session IDs and model label will differ. The recorded host wa
 Claude Desktop 18.19841.1; its installed Claude Code validator was 2.1.273. This is a
 source prototype tested on the development Mac, not a verified fresh-machine installer.
 
+**New in Bridge 0.3.0:** an opt-in [Claude Automatic path](CLAUDE_AUTOMATIC.md) adds notes at Send without Insert. It passed a [real Desktop demo](../results/claude-automatic/README.md), including editing a note before the next message. The screenshots below document the earlier Insert route.
+
 ## Choose a workflow
 
 | Workflow | What you install | How notes reach the agent |
 | --- | --- | --- |
 | Local editor and manual Copy | Native macOS app only; steps 1–2 below | Copy, paste into your chosen chat, then Send. |
 | Claude Desktop demo | Native app and Sticky Notes Bridge; all steps below | Connect the session, click Insert, review the draft, then Send. |
+| Claude Automatic (new) | Native app + Bridge 0.3.0; [automatic guide](CLAUDE_AUTOMATIC.md) | Connect, then `/sticky-auto on`; submit without Insert. Initial and updated notes verified in Desktop. |
 | Codex automatic delivery | Native app, compatible Codex and scoped hooks; [Codex setup](SETUP.md) | Saved notes are supplied when you submit in a bound chat. |
 | Read-only MCP access | Python MCP environment and a client; [MCP setup](SETUP.md#6-optional-register-read-only-mcp) | The client calls list/read tools. MCP does not force a read every turn. |
 
-**You do not need to install Codex hooks or MCP to run the Claude Insert demo.**
-The Claude plugin is a Mods draft bridge. It is distinct from this project's MCP
+**You do not need Codex hooks or MCP for either Claude delivery mode.**
+The Claude plugin uses Mods for draft insertion or opt-in submission context. It is distinct from this project's MCP
 server. Use Claude Desktop's **Code** view for the steps below; terminal and VS Code
 composers have not been verified.
 
-**For every Claude message that should include the current notes:** save the
+**In the default Claude Insert mode, for each message that should include the current notes:** save the
 notes → click **Insert** → inspect the draft → click **Send**. Connect only binds
 the session. It does not enable automatic delivery, and the app's Automatic mode
-is for Codex hooks. [Compare the two workflows](../README.md#codex-and-claude-which-action-do-i-use).
+is for Codex hooks. Bridge 0.3.0 has a separate `/sticky-auto on` command; see the [automatic guide](CLAUDE_AUTOMATIC.md). [Compare the two workflows](../README.md#codex-and-claude-which-action-do-i-use).
 
 ## 1. Check the requirements and clone
 
@@ -103,7 +106,7 @@ python3 scripts/package_claude_plugin.py
 ```
 
 The command prints JSON containing `path` and `version`. By default the ZIP is
-`development/.runs/sticky-notes-bridge.zip`, and the current version is `0.2.0`.
+`development/.runs/sticky-notes-bridge.zip`, and the current version is `0.3.0`.
 To reveal that file in Finder:
 
 ```sh
@@ -115,7 +118,7 @@ In Claude Desktop:
 1. Open **Plugins → Your plugins**.
 2. Choose **Add → Upload plugin**.
 3. Select the ZIP created above and complete the upload flow.
-4. Open its details and confirm **Sticky Notes Bridge**, **v0.2.0**, and **Added**.
+4. Open its details and confirm **Sticky Notes Bridge**, **v0.3.0**, and **Added**.
 
 Uploading sends the four plugin source files to your Claude workspace. The archive
 contains no notebook, conversation history, account credentials or API keys.
@@ -124,7 +127,7 @@ continue without uploading a duplicate.
 
 <img src="images/demo/00-plugin-installed.png" alt="Claude plugin details show Sticky Notes Bridge v0.2.0 with Added status" width="900">
 
-*Expected installed state. If your client has no compatible plugin upload or Mods
+*The screenshot shows the earlier v0.2.0 installed state; verify v0.3.0 for the new automatic feature. If your client has no compatible plugin upload or Mods
 support, use the [manual Copy route](../demo/CLAUDE_RECORDING.md#11-optional-compare-copy-and-insert)
 or the [Codex route](SETUP.md); a regular Claude chat is not this integration.*
 
@@ -218,7 +221,7 @@ group. Running it again in the same session reuses that session's group. The
 plugin must be loaded in that Code session and able to access the directory; this
 is not an integration for ordinary Claude web chats.
 
-After connecting, use Insert for each message that should carry the current list.
+After connecting, manual mode uses Insert for each message that should carry the current list. For automatic delivery in v0.3.0, follow [the opt-in steps](CLAUDE_AUTOMATIC.md).
 If you edit a note after inserting it into an unsent draft, remove the old marked
 block and Insert again; the draft does not update itself.
 
@@ -282,7 +285,7 @@ with [step 2 of the illustrated demo](../demo/CLAUDE_RECORDING.md#2-add-four-sep
 | Build cannot find Swift | Finish installing Xcode Command Line Tools, then rerun `swift --version`. |
 | Only Settings is visible | Menu-bar icon → Show note, or Command + 1 while Sticky Notes is active. |
 | Plugin ZIP cannot be found | Run packaging from the repository root and use the printed `path`. |
-| `/sticky-connect` is unknown | Confirm v0.2.0 is Added and open a new compatible Code session. |
+| `/sticky-connect` is unknown | Confirm the intended Bridge version is Added and open a new compatible Code session. |
 | Connect succeeds but the group is missing | Keep the app open and check that its data directory matches the command's bridge path. |
 | Wrong group is shown | Select the folder and short ID from this session's connection label. Renaming a group does not bind it. |
 | Insert is unavailable | First add nonempty notes; check global/group switches and reconnect the intended session. |

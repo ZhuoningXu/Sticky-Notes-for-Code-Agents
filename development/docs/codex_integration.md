@@ -53,7 +53,7 @@ Run `bash scripts/check.sh --all` after preparing dependencies. Check the output
 
 - **Real compaction recovery:** restoration is implemented and unit-tested. A real note-bearing compaction/continuation has not been validated. This experiment is deferred from the current engineering milestone.
 - **Codex native Insert:** not connected. The separate probe still needs a real host capability/draft/no-turn check.
-- **Claude Code:** Desktop draft insertion is verified with v0.2.0. Automatic note delivery is not implemented in this project; terminal/VS Code composers are unverified. Claude Code itself has context hooks, as explained in the [adapter README](../integrations/claude-code/README.md#why-this-adapter-uses-insert).
+- **Claude Code:** Desktop draft insertion is verified with v0.2.0. Bridge 0.3.0 automatic context is also [verified in Desktop](../../results/claude-automatic/README.md), including a saved note edit on the next message. Terminal/VS Code composers remain unverified. Claude Code itself has context hooks, as explained in the [adapter README](../integrations/claude-code/README.md#insert-and-automatic).
 - **Sidebar following:** unavailable. Submission-driven following cannot identify a chat before sending.
 - **Repository scope:** choosing an external working repository is supported by the installer, connection helper and native setup controls, with isolated local tests. A fresh live host run against that new scope is still required on the target machine. Projectless and out-of-scope chats are ignored.
 - **Research effectiveness:** no repository-task experiment has established a memory benefit.

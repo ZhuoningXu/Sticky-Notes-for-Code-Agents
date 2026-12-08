@@ -1,6 +1,7 @@
 import {
   HOST, SCHEMA_VERSION, HEARTBEAT_SECONDS, bridgePath, sessionKey,
   validRequestID, commandError, bindingError, draftDecision, makeResult,
+  notebookPath, automaticContext,
 } from "./protocol.js";
 
 // All I/O uses Claude's documented mods API. No Node imports, HTTP server,
@@ -21,7 +22,8 @@ async function publish($, connection, isAttached) {
   await writeJSON($, `${connection.directory}/sessions/${connection.key}.json`, {
     schemaVersion: SCHEMA_VERSION, host: HOST, sessionID: connection.sessionID,
     projectRoot: connection.projectRoot, title: connection.title,
-    canInsertDraft: isAttached, attached: isAttached, updatedAt: await seconds($),
+    canInsertDraft: isAttached && connection.canInsertDraft, attached: isAttached, updatedAt: await seconds($),
+    automaticContext: isAttached && connection.automatic === true,
   });
 }
 
@@ -134,9 +136,40 @@ async function tick($, connectionState) {
   }
 }
 
+async function prepareAutomatic($, connectionState, event) {
+  const connection = connectionState.attached;
+  if (!connection?.automatic || event.command || event.isMeta ||
+      !['composer', 'bridge', 'sdk'].includes(event.origin?.kind)) return { status: 'skip' };
+  const generation = connectionState.generation;
+  const current = await identity($);
+  if (current.sessionID !== connection.sessionID || current.projectRoot !== connection.projectRoot) {
+    await disconnect($, connectionState, 'Sticky Notes disconnected: session changed. Run /sticky-connect again.');
+    throw new Error('The session changed. Reconnect before using Automatic.');
+  }
+  const raw = await $.fs.read(notebookPath(connection.directory));
+  if (raw.length > 10 * 1024 * 1024) throw new Error('Notebook is too large for automatic delivery.');
+  const book = JSON.parse(raw);
+  const state = await readJSON($, `${connection.directory}/state.json`);
+  const prepared = automaticContext(book, state, connection, event);
+  // No cached note block: each submission reads a fresh saved version.
+  const latest = await identity($);
+  if (connectionState.attached !== connection || generation !== connectionState.generation ||
+      latest.sessionID !== connection.sessionID || latest.projectRoot !== connection.projectRoot) {
+    throw new Error('The connection changed while preparing notes. Try again after connecting.');
+  }
+  if (!connection.automatic) return { status: 'skip' };
+  return prepared;
+}
+
+async function noteAutomaticStatus($, connectionState, record) {
+  connectionState.lastAutomatic = record;
+  // This is evidence about the adapter, never a claim of model compliance.
+  try { await $.ui.status(`Sticky Notes Automatic: ${record.status}${record.noteCount ? ` · ${record.noteCount} notes · ${record.bytes} bytes` : ''}`); }
+  catch { /* Display errors must not resubmit or drop an accepted prompt. */ }
+}
 
 export function register(on, options = {}) {
-  const connectionState = { attached: null, polling: false, generation: 0, lastError: "" };
+  const connectionState = { attached: null, polling: false, generation: 0, lastError: "", lastAutomatic: null };
   on("session.start", async ($, e, next) => {
     $.clock.every(HEARTBEAT_SECONDS * 1000, () => tick($, connectionState));
     // Commands are explicit user actions and may run without a model turn.
@@ -144,6 +177,7 @@ export function register(on, options = {}) {
       { name: "sticky-connect", description: "Connect this session to the native Sticky Notes app", argumentHint: "[absolute bridge directory]", immediate: true },
       { name: "sticky-disconnect", description: "Disconnect this session from Sticky Notes", immediate: true },
       { name: "sticky-status", description: "Show this session's explicit Sticky Notes connection", immediate: true },
+      { name: "sticky-auto", description: "Enable or disable notes on each submitted prompt", argumentHint: "on|off", immediate: true },
     ]) await $.command.register(spec);
     return next(e);
   });
@@ -155,20 +189,60 @@ export function register(on, options = {}) {
         if (!(await $.fs.exists(`${directory}/${subdir}`))) throw new Error("Open the native app first; its bridge directories are missing.");
       }
       const surfaces = await $.session.surfaces();
-      if (!surfaces.some(surface => ["terminal", "desktop", "vscode"].includes(surface))) {
-        throw new Error("This session has no supported interactive composer.");
-      }
       if (connectionState.attached) await disconnect($, connectionState);
-      const connection = { ...await identity($), directory };
+      const connection = { ...await identity($), directory, automatic: false,
+        canInsertDraft: surfaces.some(surface => ["terminal", "desktop", "vscode"].includes(surface)) };
       await publish($, connection, true);
       connectionState.attached = connection;
       connectionState.generation += 1;
+      connectionState.lastAutomatic = null;
       await $.ui.toast("Sticky Notes connected. Select this session in the native app.");
       await $.ui.status(`Sticky Notes connected: ${connection.title}`);
     } catch (error) {
       await $.ui.status(`Sticky Notes could not connect: ${String(error)}`);
     }
     return {};
+  });
+
+  on("command.run", { command: "sticky-auto" }, async ($, e) => {
+    try {
+      const mode = (e.args || '').trim().toLowerCase();
+      if (!['on', 'off'].includes(mode)) throw new Error('Use /sticky-auto on or /sticky-auto off.');
+      const connection = connectionState.attached;
+      if (!connection) throw new Error('Run /sticky-connect first.');
+      const current = await identity($);
+      if (current.sessionID !== connection.sessionID || current.projectRoot !== connection.projectRoot) throw new Error('Session changed; reconnect first.');
+      if (mode === 'on' && !(await $.fs.exists(notebookPath(connection.directory)))) throw new Error('Open the native app; its saved notebook is missing.');
+      connection.automatic = mode === 'on';
+      connectionState.generation += 1;
+      await publish($, connection, true);
+      await $.ui.status(mode === 'on'
+        ? 'Sticky Notes Automatic ON. Saved notes will accompany your next message; no Insert is needed. Global and group switches still apply.'
+        : 'Sticky Notes Automatic OFF. Use Insert for future messages. Earlier messages are unchanged.');
+    } catch (error) { await $.ui.status(`Sticky Notes: ${String(error)}`); }
+    return {};
+  });
+
+  on('prompt.submit', async ($, e, next) => {
+    let prepared;
+    try { prepared = await prepareAutomatic($, connectionState, e); }
+    catch (error) {
+      await noteAutomaticStatus($, connectionState, { status: 'blocked' });
+      return { drop: `Sticky Notes: ${String(error)} No prompt was sent. Use /sticky-auto off to send without automatic notes.` };
+    }
+    if (prepared.status === 'skip') return next(e);
+    if (prepared.status !== 'ready') {
+      await noteAutomaticStatus($, connectionState, prepared);
+      return next(e);
+    }
+    await noteAutomaticStatus($, connectionState, { ...prepared, context: undefined, status: 'context_prepared' });
+    // Call next exactly once, preserving text, origin, attachments and other hooks' context.
+    const result = await next({ ...e, context: [...(e.context || []), prepared.context] });
+    await noteAutomaticStatus($, connectionState, {
+      conversationID: prepared.conversationID, bytes: prepared.bytes, noteCount: prepared.noteCount,
+      status: result?.drop ? 'submission_dropped' : result?.context?.includes(prepared.context) ? 'context_accepted' : 'acceptance_unconfirmed',
+    });
+    return result;
   });
 
   on("command.run", { command: "sticky-disconnect" }, async $ => {
@@ -180,7 +254,7 @@ export function register(on, options = {}) {
   on("command.run", { command: "sticky-status" }, async $ => {
     const current = await identity($);
     await $.ui.status(connectionState.attached
-      ? `Sticky Notes attached to ${connectionState.attached.sessionID} at ${connectionState.attached.directory}. This is an explicit binding, not UI focus detection.`
+      ? `Sticky Notes attached to ${connectionState.attached.sessionID} at ${connectionState.attached.directory}. Automatic ${connectionState.attached.automatic ? 'ON' : 'OFF'}. Last automatic delivery: ${connectionState.lastAutomatic?.status || 'not run'}. This is an explicit binding, not UI focus detection.`
       : `Sticky Notes not connected. Session: ${current.sessionID}; project: ${current.projectRoot}.`);
     return {};
   });
