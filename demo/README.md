@@ -11,7 +11,7 @@ are deferred.
 | --- | --- |
 | Start from a fresh clone | [Install the app and Claude bridge](../docs/GETTING_STARTED.md), then the illustrated demo. |
 | Run the visible desktop workflow | [Claude screenshot walkthrough](CLAUDE_RECORDING.md): exact clicks, prompts, expected results and troubleshooting. |
-| Run a quick Claude demo without Insert | [Automatic article demo](../docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check), with a plain baseline and a saved-note update check. |
+| Run a quick Claude demo without Insert | [Automatic article demo](../docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check), with a delivery OFF / ON comparison and an optional saved-note update check. |
 | Demonstrate automatic Codex delivery | [Codex setup](../docs/SETUP.md), then [the coding steps below](#prepare-a-live-coding-example). |
 | Check local behavior without a model account | [Local rehearsal commands](#rehearse-local-behavior). |
 | Record or explain the completed workflow | [Recording run of show](CLAUDE_RECORDING.md#recording-run-of-show). |

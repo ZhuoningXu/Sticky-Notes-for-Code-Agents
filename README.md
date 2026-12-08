@@ -71,7 +71,7 @@ and reports any remaining GUI actions.
 
 ## From installation to your first demo
 
-For a quick **no-Insert** demonstration, use the [three-request article demo](docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check): plain baseline → connect and fill notes → repeat task → edit a note and send a new topic.
+For a quick **no-Insert** demonstration, use the [three-request article demo](docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check): connect and fill notes → run the task with delivery OFF → turn delivery ON and repeat the same task → optionally edit a note and send a new topic.
 
 For the illustrated coding route with manual Insert, follow these steps in order. Each linked step
 includes exact commands or text and a checkpoint. The screenshots are from a real

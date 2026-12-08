@@ -18,6 +18,27 @@ validation, one test through its real Mods dispatcher, and 54 native self-checks
 The live result is one development-Mac rehearsal, not a claim about every client,
 model, or long-context situation.
 
+## Start the local app for everyday use
+
+From the source checkout root, run this in **Terminal**:
+
+```sh
+open "development/.cache/native-prototype/Sticky Notes.app" --args --data-directory "$PWD/development/.data/native-ui-prototype"
+```
+
+If the app has not been built, run `bash development/macos/build.sh` first. An
+already installed setup does not need rebuilding or plugin reinstallation every
+time. If the window is hidden, use the menu-bar note icon → **Show note**, or
+activate Sticky Notes and press **Command + 1**. Use one app instance per data
+directory. After rebuilding, quit the old process and reopen the app to load the
+new executable.
+
+Then open Claude Desktop **Code**, choose a local project, and create a fresh
+session. A new session needs its own connection. If a blank Code page has not
+loaded plugin commands yet, first send a minimal `Reply READY only. Do not use
+tools or read or edit files.` startup message, then connect. This is not the
+writing baseline and must not include the note rules.
+
 ## Upgrade and connect
 
 1. Build the current native app with `bash development/macos/build.sh`. Save any
@@ -85,16 +106,13 @@ host. Changing the selected native group never changes another session's binding
 
 Use a fresh local Code conversation and keep the same model for the whole demo.
 Do not paste this entire guide into the demo chat: that would reveal the rules
-before the baseline. The three writing requests below require no files or tools.
+before the baseline. The comparison uses the native app's global switch: the
+notes stay saved in both conditions, while delivery is OFF first and ON second.
 
-**1. Before connecting or adding notes, send this task.** Keep the response.
-
-```text
-Write a short article about how a student team can use an AI coding agent in a small programming project. Answer directly in chat. Do not use tools browse read or edit files or delegate work.
-```
-
-**2. Connect that same session, select its group, then add four separate notes.**
-Use **Add** once for each block below. Enable global and group delivery.
+**1. Connect the fresh session, enable its automatic path, then add four notes.**
+Follow the connection steps above, run `/sticky-auto on`, and manually select the
+matching group. Use **Add** once for each block below. Keep the group enabled.
+Do not send a writing task yet.
 
 ```text
 Write exactly three body paragraphs in English. Each paragraph must contain exactly two short sentences.
@@ -112,11 +130,25 @@ Use a friendly, practical tone for a first-year college student. Use simple word
 After the third paragraph, put STICKY-DEMO-OK on a separate final line. Write nothing after it. This marker is not a body paragraph.
 ```
 
-**3. Run `/sticky-auto on`, then send the identical task from step 1.** Do not
-click Insert or paste the rules into the composer. The visible input still
-contains only the task. Check the three headings, two sentences under each,
-simple language under 100 body words, and final `STICKY-DEMO-OK`. Run
-`/sticky-status` to check the last automatic delivery.
+**2. Turn the native app's top Enable Sticky Notes switch OFF, then run the baseline.**
+Let the switch state save. Keep `/sticky-auto on` and the group enabled; do not
+reconnect or switch to manual mode. The native footer should show **Delivery
+paused**. Send this ordinary task without Insert or a pasted note block:
+
+```text
+Write a short article about how a student team can use an AI coding agent in a small programming project. Answer directly in chat. Do not use tools browse read or edit files or delegate work.
+```
+
+Keep the response without correcting its format. Run `/sticky-status`: expect
+**Automatic ON** and **Last automatic delivery: global_disabled**. The automatic
+path is configured, but the global switch prevented notes from being added.
+
+**3. Turn the same global switch ON and send the identical task from step 2.**
+Keep the same notes, model, group, and session. Only the global switch changes.
+Do not click Insert, paste the rules, or add a request to follow a particular
+format. Check the three headings, two sentences under each, simple language
+under 100 body words, and final `STICKY-DEMO-OK`. Run `/sticky-status` again:
+expect **Automatic ON** and **Last automatic delivery: context_accepted**.
 
 **4. Replace only the fourth note with the text below.** Do not add a fifth note
 with a conflicting marker. Let the edit save.
@@ -133,7 +165,14 @@ Write a new short article about how a student team can review code suggested by 
 
 Check that the three headings and paragraph rules remain, but the final line is
 now `STICKY-DEMO-UPDATED`. Run `/sticky-status` again. This is the update check we
-completed in the [live rehearsal](../results/claude-automatic/README.md).
+completed in the [live rehearsal](../results/claude-automatic/README.md). That
+rehearsal ran its plain baseline before connecting. The revised OFF → ON baseline
+sequence here has not yet been rerun with a model; do not label the earlier
+baseline as an observed `global_disabled` submission.
+
+Use a new conversation for every clean comparison. Turning delivery off does
+not remove instructions already present in chat history. In this sequence, the
+first writing request happens with delivery OFF, before any note-bearing request.
 
 Record actual outcomes, including failures. The first response may happen to
 satisfy some requirements. This demonstrates delivery and output control, not
