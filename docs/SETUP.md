@@ -138,6 +138,22 @@ For an external working repository or custom notebook, use **Settings → Connec
 
 It reads that tool's `CODEX_THREAD_ID`. Running in an ordinary Terminal without that variable fails; do not invent an ID or select the most recent chat. The helper does not submit a message, inject context, or write the notebook.
 
+The helper prints the real ID of the invoking chat:
+
+```text
+Registered this exact Codex chat for the native app: <session ID>
+```
+
+If you cannot find that output later, ask the intended Codex chat:
+
+> Read CODEX_THREAD_ID from your current tool environment and report the conversation ID. Do not infer it from a title or recent-chat list.
+
+Select a group in Sticky Notes and open **Details → Next submission → Bound
+session** to compare the full ID. The same value is available under **Settings →
+Integration → Status → Bound session**. It identifies the selected note group's
+bound chat, not the chat currently visible in Codex. Connecting does not force a
+group switch, so select the matching group manually before editing.
+
 In Sticky Notes:
 
 1. Select the bound group by title. Unknown titles retain a short ID; Settings shows the full session.

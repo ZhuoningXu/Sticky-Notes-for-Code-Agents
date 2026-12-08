@@ -56,6 +56,7 @@ or [Claude connection and group selection](docs/GETTING_STARTED.md#6-connect-thi
 | Check course repository requirements | [Rubric audit and remaining items](docs/REPOSITORY_RUBRIC.md) |
 | Check resources and account costs | [Resources and configuration](docs/RESOURCES.md) |
 | Set up Codex automatic delivery | [Installation guide](docs/SETUP.md) |
+| Match a chat to its notes using the session ID | [Verify the bound session](#verify-the-bound-session) |
 | Understand each button | [Daily use](#daily-use) |
 | Diagnose missing groups or notes | [Troubleshooting](#troubleshooting) |
 | Run tests or work on the code | [Development guide](development/README.md) |
@@ -157,6 +158,27 @@ Use the conversation menu at the top. Codex-bound groups display their actual ch
 **New local conversation** creates an unbound group. Giving it the same name as a Codex chat does not bind it. After installation, a hook event or the explicit connection helper registers the real chat; see [Connect a Codex chat](docs/SETUP.md#5-connect-a-codex-chat).
 
 Selection controls which notes you view and edit. Automatic delivery independently looks up the exact session that submitted the prompt. Selecting group A does not send A's notes to chat B.
+
+#### Verify the bound session
+
+First obtain the ID from the intended agent chat, then compare it with the note
+group. You do not need to memorize the ID.
+
+| Agent | Where to find the current chat's full ID |
+| --- | --- |
+| Claude Desktop Code | Run `/sticky-status` in that chat. When connected, its status includes `Sticky Notes attached to <session ID> at <bridge path>`. The connection label also shows a short ID for quick matching. |
+| Codex | Read the connection helper's output: `Registered this exact Codex chat for the native app: <session ID>`. If needed, ask that chat to read `CODEX_THREAD_ID` from its tool environment and report the value. |
+
+In Sticky Notes, select a group, click **Details**, then read **Next submission →
+Bound session**. You can also use **Settings → Integration → Status → Bound
+session**. Match the full ID with the agent's output; the text can be selected and
+copied. This is the host session ID, not the note group's own UUID.
+
+**Bound session describes the selected note group. It does not detect the chat
+currently visible in another app.** Connection creates or reuses a group without
+forcing the note window to select it. Choose the matching group before editing.
+Codex's optional [message following](#5-optional-message-following) operates after
+submission, not when you click a chat in the sidebar.
 
 ### 2. Write and organize instructions
 

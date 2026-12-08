@@ -208,6 +208,13 @@ it with the local app. The app creates or reuses a group bound to that exact ses
 The bridge directory carries local connection state, Insert requests and receipts.
 Connect does not insert notes, send a task, install MCP, or choose another chat.
 
+The argument is a local communication directory, not a website or a per-chat
+link. New local Code sessions using the same Sticky Notes data directory can use
+the same command: the plugin reads each session's own ID, so each gets a separate
+group. Running it again in the same session reuses that session's group. The
+plugin must be loaded in that Code session and able to access the directory; this
+is not an integration for ordinary Claude web chats.
+
 After connecting, use Insert for each message that should carry the current list.
 If you edit a note after inserting it into an unsent draft, remove the old marked
 block and Insert again; the draft does not update itself.
@@ -236,6 +243,30 @@ You can run `/sticky-status` in this session to inspect the connection and
 `/sticky-disconnect` to end it. Reconnect after a session identity change. Merely
 clicking another chat in Claude's sidebar does not switch the native note group.
 For another chat, connect that chat and manually select its imported group.
+
+### Check the full session ID
+
+Run this in the connected Claude Code session:
+
+```text
+/sticky-status
+```
+
+The connected status contains:
+
+```text
+Sticky Notes attached to <full session ID> at <bridge path>.
+```
+
+In Sticky Notes, select the candidate group, open **Details → Next submission →
+Bound session**, and compare the full ID. You can also find it under **Settings →
+Integration → Status → Bound session**. Both views allow selecting and copying
+the text. The folder and short ID in Claude's connection label are enough for a
+quick match; use the full ID when labels are unclear.
+
+Connection creates or reuses the group but does not force the note window to
+select it. **Bound session is the identity attached to the selected note group,
+not a detector of the chat currently visible in Claude.**
 
 **Ready for the demo:** Claude shows the fresh task session, the plugin says
 connected, and the yellow note window shows that session's empty group. Continue
