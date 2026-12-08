@@ -1,0 +1,4 @@
+interface:
+  display_name: "Install Sticky Notes"
+  short_description: "Set up Sticky Notes for Codex or Claude on macOS"
+  default_prompt: "Use $install-sticky-notes to set up Sticky Notes on this Mac for my chosen coding agent and verify the connection."

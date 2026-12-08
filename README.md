@@ -45,8 +45,14 @@ or [Claude connection and group selection](docs/GETTING_STARTED.md#6-connect-thi
 
 ## Start here
 
+**Want your agent to handle setup?** Copy the [Codex or Claude installation prompt](docs/AGENT_INSTALL.md).
+An optional [installation skill](skills/install-sticky-notes/SKILL.md) follows the
+same setup and verification steps. The agent checks existing configuration first
+and reports any remaining GUI actions.
+
 | What you want to do | Where to go |
 | --- | --- |
+| Ask an agent to install or connect Sticky Notes | [Copyable prompts and portable skill](docs/AGENT_INSTALL.md) |
 | Install from a fresh clone and connect Claude | [Illustrated installation guide](docs/GETTING_STARTED.md) |
 | Try the editor without an agent | [Quick start](#quick-start-local-app) |
 | Run the supplied task with screenshots | [Step-by-step Claude demo](demo/CLAUDE_RECORDING.md) |

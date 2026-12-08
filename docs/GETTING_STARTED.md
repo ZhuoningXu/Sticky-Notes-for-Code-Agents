@@ -1,5 +1,8 @@
 # Install Sticky Notes and connect Claude Desktop
 
+Prefer agent-assisted setup? Use the
+[Claude installation prompt or optional skill](AGENT_INSTALL.md#copy-a-prompt-claude-desktop-code-insert).
+
 This guide takes you from a fresh clone to a connected, empty note group. Then
 follow the [illustrated coding demo](../demo/CLAUDE_RECORDING.md) to add requirements,
 run the supplied task, and show edits, pause and recovery.

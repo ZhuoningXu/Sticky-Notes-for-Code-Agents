@@ -1,5 +1,8 @@
 # Codex setup, optional MCP, and removal
 
+To have a local agent carry out these steps, use the
+[Codex installation prompt or optional skill](AGENT_INSTALL.md#copy-a-prompt-codex-automatic-delivery).
+
 **For the app and Claude Desktop route, start with the [illustrated installation
 guide](GETTING_STARTED.md).** It covers cloning, plugin upload, selecting the supplied
 task folder, and connecting the exact Claude session. Then use the
