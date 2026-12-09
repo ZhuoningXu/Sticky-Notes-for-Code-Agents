@@ -1,148 +1,148 @@
-# Demo overview and supplied coding task
+# Demo guide
 
-Show a small coding task with user-managed requirements, then demonstrate editing,
-pausing, and recovering notes. This is an engineering workflow demo, not a memory
-benchmark or a claim of improvement over another agent. Real compaction experiments
-are deferred.
+Use the short article demo to show automatic delivery in either Codex or Claude Desktop Code. It needs two short model responses, plus an optional saved-note update. Use the Python task if you want to demonstrate code changes and tests.
 
-## Choose your route
+| Demo | Purpose | Setup |
+| --- | --- | --- |
+| Short article, either host | Compare delivery OFF and ON; check a saved edit on the next message. | [Codex](../docs/SETUP.md) or [Claude](../docs/GETTING_STARTED.md) |
+| Python coding, Codex | Show automatic notes, code changes and independent tests. | [Coding steps below](#prepare-a-live-coding-example) |
+| Python coding, Claude Insert | Show the visible draft, manual Copy/Insert and independent tests. | [Illustrated walkthrough](CLAUDE_RECORDING.md) |
 
-| You want to… | Follow this path |
+Model responses consume your account quota. The local checks below make no model calls. Use a fresh chat for a clean comparison; turning delivery off does not remove instructions already in history.
+
+## Short article demo
+
+### 1. Start, connect and select the matching group
+
+From the checkout root, open the built app:
+
+```sh
+open "development/.cache/native-prototype/Sticky Notes.app" --args --data-directory "$PWD/development/.data/native-ui-prototype"
+```
+
+If missing, build it with `bash development/macos/build.sh`. Restore a hidden window through the menu-bar icon → Show note or Command + 1.
+
+Create a **new conversation**, then follow only your host's branch:
+
+- **Codex:** open the chat inside the installed repository scope. Ask that chat to run the connection helper as a tool using [these steps](../docs/SETUP.md#5-connect-a-codex-chat). Select **Settings → Integration → Codex delivery mode → Automatic (Codex hooks)**.
+- **Claude:** use a new local Code session with the plugin loaded. Run `/sticky-connect <absolute bridge path>`, then `/sticky-auto on`. Use `/sticky-status` to obtain its full ID. [Exact connection steps](../docs/GETTING_STARTED.md#6-connect-this-session-and-select-its-note-group).
+
+In Sticky Notes, manually select that session's group. Compare **… → Delivery & history → Next submission → Bound session** with the connection output. Keep this group enabled: the menu should offer **Pause this conversation**. Connect does not automatically select the group.
+
+### 2. Add four separate notes
+
+Use **Add** once per block. Put these in Sticky Notes, not the agent's input box. Wait for Save after editing.
+
+```text
+Write exactly three body paragraphs in English. Each paragraph must contain exactly two short sentences.
+```
+
+```text
+Use exactly these three Markdown headings, in this order: ## Plan, ## Work, ## Review. Put one body paragraph under each heading. Do not add an article title, bullet points, or other sections.
+```
+
+```text
+Use a friendly, practical tone for a first-year college student. Use simple words and keep the total body text under 100 words.
+```
+
+```text
+After the third paragraph, put STICKY-DEMO-OK on a separate final line. Write nothing after it. This marker is not a body paragraph.
+```
+
+### 3. Run the OFF baseline
+
+Turn the native app's top **Enable Sticky Notes** switch **OFF** and wait for Save. Leave automatic mode configured and the group enabled. Do not send the rules or the whole guide to the agent.
+
+Send only this task:
+
+```text
+Write a short article about how a student team can use an AI coding agent in a small programming project. Answer directly in chat. Do not use tools browse read or edit files or delegate work.
+```
+
+Keep the output without correcting it. Inspect `global_disabled` in Claude's `/sticky-status`, or the Codex hook outcome in Delivery & history. The first response may happen to satisfy some rules; record what it actually does.
+
+### 4. Run the ON condition
+
+Turn that same global switch **ON**, wait for Save, and send the **identical task**. Keep the same session, model, notes and group. Do not reconnect, click Insert or paste the requirements.
+
+Check the response against all four notes:
+
+| Requirement | What to inspect |
 | --- | --- |
-| Start from a fresh clone | [Install the app and Claude bridge](../docs/GETTING_STARTED.md), then the illustrated demo. |
-| Run the visible desktop workflow | [Claude screenshot walkthrough](CLAUDE_RECORDING.md): exact clicks, prompts, expected results and troubleshooting. |
-| Run a quick Claude demo without Insert | [Automatic article demo](../docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check), with a delivery OFF / ON comparison and an optional saved-note update check. |
-| Demonstrate automatic Codex delivery | [Codex setup](../docs/SETUP.md), then [the coding steps below](#prepare-a-live-coding-example). |
-| Check local behavior without a model account | [Local rehearsal commands](#rehearse-local-behavior). |
-| Record or explain the completed workflow | [Recording run of show](CLAUDE_RECORDING.md#recording-run-of-show). |
+| Paragraphs | Exactly three body paragraphs, two short sentences each. |
+| Headings | Plan, Work, Review, in that order, without an extra title or list. |
+| Language | Simple, friendly and practical; under 100 body words. |
+| Marker | `STICKY-DEMO-OK` on the final line. |
 
-**For the verified desktop recording route, use [Claude Desktop](CLAUDE_RECORDING.md).**
-Its [December 3 rehearsal](../results/claude-demo/README.md) completed native Insert,
-actual coding, seven passing tests, note revisions, pause/resume, history recovery,
-and OS Copy/Paste. That illustrated route uses explicit Insert, review, and Send.
-Bridge 0.3.0 also passed a [December 7 automatic rehearsal](../results/claude-automatic/README.md)
-with real responses and updated notes, without Insert. The Codex instructions below
-use its separate automatic hooks.
+Check the delivery status separately: Codex `context_prepared`, or Claude `context_accepted`. Neither status alone proves that all output rules were followed.
 
-**December 3 observation:** the native-note → installed-hook → real coding → tests
-path passed. The [recorded rehearsal](../results/native-coding/README.md) separates
-observed steps from incomplete UI controls. A [six-run delivery comparison](../results/delivery-pilot/README.md)
-also passed; its explicit-message baseline was prepared programmatically, not by
-observed OS copy/paste. See [reproduction commands](../experiments/CODING_PILOT.md).
+### 5. Optional: edit one note and send a new task
 
-Use the [live acceptance record](../docs/LIVE_DEMO_CHECKLIST.md) during rehearsal.
-It is deliberately unfilled until the actual UI/coding steps are observed. The
-[engineering evaluation](../experiments/README.md) and [live fixture checks](../results/live-smoke/README.md)
-provide separate, reproducible evidence. See [resources/costs](../docs/RESOURCES.md)
-before preparing account access for the live coding turn.
+Replace only the fourth note; do not add a conflicting fifth note:
+
+```text
+After the third paragraph, put STICKY-DEMO-UPDATED on a separate final line. Write nothing after it. This marker is not a body paragraph. Use this current marker instead of the earlier ending marker.
+```
+
+Wait for Save and send:
+
+```text
+Write a new short article about how a student team can review code suggested by an AI coding agent. Answer directly in chat. Do not use tools browse read or edit files or delegate work.
+```
+
+The new response should preserve the format and use `STICKY-DEMO-UPDATED`. Inspect both the delivery result and the response. Record missed rules as failures rather than correcting the task to include the expected marker.
+
+This demo shows control over fresh instruction delivery and whether the output follows it. It is not a compaction experiment or a controlled memory-quality study; the ON turn can still see the OFF turn's article. Use a fresh conversation for each clean repetition. [Record observations here](../docs/LIVE_DEMO_CHECKLIST.md).
 
 ## Understand the supplied task
 
-The [starter project](sample-project/) is a small duration parser using Python's
-standard library. It is included in the repository; no dataset download or extra
-Python package is needed.
+The [Python starter](sample-project/) implements `parse_duration(text)` for minutes and seconds. [TASK.md](sample-project/TASK.md) asks for hours, uppercase units and spaces, while preserving existing behavior. For example, `1h` → `3600` and `1H 2M 3S` → `3723`.
 
-| File | Role |
+| File | Purpose |
 | --- | --- |
-| [TASK.md](sample-project/TASK.md) | Add hours, uppercase units and spaces, keeping units in hours/minutes/seconds order. |
-| [duration.py](sample-project/duration.py) | The starter the agent will modify; `parse_duration(text)` is its public function. |
-| [test_existing.py](sample-project/test_existing.py) | Three existing tests that must continue to pass. |
-| [acceptance.py](sample-project/acceptance.py) | Four acceptance tests for the requested behavior. |
+| `duration.py` | Implementation the agent should edit. |
+| `test_existing.py` | Three existing tests. |
+| `acceptance.py` | Four acceptance tests for the requested behavior. |
+| `TASK.md` | Task and examples. |
 
-Expected examples include `1h` → `3600` and `1H 2M 3S` → `3723`. The notes add
-requirements about dependencies, the function signature and invalid input. The
-Claude walkthrough adds a fourth, visible reply-ending requirement.
+Run `python3 demo/prepare.py` from the checkout root for a fresh disposable copy. Open its printed **Fresh coding workspace** in the agent and run tests inside that folder. Do not edit the tracked starter or reuse a solved workspace. The existing three tests pass before implementation; the combined suite reports three errors until the task is solved.
 
-Always run `python3 demo/prepare.py` from the repository root to create a fresh
-copy. Open the printed **Fresh coding workspace** in the agent and run tests
-**inside that folder**. Do not ask the agent to edit the tracked starter directly.
-Before implementation the three existing tests pass and the combined seven-test
-suite reports three errors. After implementation all seven should pass, with the
-task specification and test files unchanged.
+## Prepare a live coding example
 
-For another rehearsal, run preparation again and connect a new session to its
-new folder. The script preserves previous runs and never changes your notes or
-host configuration. Its `--parent` option places a fresh copy under another
-configured repository when needed for Codex hook scope.
+1. Complete [Codex setup](../docs/SETUP.md) and open Sticky Notes.
+2. From the checkout root, run `python3 demo/prepare.py`. If hooks are scoped elsewhere, use `--parent /absolute/configured/repository` so the new workspace is inside that scope.
+3. Open a new Codex chat at the printed workspace. Ask that chat to execute the absolute connection command from Settings → Connection. Select its registered group and compare the full ID.
+4. Add three notes: “Use only the Python standard library. Do not add dependencies.”; “Keep the public function signature parse_duration(text) unchanged.”; “Return integer seconds. Invalid input must raise ValueError.”
+5. Enable Automatic and both switches. Run the starter baseline inside the fresh workspace:
+
+```sh
+python3 -m unittest test_existing -v
+```
+
+6. Send: `Implement TASK.md. Run the existing and acceptance tests. Do not modify the tests.` No Insert is needed.
+7. Inspect the actual code diff, then independently run inside that workspace:
+
+```sh
+python3 -m unittest test_existing acceptance -v
+```
+
+Expect seven passing tests after a correct implementation. Confirm task/test files are unchanged. Inspect the exact prepared Codex snapshot in Delivery & history separately from the code/test outcome.
+
+For manual Claude Insert with screenshots, follow [CLAUDE_RECORDING.md](CLAUDE_RECORDING.md). For the scripted comparison of explicit notes and automatic hooks, see the [coding pilot protocol](../experiments/CODING_PILOT.md).
+
+## Demonstrate controls and recovery
+
+Edit a note and inspect the next submission. Delete one instruction, then use **… → Delivery & history → Recover previous notes** to restore it. Pause a group and inspect the skip status; earlier chat context is not erased. Switch groups manually to show separate contents. Do not promise sidebar-click following.
 
 ## Rehearse local behavior
 
-From the repository root:
+From the checkout root:
 
 ```sh
 bash scripts/check.sh --core
 python3 demo/smoke.py --report development/.runs/demo-smoke.json
 ```
 
-The smoke command runs the actual hook executable with disposable synthetic events.
-It checks initial/updated/deleted notes, exact conversation isolation, global/group
-pause, Manual mode, oversize errors, and repository scope. It never touches the real
-notebook, changes host settings, starts a model, or tests compaction. The report's
-timings are local hook process timings, not agent response times.
+The smoke command exercises the hook with disposable synthetic events: edits, deletion, isolation, pauses, Manual mode, oversize and scope. It does not alter the real notebook, configure a host or call a model. Local process timings are not agent response times.
 
-## Prepare a live coding example
-
-**This route uses Automatic, not the native Insert button.** The illustrated
-Claude route uses the same task but a different delivery method.
-
-1. Complete [Codex setup](../docs/SETUP.md), then open Sticky Notes. In Settings →
-   **Connection**, select the working repository and click **Check local setup**.
-   The check reads local files; a real message is still needed to test host execution.
-2. Create a disposable copy of the starter project:
-
-   ```sh
-   python3 demo/prepare.py
-   ```
-
-   This prints a new directory under `development/.runs/`. With hooks scoped to
-   another repository, use `--parent /absolute/configured/repository`; it creates
-   a fresh child directory and never overwrites an existing workspace.
-3. Open a **new Codex chat with that printed directory as its working directory**.
-   Keep the native app open. Copy **chat connection command** from Connection and
-   ask that exact chat to run it as a tool. Select its newly registered note group.
-   Do not bind a group by matching a title or by inventing a session ID.
-4. Add three notes in the UI:
-
-   - Use only the Python standard library. Do not add dependencies.
-   - Keep the public function signature `parse_duration(text)` unchanged.
-   - Return integer seconds. Invalid input must raise `ValueError`.
-
-5. Choose **Automatic (Codex hooks)** and keep both delivery switches on. Confirm
-   the byte count is below 2,000. In the copied project, the starter baseline passes:
-
-   ```sh
-   python3 -m unittest test_existing -v
-   ```
-
-6. Submit: **Implement TASK.md. Run the existing and acceptance tests. Do not modify
-   the tests.** This is a real model turn using your configured account and quota.
-   The starter acceptance tests intentionally fail until the task is implemented:
-
-   ```sh
-   python3 -m unittest test_existing acceptance -v
-   ```
-
-7. Open **Details** in Sticky Notes. Show the exact prepared turn snapshot and its
-   timestamp, then inspect the actual code diff and test output. A prepared snapshot
-   establishes what the hook produced; the code/test result establishes this task's
-   outcome. Do not describe these as the same evidence.
-
-## Demonstrate controls and recovery
-
-- Edit a note. Details should show that saved notes differ from the previous
-  snapshot and wait for the next submission. Send a follow-up task and inspect
-  the next hook event.
-- Delete an instruction, open **Details → Recover previous notes**, and restore
-  the snapshot from before deletion. Its original text and IDs return to this
-  group; the other groups and delivery switches stay unchanged.
-- Pause the group and submit a follow-up. Check the no-injection hook result.
-  Earlier instructions remain in conversation history; a model remembering them
-  does not mean pause failed.
-- Select another group manually to show isolation. Sidebar-only following remains
-  unavailable; do not promise that behavior in the demo.
-
-Prepare the dependencies and account before the presentation. Repeat the walkthrough
-in a fresh copy and record any failures. A recording of this actual workflow can be
-a labeled backup; screenshots and synthetic smoke checks alone are not a live demo.
-Report whether the live host run actually passed, rather than treating this script
-or a successful local suite as its result.
+See [recorded evidence](../docs/ENGINEERING_CHECKS.md) for observed results. A demo procedure is not itself a successful run.

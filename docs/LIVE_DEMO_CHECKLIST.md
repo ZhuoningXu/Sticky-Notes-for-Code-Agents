@@ -1,54 +1,52 @@
-# Live demo acceptance record
+# Live demo observation record
 
-The [Claude Desktop recording route](../demo/CLAUDE_RECORDING.md) now has a
-[completed observed rehearsal](../results/claude-demo/README.md), including actual
-Insert, coding/tests, updates, pause/resume, history and OS Copy/Paste. The template
-below is specifically for the **Codex automatic-hook** workflow; Claude results
-do not automatically check off Codex-only items.
+Copy this template into an ignored local run directory and fill it while following the [demo guide](../demo/README.md). Check a box only after observing it. Existing results are listed in the [evidence index](ENGINEERING_CHECKS.md); they do not fill this new record.
 
-The [December 3 rehearsal record](../results/native-coding/README.md) contains
-actual results, including the successful coding path and the remaining UI steps.
-It does not turn the unchecked template below into observed passes.
+## Environment
 
-Use this with the [coding walkthrough](../demo/README.md). The record below is a
-template: unchecked items are **not observed passes**. Copy it to an ignored local
-run directory, fill it during rehearsal, and share a sanitized result afterward.
+- Date, Mac/OS and source commit:
+- Host/client and model (write `not exposed` if unavailable):
+- Existing setup or fresh installation:
+- Working repository and notebook (keep private paths local):
+- Quota/cost, or `not measured`:
+- Live demonstration or labeled recording:
 
-## Record the environment
+## Automatic article demo
 
-- Date, OS/architecture, source commit, Swift/Python versions:
-- Codex version and selected model (write `not exposed` if unavailable):
-- Whether this is a fresh installation or the existing development machine:
-- Subscription/API quota used; measured usage/cost, or `not measured`:
-- Demo workspace created with `python3 demo/prepare.py`:
-- Live presentation or clearly labeled backup recording:
+- [ ] Open the native app and a fresh chat.
+- [ ] Connect that exact chat and compare its full Bound session ID.
+- [ ] Configure the host's automatic route and keep the group enabled.
+- [ ] Add the four notes through the native app and wait for Save.
+- [ ] Global OFF: send the task without Insert or pasted rules; record output and `global_disabled`.
+- [ ] Global ON: send the identical task in the same session/model; record delivery status.
+- [ ] Inspect all four output requirements separately from delivery status.
+- [ ] Optional: replace the fourth note, save, send a new topic and check UPDATED.
 
-## Observe, do not infer
+| Requirement | OFF output | ON output | Optional update |
+| --- | --- | --- | --- |
+| Three paragraphs, two sentences each | | | |
+| Plan / Work / Review headings | | | |
+| Simple language, under 100 body words | | | |
+| Exact final marker | | | |
+| Delivery status | | | |
 
-- [ ] Build/open the actual native app; one process per notebook.
-- [ ] Connection → Check local setup passes for the working repository.
-- [ ] Connect the exact test chat; select the matching note group manually.
-- [ ] Enter the three demo instructions and enable Automatic + both switches.
-- [ ] Submit the coding task without copying those instructions into the message.
-- [ ] Details shows the correct bound group and this turn's prepared note snapshot.
-- [ ] Review actual code changes and the unchanged public function signature.
-- [ ] Run existing + acceptance tests; record exit code, test count and failures.
-- [ ] Edit an instruction; the next submission's snapshot contains the new text.
-- [ ] Delete an instruction and restore the intended history snapshot through the UI.
-- [ ] Pause delivery, submit again, and inspect the skip status. Earlier context is not erased.
-- [ ] Switch note groups manually and verify their separate contents.
-- [ ] Exercise a long-note warning and recover by shortening it.
+## Optional coding and controls
 
-## Capture outcomes
+- [ ] Create a fresh workspace with `python3 demo/prepare.py`.
+- [ ] Run three starter tests before implementation.
+- [ ] Deliver notes using the stated route and inspect the code diff.
+- [ ] Independently run the combined seven-test suite; record exit code and failures.
+- [ ] Confirm test/task files and public signature are unchanged.
+- [ ] Inspect a saved edit on the next submission.
+- [ ] Delete and restore an instruction through Delivery & history.
+- [ ] Pause and inspect a skip result; do not interpret old chat memory as fresh delivery.
+- [ ] If comparing manual Copy and Insert, observe both actual draft operations.
 
-| Observation | Result and evidence |
-| --- | --- |
-| Coding task and actual tests | Not run in this record |
-| Connection/Details/history UI | Not run in this record |
-| Errors and recovery | Not run in this record |
-| Setup workarounds | Not run in this record |
-| Limitations visible during rehearsal | Not run in this record |
+## Outcome
 
-The four live verification-code checks are separate evidence. They do not complete
-this coding/UI checklist. Screenshots of an earlier app build and local synthetic
-events also cannot complete it. Real compaction testing is intentionally excluded.
+- Completed steps and evidence paths:
+- Failed/missed requirements:
+- Setup workarounds and untested steps:
+- Repetitions and reasons:
+
+Use the full task duration you observed. Do not replace output checks with a delivery receipt or claim that this is a compaction experiment.

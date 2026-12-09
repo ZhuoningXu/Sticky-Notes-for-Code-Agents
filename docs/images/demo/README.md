@@ -12,7 +12,7 @@ reply and the updated reply are different turns, as labeled in the tutorial.
 
 | Image | What it shows |
 | --- | --- |
-| `00-plugin-installed.png` | Sticky Notes Bridge v0.2.0 marked Added. |
+| `00-plugin-installed.png` | Installed Sticky Notes Bridge details with Added status. |
 | `01-connected-note.png` | Empty group imported from an explicitly connected Claude session. |
 | `02-four-instructions.png` | Individual instruction entries; the fourth extends below the viewport. |
 | `03-task-before-insert.png` | Task-only draft and the connected-session label. |

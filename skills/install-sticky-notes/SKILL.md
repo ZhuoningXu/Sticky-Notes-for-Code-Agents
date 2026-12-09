@@ -86,7 +86,7 @@ Read `docs/SETUP.md` sections 2–5, and the installer/doctor help as needed.
    `--data-directory` when needed. It must run from inside the configured scope.
    It uses that tool's `CODEX_THREAD_ID`; do not invent one, use the most recent
    thread, or bind the installer chat if the user meant a different chat.
-6. Have the user select the imported group and compare **Details → Next
+6. Have the user select the imported group and compare **… → Delivery & history → Next
    submission → Bound session** with the helper's reported ID. Add a short test
    instruction through the app, enable global/group delivery and Automatic, then
    verify the next submission and its current snapshot. This user-facing check is
@@ -96,9 +96,9 @@ Read `docs/SETUP.md` sections 2–5, and the installer/doctor help as needed.
 No Insert click is needed in this route. Connection does not force native group
 selection, and switching the sidebar does not select notes before submission.
 
-## Claude Desktop Code draft insertion
+## Claude Desktop Code
 
-Read `docs/GETTING_STARTED.md` sections 3, 5–6 and
+Read `docs/GETTING_STARTED.md` sections 3–8 and
 `development/integrations/claude-code/README.md`. Use the desired local working
 folder; the coding-demo preparation step is optional for installation.
 
@@ -122,17 +122,15 @@ folder; the coding-demo preparation step is optional for installation.
    command argument in literal quotes. This is not a Terminal command.
 5. Check the connected label and `/sticky-status`, select the matching native
    group manually, and compare its Bound session. Add a short disposable note
-   through the app. With both switches enabled, click Insert and inspect the
-   actual **unsent** draft. If a user sends a verification turn, report its result
-   separately. Preserve any existing draft; do not send it without authorization.
+   through the app. With both switches enabled, verify the requested route: for manual mode, click Insert and inspect the actual **unsent** draft; for automatic mode, run `/sticky-auto on` and check the next authorized submission without Insert. Preserve any existing draft. Model-response checks use quota and must fit the user's authorization.
 
-The default Claude route requires Insert before each message, then user review
-and Send. Bridge 0.3.0 adds per-session `/sticky-auto on|off`; read
+The default Claude route requires Insert before each message that should carry notes, then user review
+and Send. For automatic delivery use per-session `/sticky-auto on|off`; read
 `docs/CLAUDE_AUTOMATIC.md` if the user requests it. Do not enable it for an
 Insert-only request. Its runtime checks are not a live Desktop model test. The
 native delivery-mode picker still controls Codex only. Reconnect resets Claude
 Automatic to off; global/group pause applies to both hosts.
-Repository evidence covers Desktop Code Insert and the v0.3.0 automatic article
+Repository evidence covers Desktop Code Insert and the automatic article
 demo, including a saved edit on the next message. See
 `results/claude-automatic/README.md`. This is not proof of a fresh installation on
 this Mac, ordinary web Chat, terminal/VS Code support, or universal model compliance.

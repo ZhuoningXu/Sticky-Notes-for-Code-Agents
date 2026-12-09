@@ -1,6 +1,6 @@
 # Repository rubric audit
 
-Updated December 3, 2026 against **CSCI-GA 3033-091 Final Project Deliverables**,
+Mapped against **CSCI-GA 3033-091 Final Project Deliverables**,
 Fall 2026, pages 1, 2, 7 and 8, in the course PDF supplied by the team. The course
 document is not redistributed here. Repository submission is due December 15, 2026.
 It is worth **15% of the project grade**, split into three 5% categories. This audit
@@ -39,21 +39,13 @@ the six-run Codex comparison; it is not a human timing study or evidence of accu
 | Prerequisites, dependencies, costs, settings | [Resources](RESOURCES.md), [setup](SETUP.md), pinned dependency files | Included; no secrets or fictitious API key requirement. |
 | Build, launch, demo and experiment commands | [README](../README.md), [demo](../demo/README.md), [evaluation](../experiments/README.md) | Local commands tested; a clean source-copy check is recorded in verification. A different machine remains untested. |
 | Inputs, steps and expected outputs | Demo starter/TASK/tests, illustrated README, scenario reports | Included. Starter acceptance tests intentionally fail until implemented. |
-| Troubleshooting, limits and recovery | [Troubleshooting](../README.md#troubleshooting), [Claude recording guide](../demo/CLAUDE_RECORDING.md), [live checklist](LIVE_DEMO_CHECKLIST.md) | Included; Claude pause and delete/restore were observed. Additional screenshots and Codex-specific UI coverage can still improve the tutorial. |
+| Troubleshooting, limits and recovery | [Troubleshooting](../README.md#troubleshooting), [Claude recording guide](../demo/CLAUDE_RECORDING.md), [live checklist](LIVE_DEMO_CHECKLIST.md) | Included; Claude pause and delete/restore were observed. The article route covers both hosts; the manual coding route includes screenshots. Each result retains its stated coverage limits. |
 
-## Items still requiring observed results or course action
+## Submission and verification boundaries
 
-1. Record/present the [verified Claude workflow](../demo/CLAUDE_RECORDING.md).
-   Its native editing, Insert, coding/tests, history, pause and OS paste have been
-   observed. The recording itself has not been created.
-2. If presenting Codex-specific Details/hook controls, finish its separate
-   [acceptance record](LIVE_DEMO_CHECKLIST.md). Do not substitute Claude Insert
-   evidence for automatic Codex context delivery or claim a human timing study.
-3. Test setup on the teammate's machine if available; record issues rather than claiming
-   a clean source-copy build is a fresh-machine installation.
-4. Ensure the instructors/TAs can access the private repository and submit the exact
-   requested link/version through the course's announced channel. No access was granted
-   and no course submission was made by this audit.
+Use the course's announced channel to submit the report and repository link, and confirm instructor/TA access. Present or play only a demo you have rehearsed, labeling recordings clearly. The [observation template](LIVE_DEMO_CHECKLIST.md) separates delivery status, model output and actual coding tests.
+
+A fresh-machine installation is not established by a clean source-copy build on the development Mac. Results do not establish broad memory effectiveness or human time savings. These are scope limits, not additional product features claimed by the tutorial.
 
 The original TA MCP suggestion and the implementation response are recorded in
 [TA_FEEDBACK.md](TA_FEEDBACK.md). Directory names are adapted to this project, as the

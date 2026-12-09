@@ -1,8 +1,8 @@
-# macOS Sticky Notes prototype
+# macOS Sticky Notes app
 
 A SwiftUI + AppKit app for macOS 13+, with no third-party dependencies. It uses a draggable, resizable floating `NSPanel` and a separate settings window. Closing the note window hides it; the menu-bar item can reopen it. Quit through the menu or `Command-Q`.
 
-This is a native UI prototype with working Codex submission hooks and read-only MCP access. Four real Codex model smoke checks passed. Draft editing is separate: no native Codex draft edit, actual MCP App capability response, real compaction run, or Claude Code host integration has been verified.
+The app supports Codex automatic submission hooks, Claude Desktop Code automatic context and manual Insert, plus read-only MCP access. See the [evidence index](../../docs/ENGINEERING_CHECKS.md) for recorded host checks. Native Codex Insert and real compaction recovery remain unverified.
 
 ## Build
 
@@ -38,11 +38,12 @@ Run one app instance per data directory. The JSON notebook does not coordinate c
 - Merge selected entries in their original order, or split an entry by non-empty lines. These operations do not call AI.
 - Use **Copy** for a note block that can be pasted into a draft by hand.
 - **Automatic (Codex hooks)** is unlocked by a reviewed installation receipt after setup; a fresh clone starts in Manual mode. It loads notes on the next Codex prompt for the exact registered session when both enable switches are on.
-- **Insert** remains a transport experiment. The current Codex hook connection reports no draft-edit capability; use Copy or Automatic mode. The separate MCP App draft probe is prepared but has no real UI result.
+- **Insert** appends notes to an explicitly connected Claude session's unsent draft. It never sends the message. Codex has no native draft-edit capability; use Copy or Automatic.
+- **Claude automatic delivery** uses `/sticky-auto on` in the bound Code session. Both native switches gate delivery; the Codex mode picker does not control it.
 - **Follow latest Codex message** switches on this project's user-submission events. Sidebar clicks alone are not detected. The panel identifies the last-message group and time; manual group selection disables following, and active note editing defers a switch.
 - Codex-bound groups show the real host title when available. Names refresh through the public app-server metadata API without opening history or starting a model turn. Custom aliases remain available in Settings → Conversations.
 - Settings manage appearance, language, local conversations, and connection status. The Connection tab selects a working repository, runs read-only diagnostics, and copies reviewed setup/binding commands.
-- The footer counts the complete automatic payload in UTF-8 bytes. Details shows saved-note preview, frozen turn snapshot, and local edit recovery (20 snapshots / 256 KiB per group).
+- The Codex footer and Delivery & history view show the automatic byte count, saved-note preview and frozen turn snapshot. Local edit recovery keeps 20 snapshots / 256 KiB per group. Claude groups show their connection/mode; use `/sticky-status` for actual Claude delivery results, not the Codex-format preview.
 
 Conversation names and host labels are local metadata. Selecting one does not switch another app's active chat or bind it to the most recent hook session. A foreground app notification identifies an app, not a conversation or Terminal tab.
 
@@ -62,13 +63,13 @@ development/.cache/native-prototype/build/debug/StickyNotesPrototype --self-chec
 
 Self-checks use a temporary subdirectory and cover local data behavior. They do not verify a real host, input-method behavior, Accessibility access, or operation across full-screen apps and Spaces. Record build, data checks, transport checks, and live-host checks separately.
 
-Run all local suites with `bash scripts/check.sh --all` after preparing the dependencies in the [development guide](../README.md). Local checks and live-host observations are listed separately in [verification status](../docs/codex_integration.md).
+Run all local suites with `bash scripts/check.sh --all` after preparing the dependencies in the [development guide](../README.md). Local checks and live-host observations are listed separately in [verification status](../../docs/ENGINEERING_CHECKS.md).
 
 ## Host integration
 
 Follow [SETUP.md](../../docs/SETUP.md) to install the scoped Codex hooks and optionally register the read-only MCP server. Cloning or building the app installs neither. Automatic mode requires the local verified installation receipt.
 
-Codex hooks and MCP read saved notes independently of the draft bridge. The optional [UI probe](../integrations/codex-ui-probe/README.md) is not connected to native Insert. The [Claude draft adapter](../integrations/claude-code/README.md) has only mocked tests.
+Codex hooks and MCP read saved notes independently of the draft bridge. The optional [UI probe](../integrations/codex-ui-probe/README.md) is not connected to native Insert. The [Claude adapter](../integrations/claude-code/README.md) has local checks and recorded Desktop Insert/automatic results. Follow [Claude setup](../../docs/GETTING_STARTED.md) to install and connect it.
 
 No generic keyboard-paste or Accessibility fallback is implemented. If the target cannot be verified, use Copy and choose the destination yourself. The app does not press Return for Insert.
 

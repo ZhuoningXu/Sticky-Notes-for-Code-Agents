@@ -42,7 +42,7 @@ Both tools are declared read-only and non-destructive. Returned fields include `
 
 There is no `current` alias or implicit selection. The native UI's selected group never chooses the MCP group. A caller must list groups, select one explicitly, and pass its UUID. That selection also does not prove an authenticated binding to the caller's actual host conversation. The connected MCP client can list metadata for all groups in the data directory, so use a dedicated test directory when appropriate.
 
-The reader accepts the original version-1 notebook shape with missing newer switches, matching the native app's default of enabled. It rejects invalid JSON, unsupported schema versions, invalid IDs, duplicate IDs, and files larger than 16 MiB instead of truncating content. It returns user text as data without rewriting, compressing, or executing it. Pausing cannot remove notes that a client already copied into its earlier context.
+The reader accepts `schemaVersion: 1`; missing optional enable flags use the native app's enabled default. It rejects invalid JSON, unsupported schema versions, invalid IDs, duplicate IDs, and files larger than 16 MiB instead of truncating content. It returns user text as data without rewriting, compressing, or executing it. Pausing cannot remove notes that a client already copied into its earlier context.
 
 ## Verification without a model
 
@@ -51,6 +51,6 @@ PYTHONDONTWRITEBYTECODE=1 development/integrations/codex-mcp/.venv/bin/python \
   -m unittest discover -s development/integrations/codex-mcp/tests -v
 ```
 
-Reader tests cover global/per-group switches, conversation isolation, explicit UUIDs, old notebook defaults, Unicode preservation, and corrupt-file protection. The protocol test launches a separate stdio server using the SDK's `ClientSession`, performs `initialize`, `list_tools`, and `call_tool`, and checks required arguments, paused reads, structured output, and tool errors. It uses temporary fixture notebooks and never calls an agent or model.
+Reader tests cover global/per-group switches, conversation isolation, explicit UUIDs, optional-field defaults, Unicode preservation, and corrupt-file protection. The protocol test launches a separate stdio server using the SDK's `ClientSession`, performs `initialize`, `list_tools`, and `call_tool`, and checks required arguments, paused reads, structured output, and tool errors. It uses temporary fixture notebooks and never calls an agent or model.
 
 Passing these tests verifies this local MCP transport and reader. A real Codex client connection is a separate integration check.

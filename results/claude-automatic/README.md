@@ -128,7 +128,7 @@ After completion, `/sticky-status` showed the same bound session ID,
 This rehearsal verifies the installed Desktop plugin's opt-in path, delivery of
 saved native notes without Insert, and use of a newly saved marker on the next
 real message. It supplements the local and Mods-runtime checks in
-[ENGINEERING_CHECKS.md](../../docs/ENGINEERING_CHECKS.md#claude-automatic-december-7-2026).
+[ENGINEERING_CHECKS.md](../../docs/ENGINEERING_CHECKS.md#recorded-results).
 
 It is a three-request engineering demonstration with one model and one session.
 The baseline is the first turn in the same conversation, not an independent

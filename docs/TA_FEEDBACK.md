@@ -17,11 +17,7 @@ Implementation: [MCP server and usage](../development/integrations/codex-mcp/REA
 Verification includes reader tests, a real local SDK stdio handshake, and a real Codex
 MCP list/read in the [shared live smoke result](../results/live-smoke/README.md).
 
-MCP provides a standard access interface; it does not force a client to read notes on
-every turn. Automatic delivery is implemented separately through Codex hooks. The
-[verified Claude Desktop draft bridge](../results/claude-demo/README.md) uses Mods
-APIs, not MCP. It appends notes when the user clicks Insert. There is no claim of
-universal compatibility with every MCP host or automatic per-turn delivery in Claude.
+MCP provides a standard access interface; it does not force a client to read notes on every turn. Automatic delivery uses Codex submission hooks or Claude's opt-in Mods `prompt.submit` context path. Claude also supports user-triggered Insert into a draft. These are separate adapters over the same saved notes. See [architecture](../development/docs/integration_design.md) and [evidence](ENGINEERING_CHECKS.md) for their boundaries. Universal compatibility with every MCP host is not claimed.
 
 The presentation/report should show this interface and explain its role. This records
 how the team addressed the feedback, not a claim that the TA has approved the final

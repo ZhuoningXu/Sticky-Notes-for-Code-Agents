@@ -29,11 +29,6 @@ Successful evidence includes source hashes for `hook.py` and `configure.py`. The
 
 Reports, stderr, and fixture data stay under ignored `.runs/`. Do not upload raw reports or use the real native notebook as a fixture. The runner does not test real compaction, the desktop draft, Claude, or memory effectiveness on coding tasks.
 
-## Optional later investigations
+## Scope
 
-- Real compaction experiments are deferred from the engineering milestone; a later study may examine manual compaction with nonempty notes.
-- Automatic compaction within a user turn, while pending note edits remain inactive.
-- Independent same-project sessions with different notes.
-- A supported real Claude Mods runtime.
-- User-operated Codex UI probe, verifying the intended draft and no submitted turn.
-- Repository tasks with executable success checks and current-rule compliance.
+This runner verifies the four Codex fixture paths above. It does not exercise the Claude adapter, native Codex Insert, real compaction, or repository-task memory effectiveness. Use the [demo guide](../../demo/README.md) for user-facing host checks and the [evidence index](../../docs/ENGINEERING_CHECKS.md) for recorded results.

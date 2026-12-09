@@ -1,6 +1,6 @@
 # Development guide
 
-Start with the [product README](../README.md) for features and [SETUP.md](../docs/SETUP.md) for a fresh installation. This directory contains the source and experimental adapters, not preconfigured user data.
+Start with the [product README](../README.md) for features and [Getting started](../docs/GETTING_STARTED.md) for the app and Claude, or [SETUP.md](../docs/SETUP.md) for Codex. This directory contains the source and experimental adapters, not preconfigured user data.
 
 ## Components
 
@@ -9,7 +9,7 @@ Start with the [product README](../README.md) for features and [SETUP.md](../doc
 | `macos/` | SwiftUI/AppKit editor, JSON persistence, group selection, local bridge, title lookup, message following. |
 | `integrations/codex/` | Submission/compaction hooks, reviewed installation, explicit session registration, metadata-only titles. |
 | `integrations/codex-mcp/` | Read-only stdio MCP service with a pinned Python environment. |
-| `integrations/claude-code/` | Experimental explicit connection and draft append through the Mods API. |
+| `integrations/claude-code/` | Explicit connection, manual draft append and opt-in automatic submission context through Mods. |
 | `integrations/codex-ui-probe/` | Experimental MCP App capability display and user-triggered draft marker. |
 | `spikes/` | Opt-in live Codex smoke runner; separate from local tests. |
 
@@ -36,7 +36,7 @@ npm --prefix development/integrations/codex-ui-probe ci --ignore-scripts
 bash scripts/check.sh --all
 ```
 
-The full suite adds real local MCP stdio handshakes, Claude's mocked draft runtime, and the UI probe build and tests. These are not live Codex/Claude UI tests. A failed or skipped suite must not be counted as passed. The script exits on failure and does not install dependencies automatically.
+The full suite adds real local MCP stdio handshakes, Claude's mocked draft/submission runtime, and the UI probe build and tests. These are not live Codex/Claude UI tests. A failed or skipped suite must not be counted as passed. The script exits on failure and does not install dependencies automatically.
 
 Individual commands:
 
@@ -59,7 +59,7 @@ development/.cache/native-prototype/build/debug/StickyNotesPrototype --self-chec
 
 The opt-in [smoke runner](spikes/README.md) uses an existing Codex login and model quota. Review exact hooks before running it. The installation guide documents inspect → smoke → dry run → apply. Do not run a live check merely to regenerate a test count.
 
-Historical integration results and their limits are recorded in [verification status](docs/codex_integration.md). Raw reports contain local paths/identifiers and stay in ignored `.runs/`; they are not bundled proof for a fresh installation.
+Recorded integration results and their limits are listed in the [evidence index](../docs/ENGINEERING_CHECKS.md). Raw reports contain local paths/identifiers and stay in ignored `.runs/`; they are not bundled proof for a fresh installation.
 
 ## Local files
 
@@ -83,13 +83,4 @@ Only local tests use temporary fixtures. Do not edit a running user's notebook f
 
 Keep code and maintained documentation in English; the UI supports English and Chinese. Preserve existing data and bindings when updating the schema. Keep host integration claims separate from local protocol test results.
 
-The current engineering milestone includes Connection setup, explicit external repository
-scope, delivery details, live byte counts, edit recovery and the [demo walkthrough](../demo/README.md).
-
-The [Claude Desktop walkthrough](../demo/CLAUDE_RECORDING.md) has passed a real
-desktop rehearsal with coding, tests and note controls. Remaining work includes
-fresh-machine installation, recording/presenting the workflow and the separate
-Codex UI checklist. Real compaction experiments are deferred. Automatic Claude
-injection, sidebar following, AI organization and the larger repository-task study
-remain future work.
-The pre-submit sidebar-follow workflow remains unsolved; submission polling is not UI selection.
+The implemented product includes explicit bindings, saved-note editing, both automatic adapters, Claude Insert, MCP reads, pause controls and edit recovery. Pre-submit sidebar following and native Codex Insert are unavailable. Real compaction recovery, fresh-machine installation and a larger repository-task study remain unverified. See the [evidence index](../docs/ENGINEERING_CHECKS.md) for the scope of each recorded result.

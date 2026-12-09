@@ -51,7 +51,7 @@ Reuse an existing checkout if available; otherwise clone it into a stable local 
 
 I want the bridge added to my Claude Desktop workspace. If your permitted GUI tools can do the upload, follow their approval requirements; otherwise finish preparing the ZIP and give me its exact path plus Plugins → Your plugins → Add → Upload plugin. Do not claim it is installed until that stage is confirmed.
 
-Give me the exact /sticky-connect command for this Mac, to run in a fresh local Code session. Explain how to compare /sticky-status with the note group's Bound session, then verify Insert in an unsent draft. Leave Send to me. Report which stages you actually verified and any manual action still needed. Explain that this requested manual mode needs Insert before each message that should carry the current notes. Mention the separate opt-in /sticky-auto on path in Bridge 0.3.0 and its verification limits.
+Give me the exact /sticky-connect command for this Mac, to run in a fresh local Code session. Explain how to compare /sticky-status with the note group's Bound session, then verify Insert in an unsent draft. Leave Send to me. Report which stages you actually verified and any manual action still needed. Explain that this requested manual mode needs Insert before each message that should carry the current notes. Mention the separate opt-in /sticky-auto on path and its verification limits.
 ```
 
 Expected outcome: the native app and Claude bridge are ready, the intended Code
@@ -65,20 +65,18 @@ Use this version if you want to send normally without Insert. It explicitly
 includes a small real-message check, which uses your model account quota.
 
 ```text
-Install or update Sticky Notes for Code Agents on this Mac for Claude Desktop Code automatic delivery, without clicking Insert for each message.
+Install Sticky Notes for Code Agents on this Mac for Claude Desktop Code automatic delivery, without clicking Insert for each message.
 
 Source: https://github.com/ZhuoningXu/Sticky-Notes-for-Code-Agents
 
-Reuse the existing checkout, notebook, and compatible configuration. Read skills/install-sticky-notes/SKILL.md, docs/GETTING_STARTED.md, and docs/CLAUDE_AUTOMATIC.md. Build/open the native app if needed and install or replace Sticky Notes Bridge with version 0.3.0. I want it uploaded to my Claude Desktop workspace. Confirm the installed version and Added state. Preserve existing notes, avoid duplicate plugins, and do not install Codex hooks or permanent MCP for this request.
+Reuse the existing checkout, notebook, and compatible configuration. Read skills/install-sticky-notes/SKILL.md, docs/GETTING_STARTED.md, and docs/CLAUDE_AUTOMATIC.md. Build/open the native app if needed and install Sticky Notes Bridge from this checkout if needed. I want it uploaded to my Claude Desktop workspace. Confirm the installed package matches the checkout and is marked Added. Preserve existing notes, avoid duplicate plugins, and do not install Codex hooks or permanent MCP for this request.
 
 Use a fresh local Code session and a separate demo note group. I authorize the three short writing requests in the article demo: connect and add four notes first, run the baseline with the native global switch OFF, turn that same switch ON and repeat the task, then send a new task after editing only the ending-marker note. A minimal READY-only startup message is allowed if the fresh Code session needs it before plugin commands load. Enter the notes through the native app. Compare /sticky-status with the group's Bound session, keep the group enabled, and run /sticky-auto on. Use only the native global switch to change from the OFF baseline to the ON run. Both note-bearing requests must be sent without Insert or copying the rules into the task.
 
 Verify the actual outputs and /sticky-status after the runs. Do not treat local tests, a generated ZIP, Automatic ON, or context_accepted alone as proof that the model followed the notes. If GUI access fails, finish independent setup and tell me the exact remaining step. Leave the demo group available and report which stages actually passed.
 ```
 
-This follows the [observed Desktop rehearsal](../results/claude-automatic/README.md).
-That result supports the procedure; the installing agent should still verify the
-requested stages on the target Mac.
+The [recorded Desktop result](../results/claude-automatic/README.md) supports automatic delivery and saved edits. Its baseline was taken before connection; the installing agent should run and record the requested OFF → ON procedure on the target Mac.
 
 ## Optional: keep the installation skill in your agent
 
@@ -89,7 +87,7 @@ another authorized installation. It is not necessary just to use the prompts abo
 
 Use the agent's supported skill installer, or copy the complete folder to a local
 skill directory. Inspect an existing same-named folder first instead of merging or
-overwriting another version. Do not install duplicate copies in several scopes.
+overwriting another installation. Do not install duplicate copies in several scopes.
 
 | Agent | Personal skill location | Invocation after the skill is available |
 | --- | --- | --- |
@@ -164,5 +162,5 @@ Claude uses **Insert → inspect → Send** by default, or an explicit `/sticky-
 
 This installation skill has structural/package checks, but has not yet been
 forward-tested through a complete installation on a clean second Mac. The existing
-application's [verification record](../development/docs/codex_integration.md)
+application's [verification record](ENGINEERING_CHECKS.md)
 describes the tested runtime paths. Report new-machine outcomes as new evidence.

@@ -3,7 +3,7 @@
 To have a local agent carry out these steps, use the
 [Codex installation prompt or optional skill](AGENT_INSTALL.md#copy-a-prompt-codex-automatic-delivery).
 
-**For the app and Claude Desktop route, start with the [illustrated installation
+**For the app and Claude Desktop route, start with the [installation
 guide](GETTING_STARTED.md).** It covers cloning, plugin upload, selecting the supplied
 task folder, and connecting the exact Claude session. Then use the
 [illustrated demo](../demo/CLAUDE_RECORDING.md). Claude Insert does not require the
@@ -39,9 +39,9 @@ The full Codex setup additionally needs:
 - A logged-in local Codex installation supporting the app-server and hooks contracts.
 - Model quota for the opt-in live smoke test.
 
-The original live integration used Codex CLI `0.162.0-alpha.17.2` in October 2026. The four fixture checks were rerun on `0.169.0-alpha.11.1` on November 15, 2026; see the [recorded live result](../results/live-smoke/README.md). These observations do not certify every release. Check your version and rerun the smoke test.
+Use a compatible local Codex build and verify it with the isolated smoke test below. Exact client/model details are retained in the [recorded live result](../results/live-smoke/README.md); they do not certify every host release.
 
-Set the executable for this terminal session. Use the path reported by `command -v codex`, or the desktop layout used during development:
+Set the executable for this terminal session. Prefer the path reported by `command -v codex`. If it is not on PATH, locate the bundled binary in your installed desktop app. One supported local layout is shown below; replace it if your installation differs:
 
 ```sh
 export STICKY_NOTES_CODEX="/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
@@ -151,7 +151,7 @@ If you cannot find that output later, ask the intended Codex chat:
 
 > Read CODEX_THREAD_ID from your current tool environment and report the conversation ID. Do not infer it from a title or recent-chat list.
 
-Select a group in Sticky Notes and open **Details → Next submission → Bound
+Select a group in Sticky Notes and open **… → Delivery & history → Next submission → Bound
 session** to compare the full ID. The same value is available under **Settings →
 Integration → Status → Bound session**. It identifies the selected note group's
 bound chat, not the chat currently visible in Codex. Connecting does not force a
@@ -161,12 +161,20 @@ In Sticky Notes:
 
 1. Select the bound group by title. Unknown titles retain a short ID; Settings shows the full session.
 2. Add a short test instruction: `Start each answer with PINNED-DEMO-7426.`
-3. Turn on both delivery switches and choose Settings → Integration → Automatic.
+3. Turn on both delivery switches and choose Settings → Integration → Codex delivery mode → Automatic (Codex hooks).
 4. Wait for the note to be saved, then send a message in the matching chat without repeating the marker.
 5. Inspect the response and hook status. `context_prepared` means context was produced for the host, not guaranteed model compliance.
 6. Remove the test instruction afterwards. Its earlier text may remain in history; a fresh chat is needed to test complete absence.
 
 The bootstrap message cannot use notes that have not yet been written. Matching names do not create bindings. Sidebar-only switching is unavailable: select the intended group manually before editing and submitting.
+
+### If the helper reports an out-of-scope directory
+
+The helper checks the tool process's working directory against the installed repository scope. In the intended chat, use **Settings → Connection** to inspect that scope and the generated absolute connection command. Open a chat in that repository or a subdirectory. A projectless chat or a separate worktree outside the scope needs the appropriate project setup.
+
+If you want to change the configured working repository, review and apply the installer with its new `--project-root` and `--replace-existing` as described in step 4. This installation supports one scope at a time. Changing the folder picker alone does not reconfigure hooks. Do not fabricate `CODEX_THREAD_ID` or run the helper in another chat to work around the error.
+
+For custom notebooks, pass `--notebook /absolute/data/notebook.json` to both installer commands, and the matching `--data-directory /absolute/data` to the app and connection helper.
 
 ## 6. Optional: register read-only MCP
 
@@ -189,11 +197,11 @@ Reconnect/reload the client if its tool list does not refresh. Available tools:
 
 MCP neither binds the calling chat nor inserts notes every turn. It reads the latest saved notes, while hooks can restore an active-turn snapshot. See the [MCP README](../development/integrations/codex-mcp/README.md).
 
-## Claude Desktop and optional Codex draft probe
+## Other adapters
 
 Neither is required for the verified Codex submission path:
 
-- [Claude Desktop draft bridge](GETTING_STARTED.md): package the source ZIP, upload it through Claude Plugins, start a new Code session, and explicitly run `/sticky-connect`. Version 0.2.0 completed the [real desktop walkthrough](../demo/CLAUDE_RECORDING.md), including draft insertion, coding and seven independent passing tests. Bridge 0.3.0 adds [opt-in automatic delivery](CLAUDE_AUTOMATIC.md), verified in a [real Desktop rehearsal](../results/claude-automatic/README.md): initial notes and a saved edit both reached the next response without Insert. Terminal and VS Code composers remain unverified.
+- [Claude Desktop Code](GETTING_STARTED.md): install Sticky Notes Bridge, connect the exact session and choose manual Insert or opt-in automatic delivery with `/sticky-auto on`. Both have [recorded Desktop evidence](ENGINEERING_CHECKS.md). Terminal and VS Code composers remain unverified.
 - [Codex UI probe](../development/integrations/codex-ui-probe/README.md): Node.js/npm to build, MCP Python environment to serve. Actual host UI capability and draft insertion remain unverified. Building it does not enable the native Insert button.
 
 ## Custom paths and backups
@@ -206,7 +214,7 @@ Quit the app before replacing/restoring its notebook. Retain the original as a b
 
 ## Disable or remove
 
-To stop automatic delivery immediately, save the global switch as off or select Manual mode. Quitting alone is not enough. This prevents future additions, not use of text already in model context.
+To stop future Codex automatic delivery, save the global switch as off or select Manual mode. The global switch also pauses Claude; the Codex mode picker does not. Quitting alone is not enough. This prevents future additions, not use of text already in model context.
 
 For removal:
 
@@ -227,12 +235,12 @@ There is no automated uninstaller. A partial install may leave appended but untr
 
 ## Inspect delivery and recover edits
 
-The note footer counts the complete automatic block in UTF-8 bytes. **Details** shows
-saved-note preview, the active turn's exact prepared snapshot, its timestamp/version,
+The note footer counts the complete automatic block in UTF-8 bytes. **… → Delivery & history** shows
+saved-note preview, the active turn's exact prepared snapshot, its timestamp/content hash,
 and the latest hook outcome. Edits made after preparation are shown as pending.
 The preview's zero hash is a same-length placeholder, not an actual delivery receipt.
 
-**Details → Recover previous notes** keeps up to 20 snapshots / 256 KiB per group.
+**… → Delivery & history → Recover previous notes** keeps up to 20 snapshots / 256 KiB per group.
 Typing is coalesced until a two-second pause. Restoring a snapshot saves the replaced
 notes in history and changes only that group's instructions. Whole-group deletion
 still removes that group's history. Recovery history is local and is not injected.

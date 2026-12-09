@@ -37,7 +37,7 @@ Current hook output is developer context. This is a delivery mechanism, not a gu
 
 ## Native selection and following
 
-The app polls local registrations/audit metadata. Codex registrations remain useful while idle without advertising a live draft connection. The historical `followActiveConversation` JSON flag now controls the explicitly labeled **Follow latest Codex message** mode.
+The app polls local registrations/audit metadata. Codex registrations remain useful while idle without advertising a live draft connection. The `followActiveConversation` JSON flag controls **Follow latest Codex message**.
 
 Only exact registered UserPromptSubmit events can trigger that selection change. Background/compaction events, other projects, future timestamps, and duplicate/older messages are ignored. Editing in the active note window defers a switch; manual selection disables following.
 
@@ -48,6 +48,12 @@ This mode runs after submission. The required **switch desktop chat → edit not
 The official Python SDK serves two read-only tools over stdio: list group metadata, then read an explicit UUID. Paused groups return no instruction text. There is no implicit “current group” or verified binding between an arbitrary MCP caller and a notebook group.
 
 MCP reads the latest saved notes. Hooks can restore an older active-turn snapshot. These paths are intentionally distinct in the current prototype; MCP availability alone does not force per-turn loading.
+
+## Claude automatic context
+
+After `/sticky-connect`, the session starts in manual mode. `/sticky-auto on` opts it into `prompt.submit`. On each eligible user submission, the plugin reads `notebook.json` and bridge state, validates one exact host/session/project/group binding, and checks the global/group switches. It adds the saved note block to context while preserving task text and other hooks' context; it does not edit the draft or create an extra model turn.
+
+The complete context block is capped at 2,000 UTF-8 bytes. An identical current block in the message is not duplicated; stale/malformed blocks or invalid enabled data stop submission. Paused/empty states add nothing. Reconnecting resets the opt-in. Slash commands and background/meta/plugin triggers are skipped. `/sticky-status` distinguishes prepared, accepted, dropped and unconfirmed outcomes. The native Codex snapshot preview is not a Claude delivery receipt.
 
 ## Draft bridge
 

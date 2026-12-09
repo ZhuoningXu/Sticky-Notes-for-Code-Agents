@@ -4,22 +4,9 @@ Follow this guide to run the supplied Python task with the native Sticky Notes a
 then show a changed requirement, pause and recovery. Each step says where to act,
 what to enter and what a successful result looks like.
 
-**First time here?** Complete [Install Sticky Notes and connect Claude Desktop](../docs/GETTING_STARTED.md)
-first. It covers tool requirements, cloning, building, plugin upload, the fresh
-coding folder and `/sticky-connect`. Then start at [step 2](#2-add-four-separate-requirements).
-If everything is already installed, use [step 1](#1-prepare-a-fresh-run) to start a new run.
+**First time here?** Complete [app and Claude installation](../docs/GETTING_STARTED.md), then start at step 1 below. For a shorter automatic demo in either host, use the [article workflow](README.md#short-article-demo).
 
-The ten screenshots across these two guides are real captures from December 3,
-2026. They illustrate one completed walkthrough; the coding result and updated
-reply come from different turns. Your IDs, model label, wording and response time
-will differ. Click a screenshot to open it at full size. See
-[screenshot provenance](../docs/images/demo/README.md) and the
-[separate recorded engineering result](../results/claude-demo/README.md).
-
-**Want a shorter demo without Insert?** Use the [Bridge 0.3.0 automatic article
-workflow](../docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check). It was verified with
-a plain baseline, automatic notes, and a saved marker edit on the next message.
-The screenshots and steps below document the separate manual Insert coding route.
+This guide uses **manual Insert**. Run `/sticky-auto off` in the connected session so the draft step is explicit. Its screenshots show actual draft and note operations; use your own paths and IDs. The coding result and edited reply are separate turns. See [screenshot provenance](../docs/images/demo/README.md) and [recorded results](../results/claude-demo/README.md).
 
 ## The task and the two windows
 
@@ -42,8 +29,7 @@ send the message and does not automatically run on every turn.
 
 **Where:** Terminal at the Sticky Notes repository root, then Claude Desktop.
 
-If you just finished the installation guide, your fresh folder and connected
-session are already ready; go to step 2. For another rehearsal:
+Prepare an unsolved workspace and connect its session:
 
 1. Keep the native app open. Menu-bar icon → **Show note** reopens its yellow window.
 2. Create a new unsolved task copy:
@@ -237,15 +223,15 @@ Finish your response with: Updated note received.
 <img src="../docs/images/demo/06-edited-note.png" alt="The fourth instruction has changed to Finish your response with Updated note received" width="420">
 
 *The footer can still display the previous Insert receipt. Editing a note saves a
-new version locally; it does not update a draft or send that new version by itself.*
+edited text locally; it does not update a draft or send that saved text by itself.*
 
 **Checkpoint:** the fourth item now contains the new ending. Wait for the save to
 complete before continuing.
 
-**Suggested narration:** “Now I change one requirement. I will insert the new version
+**Suggested narration:** “Now I change one requirement. I will insert the saved notes
 into the next message.”
 
-## 8. Insert the new version and send a follow-up
+## 8. Insert the saved notes and send a follow-up
 
 **Where:** Claude input box → native Insert → Claude Send.
 
@@ -258,7 +244,7 @@ Without changing any files or using tools, briefly confirm that the coding task 
 Add two line breaks with Shift + Enter, click Insert, then check that the appended
 fourth item says **Updated note received.** Review and Send. If an older marked block
 is still in this unsent draft, remove that whole old block first, preserving your
-task text. The bridge refuses to overwrite a different version automatically.
+task text. The bridge refuses to overwrite different note text automatically.
 
 <img src="../docs/images/demo/07-updated-reply.png" alt="The follow-up reply ends with Updated note received, matching the revised fourth instruction" width="900">
 
@@ -305,7 +291,7 @@ sections of this sheet show Codex-specific delivery information; use the visible
 Claude draft to demonstrate Claude delivery. History works for this Claude group.
 
 **Suggested narration:** “If I delete a requirement by mistake, I can restore an
-earlier version of this list.”
+previous saved list.”
 
 ## 11. Optional: compare Copy and Insert
 
@@ -351,7 +337,7 @@ requirements for live presentation and video submission.
 | Symptom | What to do |
 | --- | --- |
 | Only Settings is visible | Menu-bar icon → Show note, or Command + 1 while Sticky Notes is active. |
-| Slash command is unknown | Confirm Sticky Notes Bridge v0.2.0 is Added, then create a new compatible Code session. |
+| Slash command is unknown | Confirm Sticky Notes Bridge is Added, then create a new compatible Code session. |
 | No matching group | Check the bridge path and keep the native app open. Select the group imported by this exact session. |
 | Sidebar switch leaves old notes visible | Expected: select the intended native group manually. Sidebar tracking is not implemented. |
 | Insert is disabled | Add nonempty notes, finish saving, check both enable switches and select a Claude-bound group. |

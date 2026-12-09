@@ -31,7 +31,7 @@ Defaults:
 - Snapshots, active pointers, status, locks, audit: `<notebook directory>/bridge/codex-hook/`.
 - `sessionKey` is lowercase SHA-256 of `"Codex\n" + session_id`.
 
-The registration uses `attached:true`, `canInsertDraft:false`, Unix-second timestamps, and a folder/session-ID fallback title. It is refreshed only at hook events, **not a continuous heartbeat and not UI focus detection**. The native app now retains idle Codex registrations for group discovery and reads real titles using `read_titles.py` through public app-server `thread/read(includeTurns:false)`. The 10-second live draft-adapter check is unchanged. Hook registrations never advertise composer insertion. The separate [MCP App probe](../codex-ui-probe/README.md) checks the host's draft capability; its native-app integration remains unverified.
+The registration uses `attached:true`, `canInsertDraft:false`, Unix-second timestamps, and a folder/session-ID fallback title. It is refreshed only at hook events, **not a continuous heartbeat and not UI focus detection**. The native app retains idle Codex registrations for group discovery and reads real titles using `read_titles.py` through public app-server `thread/read(includeTurns:false)`. The live draft-adapter freshness limit is 10 seconds. Hook registrations never advertise composer insertion. The separate [MCP App probe](../codex-ui-probe/README.md) checks the host's draft capability; its native-app integration remains unverified.
 
 The native **Follow latest Codex message** option reads the existing metadata-only
 audit tail and selects the exact bound group for the latest `UserPromptSubmit`.
@@ -40,7 +40,7 @@ selection. This does not detect clicking a different chat in Codex's sidebar.
 The app remains the notebook's only writer; the title helper does not modify hooks,
 config, chats, instructions, or the selected group and does not invoke a model.
 
-To explicitly register the chat running a Codex tool before its next real hook event, run `python3 development/integrations/codex/connect_current.py` from the project root. It reads that tool's `CODEX_THREAD_ID` and lets the native app create a separate group. It does not invoke a hook, write `notebook.json`, send a prompt, or infer the most recently active conversation. See [verified integration scope](../../docs/codex_integration.md).
+To explicitly register the chat running a Codex tool before its next real hook event, run `python3 development/integrations/codex/connect_current.py` from the project root. It reads that tool's `CODEX_THREAD_ID` and lets the native app create a separate group. It does not invoke a hook, write `notebook.json`, send a prompt, or infer the most recently active conversation. See [verified integration scope](../../../docs/ENGINEERING_CHECKS.md).
 
 Override paths for isolated tests with absolute `STICKY_NOTES_NOTEBOOK` and `STICKY_NOTES_RUNTIME_DIR`. Optional `STICKY_NOTES_PROJECT_ROOT` restricts the adapter to that canonical absolute project root and its subdirectories. Outside that scope it returns `{}` without reading notes or writing registration, audit, status, or snapshots. Use this restriction if adding a handler to a shared/global hook layer. Do not use the user's notebook as a test fixture. Example, from the project root:
 
