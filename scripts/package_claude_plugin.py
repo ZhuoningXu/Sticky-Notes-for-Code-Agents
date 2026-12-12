@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Claude upload archive from an explicit source-file allowlist.
-
-This only creates a local ZIP. It never installs, uploads, reads notes or changes
-host settings. The archive contains the manifest and the draft bridge code.
-"""
+"""Package the Claude manifest, hooks, and bridge source for upload."""
 import argparse
 import hashlib
 import json

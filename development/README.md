@@ -13,7 +13,7 @@ Start with the [product README](../README.md) for features and [Getting started]
 | `integrations/codex-ui-probe/` | Experimental MCP App capability display and user-triggered draft marker. |
 | `spikes/` | Opt-in live Codex smoke runner; separate from local tests. |
 
-The native app is the notebook's only writer. A shared SQLite service is not implemented. See [architecture](docs/integration_design.md) before changing session identity or delivery timing.
+The native app is the notebook's only writer. See [architecture](docs/integration_design.md) before changing session identity or delivery timing.
 
 ## Local checks
 
@@ -81,6 +81,6 @@ Only local tests use temporary fixtures. Do not edit a running user's notebook f
 
 ## Contribution scope
 
-Keep code and maintained documentation in English; the UI supports English and Chinese. Preserve existing data and bindings when updating the schema. Keep host integration claims separate from local protocol test results.
+Keep code and maintained documentation in English; the UI supports English and Chinese. Preserve existing data and bindings when updating the schema.
 
-The implemented product includes explicit bindings, saved-note editing, both automatic adapters, Claude Insert, MCP reads, pause controls and edit recovery. Pre-submit sidebar following and native Codex Insert are unavailable. Real compaction recovery, fresh-machine installation and a larger repository-task study remain unverified. See the [evidence index](../docs/ENGINEERING_CHECKS.md) for the scope of each recorded result.
+The implemented product includes explicit bindings, saved-note editing, both automatic adapters, Claude Insert, MCP reads, pause controls and edit recovery. Pre-submit sidebar following and native Codex Insert are unavailable. See the [evidence index](../docs/ENGINEERING_CHECKS.md) for the scope of each recorded result.

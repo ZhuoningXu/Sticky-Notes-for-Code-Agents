@@ -49,7 +49,7 @@ Source: https://github.com/ZhuoningXu/Sticky-Notes-for-Code-Agents
 
 Reuse an existing checkout if available; otherwise clone it into a stable local directory. Read skills/install-sticky-notes/SKILL.md in that checkout and follow the Claude route in docs/GETTING_STARTED.md. Preserve existing notes and reuse a compatible installed Sticky Notes Bridge rather than adding a duplicate. Build/open the native app and package the bridge if needed. Do not install Codex hooks or permanent MCP for this request.
 
-I want the bridge added to my Claude Desktop workspace. If your permitted GUI tools can do the upload, follow their approval requirements; otherwise finish preparing the ZIP and give me its exact path plus Plugins → Your plugins → Add → Upload plugin. Do not claim it is installed until that stage is confirmed.
+Add the bridge to my Claude Desktop workspace if the upload is available and authorized. Otherwise give me the ZIP path and the menu sequence Plugins → Your plugins → Add → Upload plugin. Verify that Sticky Notes Bridge appears under Your plugins.
 
 Give me the exact /sticky-connect command for this Mac, to run in a fresh local Code session. Explain how to compare /sticky-status with the note group's Bound session, then verify Insert in an unsent draft. Leave Send to me. Report which stages you actually verified and any manual action still needed. Explain that this requested manual mode needs Insert before each message that should carry the current notes. Mention the separate opt-in /sticky-auto on path and its verification limits.
 ```
@@ -150,17 +150,8 @@ marketplace listing. Extracting it does not run installation commands.
 
 ## What the agent should report
 
-Ask for the actual source path, notebook data path, working scope, target host,
-and separate status for app build/launch, adapter installation, chat binding,
-note delivery, and any model-response check. A remaining manual upload or group
-selection should be stated explicitly. A local setup check cannot certify host
-trust or model behavior, and a packed plugin cannot certify an installed one.
+Check the source folder, notebook directory, project scope and host. Ask which steps finished and which still need a click, such as uploading the Claude plugin or selecting a group.
 
-Connecting does not force the note window to select the imported group. Users
-still match the session ID and select it manually. Codex then uses **Automatic**;
-Claude uses **Insert → inspect → Send** by default, or an explicit `/sticky-auto on` opt-in after connection. See [automatic delivery](CLAUDE_AUTOMATIC.md) for verification limits. MCP list/read access is a separate option.
+Match the session ID to the group in Sticky Notes. In Codex choose **Automatic**. In Claude use **Insert → review → Send** or enable [automatic delivery](CLAUDE_AUTOMATIC.md). An MCP client can also read a group by ID.
 
-This installation skill has structural/package checks, but has not yet been
-forward-tested through a complete installation on a clean second Mac. The existing
-application's [verification record](ENGINEERING_CHECKS.md)
-describes the tested runtime paths. Report new-machine outcomes as new evidence.
+See [test commands and recorded results](ENGINEERING_CHECKS.md) for the checks you can run after installation.

@@ -2,9 +2,7 @@
 
 An isolated test of the MCP Apps host bridge. It displays the host name/version, platform, standard text-message support, and the advertised `openai/message` extension. Loading it does not call a model, read a conversation, modify a draft, or change host configuration.
 
-This is a probe, not a completed Codex draft adapter. Passing an MCP stdio test is not evidence that the desktop app renders the UI or supports its draft action.
-
-Current validation: the bundle builds and the local Node/Python suites pass. The probe has not been opened in the real Codex desktop UI. No actual `ui/initialize` host capability response or draft/no-turn observation has been collected. The user can perform the manual test below after the host connection is prepared.
+Use the manual test below to inspect the desktop host's `ui/initialize` response and draft support. The Node and Python tests cover the local protocol.
 
 ## Build
 
@@ -115,7 +113,7 @@ development/integrations/codex-mcp/.venv/bin/python -m unittest discover \
   -s development/integrations/codex-ui-probe/tests -p 'test_*.py'
 ```
 
-The Node tests cover capability rejection, explicit user action, diagnostic filtering, and the official SDK preserving `send:false` on a fake transport. The Python tests use the real MCP SDK for a local stdio handshake, tool discovery, resource reading, and diagnostic writing. These are model-free checks, not a real Codex desktop result.
+The Node tests cover capability rejection, explicit user action, diagnostic filtering, and the official SDK preserving `send:false` on a fake transport. The Python tests use the real MCP SDK for a local stdio handshake, tool discovery, resource reading, and diagnostic writing.
 
 ## Official references
 

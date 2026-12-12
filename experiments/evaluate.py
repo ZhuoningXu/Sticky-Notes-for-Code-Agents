@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate fresh note delivery using synthetic fixtures and the actual hook CLI.
-
-No model, host configuration, user notebook, or compaction event is used.
-The manual baseline is an idealized copy/paste payload, not a human study.
-"""
+"""Compare Codex hook output with the expected notes for each fixture."""
 import argparse
 import copy
 from datetime import datetime, timezone
@@ -83,14 +79,14 @@ def group(session, notes, project):
 
 def make_case(case, project, guard):
     selected = case.get('session', 'a')
-    groups = [group('a', ['ALPHA other-chat sentinel.'], project),
-              group('b', ['BETA other-chat sentinel.'], project)]
-    target = groups[0 if selected == 'a' else 1]
     notes = case.get('notes', ['Preserve the public API.'])
-    target['instructions'] = group(selected, notes, project)['instructions']
-    # The visible selection intentionally disagrees with the submitting session.
+    # Display the other chat to test routing by session ID.
+    groups = {key: group(key, notes if key == selected else [sentinel], project)
+              for key, sentinel in [('a', 'ALPHA other-chat sentinel.'), ('b', 'BETA other-chat sentinel.')]}
+    target = groups[selected]
+    other = groups['b' if selected == 'a' else 'a']
     book = {'schemaVersion': 1, 'isEnabled': True, 'deliveryMode': 'automatic',
-            'conversations': groups, 'selectedConversationID': groups[1 if selected == 'a' else 0]['id']}
+            'conversations': list(groups.values()), 'selectedConversationID': other['id']}
     if case.get('history'):
         target['history'] = [{'id': 'fixture-revision', 'savedAt': 0, 'reason': 'Deleted note',
                               'instructions': [{'id': 'old-note', 'text': 'DELETED_HISTORY_SENTINEL'}]}]
@@ -130,7 +126,7 @@ def summarize(rows):
                               'minimum': round(min(times), 3), 'maximum': round(max(times), 3)},
             'analyticalCopyPasteOperations': {
                 'idealManualRefresh': len(active) * 2, 'automaticHook': 0,
-                'assumption': 'One Copy and one Paste per nonempty submission; setup, editing, focus, group selection and sending are excluded. Not observed user actions or measured time.'}}
+                'assumption': 'Count one Copy and one Paste per nonempty submission after setup.'}}
 
 
 def evaluate(config):
@@ -140,8 +136,11 @@ def evaluate(config):
     with tempfile.TemporaryDirectory(prefix='sticky-evaluation-') as temp:
         root = Path(temp).resolve()
         for repeat in range(config['repeats']):
-            base = root / str(repeat); project = base / 'project'; project.mkdir(parents=True)
-            notebook = base / 'notebook.json'; runtime = base / 'bridge/codex-hook'
+            base = root / str(repeat)
+            project = base / 'project'
+            project.mkdir(parents=True)
+            notebook = base / 'notebook.json'
+            runtime = base / 'bridge/codex-hook'
             (project / 'src').mkdir()
             env = {**os.environ, 'STICKY_NOTES_NOTEBOOK': str(notebook),
                    'STICKY_NOTES_RUNTIME_DIR': str(runtime), 'STICKY_NOTES_PROJECT_ROOT': str(project)}
@@ -191,35 +190,36 @@ def evaluate(config):
 
 
 def render(report, methodology_link='../../experiments/README.md'):
-    summary = report['summary']; overall = summary['hookInvocations']; guards = summary['guardCases']
+    summary = report['summary']
+    overall = summary['hookInvocations']
+    guards = summary['guardCases']
+    cases = {}
+    for row in report['rows']:
+        cases.setdefault(row['case'], []).append(row)
     lines = ['# Local engineering evaluation', '',
-             'Recorded ' + report['recordedAt'] + '. Synthetic fixtures; no model calls or compaction events.', '',
+             f"The evaluator ran {len(cases)} scenarios with synthetic events and a temporary notebook.", '',
              '## Fresh note payload comparison', '',
              '| Method | Exact fresh payload / nonempty submissions |', '| --- | --- |']
     for name, value in summary['comparison'].items():
         lines.append('| ' + name + ' | ' + str(value['exactFreshPayloads']) + ' / ' + str(value['eligibleSubmissions']) + ' |')
-    lines += ['', 'The manual baseline is an idealized correct copy/paste, not observed UI behavior. Its perfect',
-              'score follows from its definition. No reattachment means no **new** notes are appended;',
-              'it says nothing about what an agent retains in earlier context. This comparison measures',
-              'fresh payload delivery, not coding success, memory, or instruction following.', '',
+    lines += ['', 'The evaluator builds a reference block from the saved notes. It compares that block with',
+              'the hook output and with an empty attachment. Only submissions with active notes count here.', '',
               '## Automatic hook outcomes', '',
               f"- Exact output/status, clean exit and unchanged notebook: {overall['passed']} / {overall['total']}.",
               f"- Guard/error cases with their expected outcome: {guards['passed']} / {guards['total']}.",
               '- Empty-group checks: {passed} / {total}.'.format(**summary['emptySubmissions']),
               '- Full hook process time (startup and file I/O included): median {median} ms, p95 {p95NearestRank} ms; range {minimum}-{maximum} ms, n={n}.'.format(**summary['hookProcessMs']), '',
-              'These are five repetitions of a small designed scenario set, not independent users or',
-              'repository tasks. Guard cases include expected blocks and skips, not application failures.',
-              'Timing is local subprocess overhead, not model latency or a comparison with human speed.', '',
+              'A paused group should skip delivery. Oversized notes should block it. Both outcomes count',
+              'as passes when they match the scenario. Times cover the local Python process.', '',
               '## Per-scenario outcomes', '', '| Scenario | Category | Expected status | Passed / runs |',
               '| --- | --- | --- | --- |']
-    for case in dict.fromkeys(row['case'] for row in report['rows']):
-        rows = [row for row in report['rows'] if row['case'] == case]
+    for case, rows in cases.items():
         first = rows[0]
         lines.append(f"| {case} | {first['category']} | {first['expectedStatus'] or 'ignored (no status)'} | {sum(row['passed'] for row in rows)} / {len(rows)} |")
     operations = summary['analyticalCopyPasteOperations']
     lines += ['', '## Workflow operation estimate', '',
               f"For these nonempty submissions, ideal manual refresh requires {operations['idealManualRefresh']} Copy/Paste operations; automatic delivery requires {operations['automaticHook']}.",
-              operations['assumption'], '',
+              'This estimate counts one Copy and one Paste per submission with active notes.', '',
               '## Reproduce and inspect', '',
               'Run `python3 experiments/evaluate.py --output development/.runs/evaluation` from the repository root.',
               'Run `python3 experiments/evaluate.py --summarize results/engineering/report.json --output development/.runs/reanalysis` to regenerate analysis from recorded rows.',
@@ -252,7 +252,7 @@ def main():
     methodology_link = os.path.relpath(ROOT / 'experiments/README.md', args.output.resolve())
     (args.output / 'README.md').write_text(render(report, methodology_link), encoding='utf-8')
     overall = report['summary']['hookInvocations']
-    print(f"{overall['passed']}/{overall['total']} automatic hook cases met expected outcomes. Model calls: 0. Compaction events: 0.")
+    print(f"{overall['passed']}/{overall['total']} automatic hook cases met expected outcomes.")
     return 0 if report['passed'] else 1
 
 

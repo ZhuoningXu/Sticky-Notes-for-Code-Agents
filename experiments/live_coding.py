@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Local, opt-in coding rehearsal client. Uses Codex quota; no notebook writes.
-
-Start this server, open its printed loopback URL, and edit/copy notes in the native
-app. This is an evaluation client, not automation of the Codex desktop composer.
-Raw prompts/events stay in the ignored run directory. Stop with Ctrl-C.
-"""
+"""Run the native-note coding comparison from a local form using Codex quota."""
 import argparse
 import ast
 import hashlib
@@ -45,59 +40,42 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-class Rehearsal:
-    def __init__(self, directory, notebook):
-        self.directory, self.notebook = directory, notebook
-        directory.mkdir(parents=True, exist_ok=False)
-        shutil.copy2(notebook, directory / "notebook-before.json")
-        self.lock = threading.Lock()
+RUN_ORDER = ("manual-1", "auto-1", "auto-2", "manual-2", "manual-3", "auto-3")
+
+
+class CodingRuns:
+    """Shared workspaces, model selection, and scoring for both delivery comparisons."""
+
+    def __init__(self, directory, notebook, client, environment, extra_sources=()):
+        self.directory = directory
+        self.notebook = notebook
+        self.client = client
+        self.environment = environment
+        self.model = None
+        self.runs = {}
         self.busy = False
         self.error = None
-        self.runs = {}
-        inspector = smoke.Client({}, directory)
-        try:
-            self.initialize(inspector)
-            inventory = inspector.call("hooks/list", {"cwds": [str(ROOT)]})
-        finally:
-            inspector.close()
-        expected = configure.configuration("/usr/bin/python3", notebook, None, ROOT)
-        command = expected["hooks"]["SessionStart"][0]["hooks"][0]["command"]
-        handlers = [h for e in inventory["data"] for h in e["hooks"]]
-        selected = [h for h in handlers if h.get("command") == command]
-        if (len(selected) != 4 or any(h.get("trustStatus") != "trusted" or not h.get("enabled") for h in selected)
-                or {h.get("eventName") for h in selected} != {"sessionStart", "sessionEnd", "postCompact", "userPromptSubmit"}):
-            raise RuntimeError("Four exact installed, enabled, trusted hooks are required")
-        keys = {h["key"] for h in selected}
-        state = {h["key"]: {"enabled": False} for h in handlers if h["key"] not in keys}
-        self.client = smoke.Client({"hooks.state": state}, directory)
-        self.environment = self.initialize(self.client)
-        smoke.verify_isolation(self.client.call("hooks/list", {"cwds": [str(ROOT)]}), keys)
-        self.model = None
         self.source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-        self.source_hashes = {str(p.relative_to(ROOT)): sha(p) for p in [
-            Path(__file__), ROOT / "development/integrations/codex/hook.py",
-            ROOT / "development/integrations/codex/configure.py"]}
-        # Counterbalanced order; each run has a fresh source copy and fresh thread.
-        for key in ["manual-1", "auto-1", "auto-2", "manual-2", "manual-3", "auto-3"]:
-            workspace = directory / key
-            shutil.copytree(ROOT / "demo/sample-project", workspace, ignore=shutil.ignore_patterns("__pycache__"))
-            params = {"cwd": str(workspace), "ephemeral": True,
-                      "approvalPolicy": "never", "sandbox": "workspace-write"}
-            if self.model:
-                params["model"] = self.model
-            response = self.client.call("thread/start", params)
-            self.model = self.model or response["model"]
-            if response["model"] != self.model:
-                raise RuntimeError("Resolved model changed")
-            self.runs[key] = {"key": key, "workspace": str(workspace), "threadID": response["thread"]["id"],
-                              "model": response["model"], "sandbox": response.get("sandbox"),
-                              "before": {p.name: sha(p) for p in workspace.iterdir() if p.is_file()}, "status": "ready"}
-            # This installed host registers hooks on the first message, not merely
-            # thread/start. Give every condition the same neutral bootstrap turn.
-            print("Connecting " + key, flush=True)
-            bootstrap = self.client.turn(response["thread"]["id"], "Reply READY. Do not use tools or modify files.")
-            self.runs[key]["bootstrap"] = {k: v for k, v in bootstrap.items() if k != "events"}
-        self.save()
+        sources = [*extra_sources, Path(__file__), ROOT / "development/integrations/codex/hook.py",
+                   ROOT / "development/integrations/codex/configure.py"]
+        self.source_hashes = {str(p.relative_to(ROOT)): sha(p) for p in sources}
+
+    def prepare_run(self, key):
+        workspace = self.directory / key
+        shutil.copytree(ROOT / "demo/sample-project", workspace, ignore=shutil.ignore_patterns("__pycache__"))
+        params = {"cwd": str(workspace), "ephemeral": True,
+                  "approvalPolicy": "never", "sandbox": "workspace-write"}
+        if self.model:
+            params["model"] = self.model
+        response = self.client.call("thread/start", params)
+        self.model = self.model or response["model"]
+        if response["model"] != self.model:
+            raise RuntimeError("Model changed between conditions")
+        run = {"key": key, "workspace": str(workspace), "threadID": response["thread"]["id"],
+               "model": self.model, "sandbox": response.get("sandbox"), "status": "ready",
+               "before": {p.name: sha(p) for p in workspace.iterdir() if p.is_file()}}
+        self.runs[key] = run
+        return run
 
     @staticmethod
     def initialize(client):
@@ -106,58 +84,11 @@ class Rehearsal:
         client.send({"method": "initialized", "params": {}})
         return result
 
-    def groups(self):
-        return json.loads(self.notebook.read_text())["conversations"]
-
-    def view(self):
-        groups = self.groups()
-        rows = []
-        for key, run in self.runs.items():
-            matches = [g for g in groups if g.get("hostSessionID") == run["threadID"] and g.get("host") == "Codex"]
-            group = matches[0] if len(matches) == 1 else {}
-            rows.append({"key": key, "status": run["status"], "group": group.get("title"),
-                         "groupID": group.get("id"), "noteCount": len(group.get("instructions", [])),
-                         "outcome": run.get("outcome")})
-        return {"model": self.model, "busy": self.busy, "error": self.error, "runs": rows, "notes": NOTES}
-
     def save(self):
         report = {"environment": self.environment, "model": self.model, "effort": "low",
                   "sourceCommit": self.source_commit, "sourceHashes": self.source_hashes,
                   "notes": NOTES, "prompt": PROMPT, "runs": self.runs}
         (self.directory / "raw-report.json").write_text(json.dumps(report, indent=2))
-
-    def start(self, key, pasted):
-        with self.lock:
-            if self.busy:
-                raise ValueError("A turn is still running")
-            run = self.runs[key]
-            if run["status"] != "ready":
-                raise ValueError("Each comparison run may only be sent once")
-            groups = self.groups()
-            own = [g for g in groups if g.get("hostSessionID") == run["threadID"]]
-            if key.startswith("manual"):
-                blocks = []
-                for g in groups:
-                    if [n["text"] for n in g.get("instructions", [])] == NOTES:
-                        snap = hook.make_snapshot(g, run["threadID"], "preview")
-                        blocks.append(snap["context"].split("\n", 1)[1])
-                if pasted.strip() not in blocks:
-                    raise ValueError("Paste the exact three-note block using the native Copy button")
-                if any(n.get("text", "").strip() for g in own for n in g.get("instructions", [])):
-                    raise ValueError("Manual thread must have no automatic notes")
-                prompt = pasted.strip() + "\n\n" + PROMPT
-            else:
-                if pasted.strip():
-                    raise ValueError("Automatic condition requires an empty pasted-note field")
-                if len(own) != 1 or [n["text"] for n in own[0].get("instructions", [])] != NOTES:
-                    raise ValueError("Enter all three exact instructions in this automatic thread's native group")
-                book = json.loads(self.notebook.read_text())
-                if not book.get("isEnabled") or book.get("deliveryMode") != "automatic" or not own[0].get("enabled"):
-                    raise ValueError("Enable automatic delivery for this group")
-                prompt = PROMPT
-            self.busy, self.error = True, None
-            run["status"] = "running"
-            threading.Thread(target=self.execute, args=(run, prompt), daemon=True).start()
 
     def execute(self, run, prompt):
         try:
@@ -187,7 +118,7 @@ class Rehearsal:
             workspace = Path(run["workspace"])
             run["testsUnchanged"] = all(sha(workspace / n) == run["before"][n] for n in ["test_existing.py", "acceptance.py", "TASK.md"])
             if not run["testsUnchanged"]:
-                raise RuntimeError("A protected test/task file changed; evaluation refused")
+                raise RuntimeError("The task or test files changed during this run.")
             tested = subprocess.run(["python3", "-m", "unittest", "test_existing", "acceptance", "-v"],
                                     cwd=workspace, text=True, capture_output=True, timeout=30)
             run["testExitCode"] = tested.returncode
@@ -223,6 +154,87 @@ class Rehearsal:
             self.save()
             self.busy = False
 
+
+class Rehearsal(CodingRuns):
+    """Connect the native notebook and wait for input from the local form."""
+
+    def __init__(self, directory, notebook):
+        directory.mkdir(parents=True, exist_ok=False)
+        shutil.copy2(notebook, directory / "notebook-before.json")
+        self.lock = threading.Lock()
+        inspector = smoke.Client({}, directory)
+        try:
+            self.initialize(inspector)
+            inventory = inspector.call("hooks/list", {"cwds": [str(ROOT)]})
+        finally:
+            inspector.close()
+        expected = configure.configuration("/usr/bin/python3", notebook, None, ROOT)
+        command = expected["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+        handlers = [h for e in inventory["data"] for h in e["hooks"]]
+        selected = [h for h in handlers if h.get("command") == command]
+        if (len(selected) != 4 or any(h.get("trustStatus") != "trusted" or not h.get("enabled") for h in selected)
+                or {h.get("eventName") for h in selected} != {"sessionStart", "sessionEnd", "postCompact", "userPromptSubmit"}):
+            raise RuntimeError("Four exact installed, enabled, trusted hooks are required")
+        keys = {h["key"] for h in selected}
+        state = {h["key"]: {"enabled": False} for h in handlers if h["key"] not in keys}
+        client = smoke.Client({"hooks.state": state}, directory)
+        environment = self.initialize(client)
+        smoke.verify_isolation(client.call("hooks/list", {"cwds": [str(ROOT)]}), keys)
+        super().__init__(directory, notebook, client, environment)
+        for key in RUN_ORDER:
+            run = self.prepare_run(key)
+            # The first message registers the chat with the installed hook.
+            print("Connecting " + key, flush=True)
+            bootstrap = client.turn(run["threadID"], "Reply READY. Do not use tools or modify files.")
+            run["bootstrap"] = {k: v for k, v in bootstrap.items() if k != "events"}
+        self.save()
+
+    def read_notebook(self):
+        return json.loads(self.notebook.read_text())
+
+    def view(self):
+        groups = self.read_notebook()["conversations"]
+        rows = []
+        for key, run in self.runs.items():
+            matches = [g for g in groups if g.get("hostSessionID") == run["threadID"] and g.get("host") == "Codex"]
+            group = matches[0] if len(matches) == 1 else {}
+            rows.append({"key": key, "status": run["status"], "group": group.get("title"),
+                         "groupID": group.get("id"), "noteCount": len(group.get("instructions", [])),
+                         "outcome": run.get("outcome")})
+        return {"model": self.model, "busy": self.busy, "error": self.error, "runs": rows, "notes": NOTES}
+
+    def start(self, key, pasted):
+        with self.lock:
+            if self.busy:
+                raise ValueError("A turn is still running")
+            run = self.runs[key]
+            if run["status"] != "ready":
+                raise ValueError("Each comparison run may only be sent once")
+            book = self.read_notebook()
+            groups = book["conversations"]
+            own = [g for g in groups if g.get("hostSessionID") == run["threadID"]]
+            if key.startswith("manual"):
+                blocks = []
+                for g in groups:
+                    if [n["text"] for n in g.get("instructions", [])] == NOTES:
+                        snap = hook.make_snapshot(g, run["threadID"], "preview")
+                        blocks.append(snap["context"].split("\n", 1)[1])
+                if pasted.strip() not in blocks:
+                    raise ValueError("Paste the exact three-note block using the native Copy button")
+                if any(n.get("text", "").strip() for g in own for n in g.get("instructions", [])):
+                    raise ValueError("Manual thread must have no automatic notes")
+                prompt = pasted.strip() + "\n\n" + PROMPT
+            else:
+                if pasted.strip():
+                    raise ValueError("Automatic condition requires an empty pasted-note field")
+                if len(own) != 1 or [n["text"] for n in own[0].get("instructions", [])] != NOTES:
+                    raise ValueError("Enter all three exact instructions in this automatic thread's native group")
+                if not book.get("isEnabled") or book.get("deliveryMode") != "automatic" or not own[0].get("enabled"):
+                    raise ValueError("Enable automatic delivery for this group")
+                prompt = PROMPT
+            self.busy, self.error = True, None
+            run["status"] = "running"
+            threading.Thread(target=self.execute, args=(run, prompt), daemon=True).start()
 
 PAGE = """<!doctype html><meta charset=utf-8><title>Sticky Notes coding rehearsal</title>
 <style>body{font:17px system-ui;max-width:900px;margin:40px auto;padding:20px}textarea{width:100%;height:180px}button,select{font:inherit;padding:10px;margin:8px 0}pre{white-space:pre-wrap;background:#f4f4f4;padding:16px}</style>

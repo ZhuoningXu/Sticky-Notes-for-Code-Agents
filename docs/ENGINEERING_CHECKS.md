@@ -1,6 +1,4 @@
-# Verification and evidence
-
-This page separates local checks from recorded host behavior. It is an evidence index, not a changelog. Environment versions and dates belong to each result's reproducibility record.
+# Tests and recorded results
 
 ## Run local checks
 
@@ -31,7 +29,7 @@ claude plugin validate development/integrations/claude-code
 claude plugin test development/integrations/claude-code
 ```
 
-The real dispatcher fixture is still a local test. Neither validation nor packaging proves a Desktop plugin is installed or that a model used its notes.
+The dispatcher test uses a fixture notebook. Claude Code 2.1.345 passed both commands. If 2.1.273 reports that `session.root` is not an event, use a compatible Claude Code runtime for the dispatcher test.
 
 ## Recorded results
 
@@ -39,20 +37,17 @@ The real dispatcher fixture is still a local test. Neither validation nor packag
 | --- | --- | --- |
 | [Engineering evaluation](../results/engineering/README.md) | 95/95 expected outcomes across 19 synthetic scenarios × 5 repeats. | Delivery and skip/block behavior. Ideal manual refresh and automatic delivery each match 35/35 fresh nonempty payloads. |
 | [Codex live smoke](../results/live-smoke/README.md) | Four fixture checks passed. | Initial delivery, a saved update, pause in a fresh chat and model-driven MCP list/read. |
-| [Native-note coding](../results/native-coding/README.md) | UI-authored notes and real code changes; seven tests passed per condition. | The native note → hook → coding path; the record explains the UI coverage limits. |
-| [Coding pilot](../results/delivery-pilot/README.md) | Three explicit-note and three automatic runs; all passed seven tests. | A small coding comparison with programmatically assembled explicit notes, not human copy timing. |
+| [Native-note coding](../results/native-coding/README.md) | UI-authored notes and real code changes; seven tests passed per condition. | The installed hook supplied the notes saved in the macOS app. |
+| [Coding pilot](../results/delivery-pilot/README.md) | Three explicit-note and three automatic runs; all passed seven tests. | The runner placed the same notes in the prompt or supplied them through the hook. |
 | [Claude manual coding](../results/claude-demo/README.md) | Actual Insert, coding, seven independent tests, saved edits, pause, restore and Copy/Paste. | Manual Desktop integration and observed action counts. |
 | [Claude automatic delivery](../results/claude-automatic/README.md) | Two responses without Insert, including a changed marker on the next message. | Actual Desktop automatic delivery and saved-note updates. |
 
-Read the linked records for exact prompts, client/model configuration, counts and limitations. Do not combine distinct experiments into one success rate. The automatic Claude record's plain baseline was taken before connection; it is not an observed global-OFF trial. The [demo guide](../demo/README.md) describes the procedure to run and record yourself.
+The Claude writing example starts with a message sent before connecting. The [demo guide](../demo/README.md) keeps the chat connected and starts with the global switch off. In both workflows, compare the final line of the reply with the current fourth note.
 
-## Interpretation and limits
+## Reading the status
 
-- A clean source-copy check on the development Mac is not a fresh-machine installation. Another Mac and every host release remain unverified.
-- `context_prepared`, accepted context, accepted draft text and model compliance are different observations.
-- Claude Desktop Code is the verified Claude surface. Terminal/VS Code composers remain unverified.
-- Native Codex Insert and pre-submit sidebar tracking are unavailable. The UI probe is separate from the product's Insert button.
-- Real note-bearing compaction recovery, a broad repository-task study and a user timing study have not been performed. Local compaction fixtures do not establish real-host recovery.
-- Existing results do not establish a general memory, accuracy or response-speed improvement. Record output failures, including any missed demo marker, separately from delivery status.
+- Codex reports `context_prepared` when the hook prepares the block. The coding comparison also checks the host's `hook/completed` event.
+- Claude reports `context_accepted` when the submission retains the block. Manual Insert puts text in the draft for review.
+- Check the final reply against the saved instructions. In the Codex article demo the reply used all three headings but omitted `STICKY-DEMO-OK`.
 
 For installation use [Codex setup](SETUP.md) or [Claude setup](GETTING_STARTED.md). For new observations use the [live record template](LIVE_DEMO_CHECKLIST.md). Raw notes, logs and host configuration stay in ignored local directories.

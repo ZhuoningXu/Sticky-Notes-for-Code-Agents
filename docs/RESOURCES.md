@@ -11,19 +11,13 @@
 | Claude Desktop Insert / Automatic and live demo | Native app + Python 3.9+ for packaging/preparation; compatible Claude Desktop Code/Mods plugin runtime | Signed-in account and quota for coding turns. The bridge itself makes no model call and needs no separate API key. [Setup](GETTING_STARTED.md). |
 | Optional read-only MCP | Pinned MCP Python environment and an MCP client | Server is local. Client/model use may consume its own quota. |
 
-No training, GPU server, embedding database or cloud hosting is required. The app is
-macOS-only; a Python-only test on Linux would not validate the desktop UI. Development
-builds are unsigned and unnotarized. No fresh-machine or Intel-Mac result is claimed.
+We built and tested the unsigned macOS app on Apple Silicon. The Python evaluator runs separately from the UI. Local checks use the CPU and temporary data.
 
-The team's planned account budget is **USD 200**, not a measured expenditure or a
-promise that any particular subscription is included. Live checks use existing account
-access. Model pricing, limits and availability depend on the account/provider; record
-actual usage separately. Dollar cost and token usage were not measured in the shared
-live smoke result. Local tests and evaluation make zero model calls.
+The team budgeted **USD 200** for subscriptions. Live checks used existing accounts and consumed model quota.
 
 ## Reproducibility records
 
-Exact OS, toolchain, client and model details are recorded alongside the [engineering results](../results/engineering/README.md), [Codex live checks](../results/live-smoke/README.md), [Claude manual demo](../results/claude-demo/README.md), and [Claude automatic demo](../results/claude-automatic/README.md). They describe the observed runs; compatibility must be checked on the target installation.
+Exact OS, toolchain, client and model details are recorded alongside the [engineering results](../results/engineering/README.md), [Codex live checks](../results/live-smoke/README.md), [Claude manual demo](../results/claude-demo/README.md), and [Claude automatic demo](../results/claude-automatic/README.md).
 
 ## Dependency and configuration entry points
 
@@ -51,5 +45,4 @@ real absolute paths through the documented setup rather than copying them litera
 Use the same notebook for the app, hooks and optional MCP server. The native GUI may
 not inherit terminal environment variables. Changing the source/data path requires
 reviewing the installed absolute paths. Never commit credentials, `.env`, live notebooks,
-raw model events or real host configuration. Reviewers need repository access through the course's submission process; the project does not change
-repository visibility or invite people automatically.
+raw model events or real host configuration.

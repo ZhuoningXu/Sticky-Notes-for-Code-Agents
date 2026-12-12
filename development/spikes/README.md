@@ -27,8 +27,8 @@ The runner trusts the exact reviewed fixture definitions for this invocation, st
 
 Successful evidence includes source hashes for `hook.py` and `configure.py`. The installer checks those hashes before writing an installation receipt. An old report is not valid evidence for changed hook code.
 
-Reports, stderr, and fixture data stay under ignored `.runs/`. Do not upload raw reports or use the real native notebook as a fixture. The runner does not test real compaction, the desktop draft, Claude, or memory effectiveness on coding tasks.
+Reports, stderr, and fixture data stay under ignored `.runs/`. Do not upload raw reports or use the real native notebook as a fixture.
 
 ## Scope
 
-This runner verifies the four Codex fixture paths above. It does not exercise the Claude adapter, native Codex Insert, real compaction, or repository-task memory effectiveness. Use the [demo guide](../../demo/README.md) for user-facing host checks and the [evidence index](../../docs/ENGINEERING_CHECKS.md) for recorded results.
+This runner verifies the four Codex fixture paths above. Use the [demo guide](../../demo/README.md) for user-facing host checks and the [evidence index](../../docs/ENGINEERING_CHECKS.md) for recorded results.

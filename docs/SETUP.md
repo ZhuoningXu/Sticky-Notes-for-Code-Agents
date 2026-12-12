@@ -87,7 +87,7 @@ The checks cover initial delivery, a changed note, global pause in a fresh threa
 
 The runner disables other hooks only in its temporary process configuration, using the current reviewed inventory. It checks again that only the fixture hooks are enabled/trusted before starting a model turn. If installed hooks change after inspection, repeat inspection and review; do not bypass a failed isolation check. A shareable summary can be generated with the [allowlisted exporter](../experiments/README.md#live-codex-smoke-evidence), while raw reports remain local.
 
-This does not test real compaction or native draft insertion. Do not edit the report or copy another machine's report to bypass checks. If hook source changes, generate new live evidence.
+Do not edit the report or copy another machine's report to bypass checks. If hook source changes, generate new live evidence.
 
 ## 4. Install the scoped hooks
 
@@ -163,10 +163,10 @@ In Sticky Notes:
 2. Add a short test instruction: `Start each answer with PINNED-DEMO-7426.`
 3. Turn on both delivery switches and choose Settings → Integration → Codex delivery mode → Automatic (Codex hooks).
 4. Wait for the note to be saved, then send a message in the matching chat without repeating the marker.
-5. Inspect the response and hook status. `context_prepared` means context was produced for the host, not guaranteed model compliance.
+5. Inspect the response and hook status. `context_prepared` means the hook built the note block for Codex.
 6. Remove the test instruction afterwards. Its earlier text may remain in history; a fresh chat is needed to test complete absence.
 
-The bootstrap message cannot use notes that have not yet been written. Matching names do not create bindings. Sidebar-only switching is unavailable: select the intended group manually before editing and submitting.
+Select the matching group before editing. Saved notes apply to the next message in the bound chat.
 
 ### If the helper reports an out-of-scope directory
 
@@ -201,8 +201,8 @@ MCP neither binds the calling chat nor inserts notes every turn. It reads the la
 
 Neither is required for the verified Codex submission path:
 
-- [Claude Desktop Code](GETTING_STARTED.md): install Sticky Notes Bridge, connect the exact session and choose manual Insert or opt-in automatic delivery with `/sticky-auto on`. Both have [recorded Desktop evidence](ENGINEERING_CHECKS.md). Terminal and VS Code composers remain unverified.
-- [Codex UI probe](../development/integrations/codex-ui-probe/README.md): Node.js/npm to build, MCP Python environment to serve. Actual host UI capability and draft insertion remain unverified. Building it does not enable the native Insert button.
+- [Claude Desktop Code](GETTING_STARTED.md) supports manual Insert and automatic delivery with `/sticky-auto on`. See [test results](ENGINEERING_CHECKS.md).
+- [Codex UI probe](../development/integrations/codex-ui-probe/README.md) uses Node.js and npm for the build and the MCP Python environment to serve the diagnostic UI.
 
 ## Custom paths and backups
 
@@ -238,7 +238,7 @@ There is no automated uninstaller. A partial install may leave appended but untr
 The note footer counts the complete automatic block in UTF-8 bytes. **… → Delivery & history** shows
 saved-note preview, the active turn's exact prepared snapshot, its timestamp/content hash,
 and the latest hook outcome. Edits made after preparation are shown as pending.
-The preview's zero hash is a same-length placeholder, not an actual delivery receipt.
+The preview uses 16 zeros to match the length of the hash in the submitted block.
 
 **… → Delivery & history → Recover previous notes** keeps up to 20 snapshots / 256 KiB per group.
 Typing is coalesced until a two-second pause. Restoring a snapshot saves the replaced

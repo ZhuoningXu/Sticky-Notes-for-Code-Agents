@@ -92,7 +92,7 @@ Write a new short article about how a student team can review code suggested by 
 
 The new response should preserve the format and use `STICKY-DEMO-UPDATED`. Inspect both the delivery result and the response. Record missed rules as failures rather than correcting the task to include the expected marker.
 
-This demo shows control over fresh instruction delivery and whether the output follows it. It is not a compaction experiment or a controlled memory-quality study; the ON turn can still see the OFF turn's article. Use a fresh conversation for each clean repetition. [Record observations here](../docs/LIVE_DEMO_CHECKLIST.md).
+This demo shows control over fresh instruction delivery and whether the output follows it. The ON turn can still see the OFF turn's article, so interpret the two outputs as a sequential demonstration. Use a fresh conversation for each clean repetition. [Record observations here](../docs/LIVE_DEMO_CHECKLIST.md).
 
 ## Understand the supplied task
 

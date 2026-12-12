@@ -107,7 +107,7 @@ Paste the **printed line into the intended Claude Code session**, not Terminal:
 
 Use your real absolute path. Preserve spaces without adding literal quotation marks. If the app uses a custom `--data-directory`, use that directory's `bridge` child.
 
-The path is a local communication directory, not a website or a chat-specific link. The plugin reads the executing session's ID and registers it. The native app creates or reuses its bound group. Each new Code session can use the same bridge path and gets its own binding. Connect alone does not enable automatic delivery or select the native group.
+Use the same bridge path for every chat. The plugin registers the session ID and the native app creates or reuses the group for that ID. Select that group before editing, then enable automatic delivery in the chat.
 
 1. Run `/sticky-status` in that session. It reports `Sticky Notes attached to <full session ID> at <bridge path>` and the automatic mode.
 2. In Sticky Notes, choose the group labeled with the matching folder and short ID.

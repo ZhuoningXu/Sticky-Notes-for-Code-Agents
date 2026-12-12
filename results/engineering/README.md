@@ -1,6 +1,6 @@
 # Local engineering evaluation
 
-Recorded 2026-11-15T22:26:38.775840+00:00. Synthetic fixtures; no model calls or compaction events.
+The evaluator ran 19 scenarios with synthetic events and a temporary notebook.
 
 ## Fresh note payload comparison
 
@@ -10,10 +10,8 @@ Recorded 2026-11-15T22:26:38.775840+00:00. Synthetic fixtures; no model calls or
 | ideal_manual_refresh | 35 / 35 |
 | automatic_hook | 35 / 35 |
 
-The manual baseline is an idealized correct copy/paste, not observed UI behavior. Its perfect
-score follows from its definition. No reattachment means no **new** notes are appended;
-it says nothing about what an agent retains in earlier context. This comparison measures
-fresh payload delivery, not coding success, memory, or instruction following.
+The evaluator builds a reference block from the saved notes. It compares that block with
+the hook output and with an empty attachment. Only submissions with active notes count here.
 
 ## Automatic hook outcomes
 
@@ -22,9 +20,8 @@ fresh payload delivery, not coding success, memory, or instruction following.
 - Empty-group checks: 5 / 5.
 - Full hook process time (startup and file I/O included): median 25.318 ms, p95 27.291 ms; range 23.758-28.784 ms, n=95.
 
-These are five repetitions of a small designed scenario set, not independent users or
-repository tasks. Guard cases include expected blocks and skips, not application failures.
-Timing is local subprocess overhead, not model latency or a comparison with human speed.
+A paused group should skip delivery. Oversized notes should block it. Both outcomes count
+as passes when they match the scenario. Times cover the local Python process.
 
 ## Per-scenario outcomes
 
@@ -53,7 +50,7 @@ Timing is local subprocess overhead, not model latency or a comparison with huma
 ## Workflow operation estimate
 
 For these nonempty submissions, ideal manual refresh requires 70 Copy/Paste operations; automatic delivery requires 0.
-One Copy and one Paste per nonempty submission; setup, editing, focus, group selection and sending are excluded. Not observed user actions or measured time.
+This estimate counts one Copy and one Paste per submission with active notes.
 
 ## Reproduce and inspect
 

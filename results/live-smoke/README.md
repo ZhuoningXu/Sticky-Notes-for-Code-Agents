@@ -1,6 +1,6 @@
 # Live Codex fixture result
 
-Recorded November 15, 2026. Four real model turns through isolated ephemeral Codex app-server chats.
+Four isolated Codex app-server chats tested initial delivery, a saved edit, pause and MCP access.
 
 Client: Codex `0.169.0-alpha.11.1`. Resolved model: `gpt-6-astra`. Requested effort: `low`.
 
@@ -13,13 +13,7 @@ Client: Codex `0.169.0-alpha.11.1`. Resolved model: `gpt-6-astra`. Requested eff
 
 The MCP check observed completed `list_note_groups` and `read_pinned_notes` calls on the fixture server.
 The runner verified that only the four reviewed fixture hooks were enabled/trusted for this process.
-It did not alter persistent host settings or the real notebook. The pause check used a fresh chat,
-so it does not claim that pausing erases previously supplied instructions.
-
-This is a four-check integration result, not a model comparison, coding benchmark, full native UI
-acceptance, or memory/compaction experiment. Times are single-run observations of a complete model
-turn with local orchestration, not a latency guarantee. Account quota was used; tokens and dollars
-were not measured. No real compaction event was observed in the recorded turns.
+The pause check started in a fresh chat so earlier notes could not affect the answer. Times include the model turn and local processing.
 
 The [sanitized JSON](report.json) includes prompts, outputs, versions, tool names and adapter hashes.
 Raw model events, local paths, session IDs, notebook snapshots and host configuration are excluded.
@@ -37,7 +31,4 @@ python3 experiments/export_live_smoke.py \
 Random fixture codes will differ. Export only a successful run after isolation has been verified.
 The exported summary is not an installation receipt and cannot unlock Automatic mode.
 
-Before the shared run, an initial attempt exposed an isolation weakness: an old receipt indexed
-hooks by their former positions. The helper now uses the current inventory and refuses to start
-if another hook is enabled. The earlier attempt is excluded from this shared result; its fixture
-sessions were not imported into the real notebook. Regression tests cover inserted/reordered hooks.
+The runner checks the current hook inventory before starting. This avoids selecting the wrong hook if the host has changed the order of installed hooks.

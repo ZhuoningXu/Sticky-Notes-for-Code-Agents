@@ -54,7 +54,7 @@ python3 development/integrations/codex/configure.py \
 
 The generator prints an inline `[hooks]` TOML fragment; `--format json` prints a `hooks.json` object. It performs no installation and changes no host settings. Review the absolute script, Python, and notebook paths before using the generated configuration in a dedicated test session. Its shell command is quoted with Python's `shlex`, including paths with spaces.
 
-Codex discovers `hooks.json` or inline hooks next to active config layers. User/project/plugin hooks require review and trust of their exact current hash through `/hooks`. Merely copying configuration is not proof that the hook ran. Avoid configuring this adapter twice, because hook layers merge.
+Codex discovers `hooks.json` or inline hooks next to active config layers. User/project/plugin hooks require review and trust of their exact current hash through `/hooks`. Avoid configuring this adapter twice, because hook layers merge.
 
 For an end-to-end smoke run, first let `SessionStart` register the test session. The native app can then import a separate Codex note group. Add a short test note, choose automatic mode, and send a second prompt in that same session. Alternatively prepare an isolated fixture with a known, real session ID before resuming it. A fresh random session cannot consume a fixture bound to an invented ID.
 
@@ -62,7 +62,7 @@ For an end-to-end smoke run, first let `SessionStart` register the test session.
 
 `events.jsonl` and `status/{sessionKey}.json` contain allowlisted session/event/turn IDs, outcome, note version/hash, byte count, native group ID, and timestamps. They contain neither user prompt text nor note text. The immutable snapshot files necessarily contain the pinned notes for restoration and are written with user-only permissions. Session locks serialize this adapter's invocations; snapshot and pointer writes are atomic.
 
-`context_prepared` / `context_restored` means the adapter produced the supported output. It does not prove the host delivered every final request or that a model obeyed the notes. No real Codex model run is performed by the local unit tests below; record host smoke evidence separately.
+`context_prepared` means the hook built a new block. `context_restored` means it returned an existing snapshot. To check the reply, compare it with the saved instructions for that turn.
 
 ```sh
 python3 -m unittest discover -s development/integrations/codex/tests -v

@@ -69,8 +69,8 @@ def export(source, destination, kind):
               "client": raw["environment"]["userAgent"], "model": raw["model"], "effort": raw["effort"],
               "notes": NOTES, "taskPrompt": PROMPT,
               "noteOrigin": "native UI" if kind == "native-rehearsal" else "isolated fixture notebook",
-              "baselineInput": "Programmatically assembled note block in the user message; not an observed OS paste",
-              "modelInvocation": "Codex app-server API; not the Codex desktop composer",
+              "baselineInput": "The client placed the saved note block in the user message.",
+              "modelInvocation": "Codex app-server API",
               "humanParticipants": 0, "humanOperationTiming": "not measured", "billingCost": "not measured; existing subscription",
               "contextCompactionTested": False, "summary": summaries, "runs": rows}
     (destination / "report.json").write_text(json.dumps(report, indent=2) + "\n")

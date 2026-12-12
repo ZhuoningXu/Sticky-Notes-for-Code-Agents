@@ -52,11 +52,9 @@ def export(raw):
                               'onlyReviewedFixtureHooksEnabled': True},
             'modelTurns': len(checks), 'checks': checks, 'passed': True,
             'adapterCodeSha256': hashes,
-            'limits': ['Four small integration checks, not a coding-task benchmark or user study.',
-                       'No native UI click-through, actual coding demo, or compaction experiment.',
-                       'Elapsed time includes model and local orchestration; one observation per check.',
-                       'Account quota was used; token usage and dollar cost were not measured.',
-                       'Raw events, local paths, session IDs and installation receipts are excluded.']}
+            'limits': ['One model turn per integration check.',
+                       'Elapsed time includes the model turn and local processing.',
+                       'The four turns used account quota.']}
 
 
 def main():

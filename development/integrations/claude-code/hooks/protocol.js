@@ -75,11 +75,11 @@ export function notebookPath(directory) {
 }
 
 export function automaticContext(book, state, connection, event) {
-  if (!book || book.schemaVersion !== 1 || !Array.isArray(book.conversations) ||
+  if (!book || book.schemaVersion !== SCHEMA_VERSION || !Array.isArray(book.conversations) ||
       book.conversations.some(group => !group || typeof group !== 'object')) {
     throw new Error('Cannot read a supported native notebook.');
   }
-  if (!state || state.schemaVersion !== 1 || !Array.isArray(state.bindings)) {
+  if (!state || state.schemaVersion !== SCHEMA_VERSION || !Array.isArray(state.bindings)) {
     throw new Error('Cannot read native bridge state. Open Sticky Notes again.');
   }
   if (book.isEnabled === false || state.enabled === false) return { status: 'global_disabled' };
@@ -104,7 +104,7 @@ export function automaticContext(book, state, connection, event) {
   const bytes = new TextEncoder().encode(context).byteLength;
   if (bytes > MAX_AUTOMATIC_BYTES) throw new Error('Automatic notes exceed 2,000 UTF-8 bytes. Shorten them or use /sticky-auto off and Insert.');
   const existing = [event.text, ...(event.context || [])];
-  // A user may still choose Insert. Do not duplicate it or silently send old rules.
+  // A draft can already contain a block added through Insert.
   let alreadyPresent = false;
   for (const text of existing) {
     if (text.includes(start) || text.includes(end)) {

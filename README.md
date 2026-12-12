@@ -4,7 +4,7 @@ A native macOS note window for requirements you want to keep using in a coding-a
 
 **Codex and Claude Desktop Code can both receive saved notes when you send a message, without clicking Insert.** Codex uses scoped submission hooks. Claude uses an explicitly connected plugin with `/sticky-auto on`. Claude also supports manual Insert into an unsent draft. A read-only MCP server exposes the same notes to compatible clients.
 
-This is a source-distributed course project. Building the app does not install an agent integration. Start with the setup guide for your host.
+Build the macOS app first, then follow the setup guide for your coding agent.
 
 ## Start here
 
@@ -39,18 +39,18 @@ You can immediately use **Add → Copy → paste into a chat**. For automatic de
 
 | Step | Codex | Claude Desktop Code |
 | --- | --- | --- |
-| One-time installation | Install and trust scoped hooks using local smoke evidence. | Package and upload Sticky Notes Bridge through Plugins. |
+| One-time installation | Run the smoke check, then review and install the hooks for your project. | Package and upload Sticky Notes Bridge through Plugins. |
 | Connect each chat | Ask that exact chat to run `connect_current.py` as a tool inside the configured repository scope. | In that exact Code session, run `/sticky-connect <absolute bridge path>`. |
 | Select notes | Manually select the group whose Bound session matches the connection output. | Manually select the group whose Bound session matches `/sticky-status`. |
 | Enable automatic delivery | Settings → Integration → Codex delivery mode → Automatic (Codex hooks). | Run `/sticky-auto on` after connecting. Reconnecting resets it to off. |
 | Native switches | Keep the global switch and the group's switch enabled. | Keep the global switch and the group's switch enabled. |
-| Send a task | Send normally. No Insert click; notes arrive as extra context. | Send normally. No Insert click; notes arrive as extra context. |
+| Send a task | Send the task. The hook supplies your notes. | Send the task. The plugin supplies your notes. |
 | Manual alternative | Copy and paste. Native Codex Insert is unavailable. | `/sticky-auto off`, then Insert → inspect the draft → Send. |
 | Inspect delivery | Delivery & history shows prepared hook context. | `/sticky-status` shows the automatic result. |
 
-**Connecting, selecting a group, and enabling automatic delivery are separate steps.** Neither connection command forces the note window to switch groups. Clicking a chat in another app's sidebar is not detected. Select the matching group before editing its notes.
+After connecting, select the matching group in Sticky Notes before editing. A sidebar click changes the chat in the agent app. The note window keeps its own selection.
 
-MCP is another access method: a client calls list/read tools. Registering MCP does not bind a chat or force notes into every message.
+For [MCP access](development/integrations/codex-mcp/README.md), the client lists the groups and requests one by ID. Use the host setup above for automatic delivery.
 
 ## Daily use
 
@@ -61,7 +61,7 @@ Use the menu at the top of the note window. Codex groups show the chat title whe
 <a id="verify-the-bound-session"></a>
 **Verify the bound session:** compare the Codex connection helper's full ID, or Claude's `/sticky-status`, with **… → Delivery & history → Next submission → Bound session**. The same ID is shown in Settings → Integration → Status. This is the host's session ID, separate from the note group's UUID.
 
-Selection only controls which notes you view and edit. Each adapter routes delivery by the actual submitting session. Selecting group A does not send A's notes to chat B.
+Selection controls editing. Delivery follows the session that sends the message.
 
 ### Write and organize notes
 
@@ -79,21 +79,21 @@ Selection only controls which notes you view and edit. Each adapter routes deliv
 
 <img src="docs/images/demo/04-task-after-insert.png" alt="Claude's unsent draft contains the task followed by a Sticky Notes block" width="850">
 
-*Then click Insert in the note window. Inspect the appended block and send it yourself. These are actual manual-route captures; the automatic route leaves the visible task unchanged.*
+*Click Insert, review the appended notes, then press Send. With automatic delivery, the task stays unchanged in the composer.*
 
 ### Pause, edit or delete
 
 The top **Enable Sticky Notes** switch pauses delivery for all groups. The bottom menu's **Pause this conversation** pauses only the selected group; **Enable this conversation** resumes it. Both hosts honor these switches after automatic delivery is configured. Pausing preserves your notes.
 
-Saved edits apply on the next user submission. They do not change a request already sent. Pausing or deleting notes does not erase text already in chat history. Closing the window or quitting is not a delivery switch: installed Codex hooks can continue reading saved notes.
+Saved changes apply to the next message. Earlier copies stay in chat history. Pause delivery with the switches before quitting, since the Codex hook can still read the notebook while the window is closed.
 
 To delete an individual instruction, use its menu. To delete an entire connected group, disconnect its adapter first. For Claude, run `/sticky-disconnect` in the bound session. Codex has no equivalent slash command; pause its notes and use the [removal steps](docs/SETUP.md#disable-or-remove) if you want to remove the integration. Do not delete live bridge files to bypass a deletion warning.
 
 ### Inspect delivery
 
-Automatic blocks are limited to **2,000 UTF-8 bytes including the wrapper**, not 2,000 characters or tokens. Invalid or oversized enabled notes produce an error rather than silent truncation.
+Automatic delivery allows **2,000 UTF-8 bytes including formatting**. Shorten the notes if the block exceeds that limit.
 
-Codex's Delivery & history view shows the saved-note preview, active-turn snapshot and hook status. `context_prepared` means the hook produced context for the host. For Claude, use `/sticky-status`; `context_accepted` means the host retained the added block. The native snapshot/byte preview uses Codex formatting and is not Claude's exact delivery log. Always inspect the actual response separately to see whether the model followed the notes.
+In Codex, **Delivery & history** shows the saved notes, the current snapshot and the hook status. `context_prepared` means the hook built the block. In Claude, run `/sticky-status`. A result of `context_accepted` means Claude kept the block with your message. Check the final reply for the requested changes.
 
 ### Optional message following
 
@@ -123,16 +123,14 @@ The native app is the notebook's normal writer. Adapters read saved data and exc
 | Claude is connected but notes are not automatic | Run `/sticky-auto on`; check both native switches and the matching group. |
 | Insert is disabled | Codex has no native Insert. For Claude, connect, select its group, add notes, and enable both switches. |
 | Draft has a stale marked block | Remove the complete old block before inserting again or sending automatically. The plugin does not overwrite your draft. |
-| Notes are delivered but an output rule is missed | Record the missed rule. Delivery does not guarantee model compliance. |
+| Notes are delivered but an output rule is missed | Compare the reply with the saved text and check the bound session ID. If both are current, ask the agent to correct the missed rule. |
 | Group deletion is blocked | Disconnect its adapter first; individual instructions can still be deleted. |
 
-## Data, scope and evidence
+## Storage and checks
 
-Notes are stored locally at `development/.data/native-ui-prototype/notebook.json`. Delivered content is sent to the chosen agent host. The app does not capture full conversations or automatically extract requirements from the composer. Title sync reads metadata only. The plugin upload contains source files, not your notebook or credentials. See [architecture](development/docs/integration_design.md) for file ownership and access boundaries.
+The app stores your notes in `development/.data/native-ui-prototype/notebook.json`. The selected agent receives the enabled notes with your task. Title sync reads chat metadata. The Claude upload ZIP contains the plugin source and manifest. See [how the adapters use the notebook](development/docs/integration_design.md).
 
-The project includes working native editing, both automatic adapters, Claude Insert, read-only MCP, history, and scoped bindings. Sidebar tracking, AI compression, a shared database, and native Codex Insert are outside the implemented product. Real compaction recovery and a broad repository-task memory benefit have not been established.
-
-[Recorded evidence](docs/ENGINEERING_CHECKS.md) includes 95 synthetic hook cases, real Codex fixture checks, a six-run coding pilot, Claude manual coding, and Claude automatic delivery with a saved-note update. These are bounded integration results, not a user study or a guarantee for every client/model.
+[Tests and results](docs/ENGINEERING_CHECKS.md) cover 95 local hook runs, the six-run Python comparison, Codex MCP access, and Claude's draft and automatic delivery. Start with the [writing example](results/claude-automatic/README.md) to see how editing one note changed the next reply.
 
 ## Repository layout
 

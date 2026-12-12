@@ -333,7 +333,7 @@ struct NewConversationView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
             Text(store.tr("New local conversation", "新建本地对话")).font(.title3.bold())
-            Text(store.tr("Creates a note group. It is not a verified agent conversation binding.", "这里只创建便签分组，尚未核验真实 agent 对话绑定。"))
+            Text(store.tr("Connect the chat in Codex or Claude to use automatic delivery.", "如需自动递交，请在 Codex 或 Claude 中连接对话。"))
                 .font(.caption).foregroundStyle(.secondary)
             TextField(store.tr("Conversation name", "对话名称"), text: $title)
             Picker(store.tr("Agent", "工具"), selection: $host) {
@@ -469,6 +469,13 @@ struct ManagementView: View {
         }.padding(12)
     }
 
+    private func deliveryHint(_ english: String, _ chinese: String) -> some View {
+        Text(store.tr(english, chinese))
+            .font(.caption).foregroundStyle(.secondary)
+            .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var integration: some View {
         Form {
             Section(store.tr("Delivery", "递交方式")) {
@@ -479,24 +486,24 @@ struct ManagementView: View {
                     Text(store.displayName(for: DeliveryMode.automatic)).tag(DeliveryMode.automatic)
                 }
                 .disabled(!store.codexHookAvailable || !store.canEdit)
-                Text(store.tr("This setting controls Codex hooks. For Claude Bridge 0.3+, run /sticky-auto on in the connected chat to add saved notes on each Send, or /sticky-auto off to use Insert. The global and conversation switches apply to both hosts.", "此设置控制 Codex hooks。Claude Bridge 0.3+ 请在已连接的对话中运行 /sticky-auto on，每次发送时附加已保存便签；/sticky-auto off 切回 Insert。总开关和分组开关对两者都生效。"))
-                    .font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                deliveryHint(
+                    "In a connected Claude chat, use /sticky-auto on for automatic delivery or /sticky-auto off for Insert. Both agents use the global and conversation switches.",
+                    "在已连接的 Claude 对话中用 /sticky-auto on 开启自动递交，或用 /sticky-auto off 切回插入。总开关和分组开关对两种工具都生效。"
+                )
                 if !store.codexHookAvailable {
-                    Text(store.tr("Automatic mode unlocks after the Codex hooks are installed and a live smoke check is recorded for this data directory.", "安装 Codex hooks 并在当前数据目录记录实际连通检查后，才能开启自动模式。"))
-                        .font(.caption).foregroundStyle(.secondary)
-                        .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    deliveryHint(
+                        "To enable Automatic, install the Codex hooks and run the connection check for this data directory.",
+                        "请安装 Codex hooks，并在当前数据目录完成连接测试后启用自动递交。"
+                    )
                 }
-                Text(store.tr("Insert still needs a matching draft adapter and never sends. Codex hooks cannot edit a draft; Copy remains a separate clipboard action.", "插入仍需要匹配的草稿适配器，不会发送。Codex hooks 不能编辑草稿；复制是独立的剪贴板操作。"))
-                    .font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(store.tr("Automatic context is currently limited to 2,000 UTF-8 bytes including its wrapper. Shorten long notes; the hook will not silently truncate them.", "自动上下文目前限制为包含包装在内的 2,000 个 UTF-8 字节。过长时请精简便签，hook 不会静默截断。"))
-                    .font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                deliveryHint(
+                    "Insert adds notes to a Claude draft for review. To paste notes into Codex, use Copy.",
+                    "插入会把便签加到 Claude 草稿中，供你确认。在 Codex 中手动粘贴请用复制。"
+                )
+                deliveryHint(
+                    "Automatic delivery allows 2,000 UTF-8 bytes including formatting. Shorten the notes if they exceed the limit.",
+                    "自动递交上限为 2,000 个 UTF-8 字节，含格式标记。超出时请精简便签。"
+                )
             }
             Section(store.tr("Conversation", "对话")) {
                 Toggle(store.tr("Follow latest Codex message", "跟随最近 Codex 消息"), isOn: Binding(
@@ -567,10 +574,6 @@ struct ManagementView: View {
                         .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Text(store.tr("Saving or inserting a note does not mean the model has followed it.", "保存或插入便签不代表模型已经遵守要求。"))
-                    .font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }.formStyle(.grouped)
     }

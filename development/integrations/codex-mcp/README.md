@@ -40,7 +40,7 @@ This directory contains no generated Codex configuration and does not read Codex
 
 Both tools are declared read-only and non-destructive. Returned fields include `global_enabled`, `group_enabled`, and `effective_enabled`. When either switch is off, `read_pinned_notes` returns `status: "paused"` and an empty `instructions` array; `instruction_count` still describes the stored group. The user can continue editing its original text in the native app.
 
-There is no `current` alias or implicit selection. The native UI's selected group never chooses the MCP group. A caller must list groups, select one explicitly, and pass its UUID. That selection also does not prove an authenticated binding to the caller's actual host conversation. The connected MCP client can list metadata for all groups in the data directory, so use a dedicated test directory when appropriate.
+Call `list_note_groups`, choose the group you want and pass its UUID to `read_pinned_notes`. The MCP client can list all groups in its data directory, regardless of which chat is open. Use a separate directory if you need to limit access.
 
 The reader accepts `schemaVersion: 1`; missing optional enable flags use the native app's enabled default. It rejects invalid JSON, unsupported schema versions, invalid IDs, duplicate IDs, and files larger than 16 MiB instead of truncating content. It returns user text as data without rewriting, compressing, or executing it. Pausing cannot remove notes that a client already copied into its earlier context.
 

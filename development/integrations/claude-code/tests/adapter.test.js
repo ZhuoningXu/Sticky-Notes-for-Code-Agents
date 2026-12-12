@@ -128,6 +128,23 @@ test("native disabled gate blocks an otherwise valid request", async () => {
   assert.equal(h.calls.length, 0); assert.equal(h.result().success, false);
 });
 
+test("a pause, disconnect, or expiry during a draft read cancels Insert", async () => {
+  for (const change of ["pause", "disconnect", "expire"]) {
+    const h = await harness();
+    await h.connect();
+    h.send(h.command());
+    h.$.prompt.read = async () => {
+      if (change === "pause") h.files.set(DIRECTORY + "/state.json", JSON.stringify({ schemaVersion: 1, enabled: false }));
+      if (change === "disconnect") await h.disconnect();
+      if (change === "expire") h.setTime(1015000);
+      return { text: h.draft() };
+    };
+    await h.tick();
+    assert.equal(h.calls.length, 0, change);
+    assert.equal(h.result().success, false, change);
+  }
+});
+
 test("isFilled=false is not reported as successful delivery", async () => {
   const h = await harness({ filled: false }); await h.connect(); h.send(h.command()); await h.tick();
   assert.equal(h.result().success, false);

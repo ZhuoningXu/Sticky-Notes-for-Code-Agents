@@ -142,7 +142,7 @@ different workflow and does not activate automatic Claude delivery.
 2. Check that the original task remains in Claude's input box.
 3. Look for `[sticky-notes:…]`, `User-pinned instructions:`, all four requirements,
    and the closing `[/sticky-notes:…]` marker.
-4. Verify the text before sending. A receipt alone does not show what is in the draft.
+4. Verify the text before sending.
 
 <img src="../docs/images/demo/04-task-after-insert.png" alt="The same unsent Claude draft now contains the task followed by all four pinned instructions inside a marked block" width="900">
 
@@ -208,8 +208,6 @@ editor to inspect the implementation. If tests fail or protected files changed,
 record and resolve the failure; do not edit the tests to make the demo pass.
 
 **Checkpoint:** seven tests pass independently and the task/test files are unchanged.
-These checks establish this task's outcome, not a general improvement in model memory.
-
 ## 7. Change the fourth note
 
 **Where:** yellow note window → fourth item's text.
@@ -309,7 +307,7 @@ connection is needed for Insert, not for Copy.
 
 In this prepared workflow, Copy → focus input → paste takes three actions, while
 Insert takes one click. This excludes setup, editing, group selection, waiting,
-review and Send. It is an action-count demonstration, not a timed user study.
+review and Send.
 
 ## Recording run of show
 
@@ -354,8 +352,7 @@ To finish a session, clear any spare unsent demo draft and optionally run
 `/sticky-disconnect`. To rehearse again, create a new task copy and connect a new
 session; do not overwrite completed evidence or reuse its group accidentally.
 
-This demonstration checks editing, explicit delivery and a small coding task on
-the tested host. It does not verify automatic Claude injection, sidebar tracking,
-terminal/VS Code composers, or recovery after real context compaction. The project's
-[MCP tools](../development/integrations/codex-mcp/README.md) provide separate read-only
-access, and [Codex hooks](../docs/SETUP.md) provide the automatic submission path.
+This demonstration checks editing, manual Insert and a small coding task in
+Claude Desktop Code. The [automatic Claude workflow](../docs/CLAUDE_AUTOMATIC.md),
+[read-only MCP tools](../development/integrations/codex-mcp/README.md), and
+[Codex submission hooks](../docs/SETUP.md) have separate setup and evidence guides.

@@ -4,8 +4,6 @@ import {
   notebookPath, automaticContext,
 } from "./protocol.js";
 
-// All I/O uses Claude's documented mods API. No Node imports, HTTP server,
-// clipboard, key simulation, host-private files, or model calls are used.
 const seconds = async $ => (await $.clock.now()) / 1000;
 const readJSON = async ($, path) => JSON.parse(await $.fs.read(path));
 const writeJSON = async ($, path, data) => $.fs.write(path, JSON.stringify(data) + "\n");
@@ -39,15 +37,23 @@ async function deliverResult($, connection, result) {
   await writeJSON($, `${connection.directory}/results/${result.requestID}.json`, result);
 }
 
-async function processCommand($, connectionState, connection, mine) {
+const INSERT_EXPIRED = "Insert expired or the session changed. Check the connection and try again.";
+
+async function insertIsCurrent($, state, connection, generation, expiresAt) {
+  const sessionID = await $.session.id();
+  const now = await seconds($);
+  return state.attached === connection && state.generation === generation &&
+    sessionID === connection.sessionID && now < expiresAt;
+}
+
+async function processCommand($, connectionState, connection, generation) {
   const commandPath = `${connection.directory}/commands/${connection.key}.json`;
   if (!(await $.fs.exists(commandPath))) return;
   let command;
   try {
     command = await readJSON($, commandPath);
   } catch {
-    // A native writer may be replacing a file. Retry next tick; never act on
-    // partial JSON and never invent a request ID for a result file.
+    // The native app may be replacing the file. Retry on the next tick.
     return;
   }
   if (!validRequestID(command?.requestID)) return;
@@ -73,39 +79,29 @@ async function processCommand($, connectionState, connection, mine) {
   catch { await finish(false, "Cannot read native bridge state. Try Insert again."); return; }
   error = bindingError(state, command);
   if (error) { await finish(false, error); return; }
-  if (!connectionState.attached || mine !== connectionState.generation || connectionState.attached.sessionID !== connection.sessionID ||
-      await $.session.id() !== connection.sessionID) {
-    await finish(false, "The session disconnected or changed. Connect it again first.");
+  if (!(await insertIsCurrent($, connectionState, connection, generation, command.expiresAt))) {
+    await finish(false, INSERT_EXPIRED);
     return;
   }
 
-  // Persist a claim before any composer change. A crash after this point
-  // leaves an uncertain result, not an automatic replay that duplicates text.
+  // Claim the request before editing so a restart cannot append it twice.
   await $.store.set(receiptKey, { status: "processing" });
   try {
-    // This draft stays inside the adapter. It is never exported or saved.
     const draft = await $.prompt.read();
     const decision = draftDecision(draft.text, command.text, command.conversationID);
     if (decision.error) { await finish(false, decision.error); return; }
-    if (decision.alreadyPresent) { await finish(true, "This note block is already present in the draft. Nothing was sent."); return; }
-    if (!connectionState.attached || mine !== connectionState.generation || await $.session.id() !== connection.sessionID ||
-        await seconds($) >= command.expiresAt) {
-      await finish(false, "The Insert request is no longer attached to a live session or has expired.");
-      return;
-    }
-    // Recheck the native gate just before editing. Selecting another local
-    // note group never implicitly redirects this request to another session.
+    if (decision.alreadyPresent) { await finish(true, "This note block is already present in the draft."); return; }
+    // The user can pause delivery or reconnect while the composer is being read.
     const latestState = await readJSON($, `${connection.directory}/state.json`);
     error = bindingError(latestState, command);
     if (error) { await finish(false, error); return; }
-    if (!connectionState.attached || mine !== connectionState.generation || await $.session.id() !== connection.sessionID ||
-        await seconds($) >= command.expiresAt) {
-      await finish(false, "The session changed or the Insert request expired while checking its binding.");
+    if (!(await insertIsCurrent($, connectionState, connection, generation, command.expiresAt))) {
+      await finish(false, INSERT_EXPIRED);
       return;
     }
     const result = await $.prompt.fill({ text: command.text, mode: "append" });
     await finish(result.isFilled === true, result.isFilled === true
-      ? "Notes appended to the bound session's draft. Nothing was sent."
+      ? "Notes added to the draft."
       : "No composer accepted the text. Close dialogs and try Insert again.");
   } catch (error) {
     await finish(false, `Insert could not be confirmed: ${String(error)}. Check the draft before retrying.`);
@@ -116,7 +112,7 @@ async function tick($, connectionState) {
   if (connectionState.polling || !connectionState.attached) return;
   connectionState.polling = true;
   const connection = connectionState.attached;
-  const mine = connectionState.generation;
+  const generation = connectionState.generation;
   try {
     const current = await identity($);
     if (current.sessionID !== connection.sessionID || current.projectRoot !== connection.projectRoot) {
@@ -124,7 +120,7 @@ async function tick($, connectionState) {
       return;
     }
     await publish($, connection, true);
-    await processCommand($, connectionState, connection, mine);
+    await processCommand($, connectionState, connection, generation);
     connectionState.lastError = "";
   } catch (error) {
     const message = String(error);
@@ -151,7 +147,6 @@ async function prepareAutomatic($, connectionState, event) {
   const book = JSON.parse(raw);
   const state = await readJSON($, `${connection.directory}/state.json`);
   const prepared = automaticContext(book, state, connection, event);
-  // No cached note block: each submission reads a fresh saved version.
   const latest = await identity($);
   if (connectionState.attached !== connection || generation !== connectionState.generation ||
       latest.sessionID !== connection.sessionID || latest.projectRoot !== connection.projectRoot) {
@@ -163,7 +158,6 @@ async function prepareAutomatic($, connectionState, event) {
 
 async function noteAutomaticStatus($, connectionState, record) {
   connectionState.lastAutomatic = record;
-  // This is evidence about the adapter, never a claim of model compliance.
   try { await $.ui.status(`Sticky Notes Automatic: ${record.status}${record.noteCount ? ` · ${record.noteCount} notes · ${record.bytes} bytes` : ''}`); }
   catch { /* Display errors must not resubmit or drop an accepted prompt. */ }
 }
@@ -172,7 +166,6 @@ export function register(on, options = {}) {
   const connectionState = { attached: null, polling: false, generation: 0, lastError: "", lastAutomatic: null };
   on("session.start", async ($, e, next) => {
     $.clock.every(HEARTBEAT_SECONDS * 1000, () => tick($, connectionState));
-    // Commands are explicit user actions and may run without a model turn.
     for (const spec of [
       { name: "sticky-connect", description: "Connect this session to the native Sticky Notes app", argumentHint: "[absolute bridge directory]", immediate: true },
       { name: "sticky-disconnect", description: "Disconnect this session from Sticky Notes", immediate: true },
@@ -236,7 +229,6 @@ export function register(on, options = {}) {
       return next(e);
     }
     await noteAutomaticStatus($, connectionState, { ...prepared, context: undefined, status: 'context_prepared' });
-    // Call next exactly once, preserving text, origin, attachments and other hooks' context.
     const result = await next({ ...e, context: [...(e.context || []), prepared.context] });
     await noteAutomaticStatus($, connectionState, {
       conversationID: prepared.conversationID, bytes: prepared.bytes, noteCount: prepared.noteCount,
@@ -254,13 +246,12 @@ export function register(on, options = {}) {
   on("command.run", { command: "sticky-status" }, async $ => {
     const current = await identity($);
     await $.ui.status(connectionState.attached
-      ? `Sticky Notes attached to ${connectionState.attached.sessionID} at ${connectionState.attached.directory}. Automatic ${connectionState.attached.automatic ? 'ON' : 'OFF'}. Last automatic delivery: ${connectionState.lastAutomatic?.status || 'not run'}. This is an explicit binding, not UI focus detection.`
+      ? `Sticky Notes attached to ${connectionState.attached.sessionID} at ${connectionState.attached.directory}. Automatic ${connectionState.attached.automatic ? 'ON' : 'OFF'}. Last automatic delivery: ${connectionState.lastAutomatic?.status || 'not run'}.`
       : `Sticky Notes not connected. Session: ${current.sessionID}; project: ${current.projectRoot}.`);
     return {};
   });
 
-  // The installed 2.1.273 engine exposes the classic lifecycle event. The newer
-  // session.end event is rejected by that engine before the plugin can load.
+  // Claude 2.1.273 accepts classic.SessionEnd and rejects session.end at load time.
   on("classic.SessionEnd", async ($, e, next) => {
     try { await disconnect($, connectionState); }
     catch { /* The native app also expires abandoned heartbeats. */ }

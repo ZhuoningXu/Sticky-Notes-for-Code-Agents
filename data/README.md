@@ -1,8 +1,6 @@
 # Data and fixtures
 
-This milestone uses team-authored synthetic fixtures, not downloaded repositories,
-private chats, or a public benchmark. No dataset account, permission, preprocessing,
-or network download is required for the local evaluation.
+We wrote the local fixtures and included them in this repository. Run the evaluator directly from the checkout.
 
 | Input | Location | Preparation |
 | --- | --- | --- |
@@ -10,11 +8,9 @@ or network download is required for the local evaluation.
 | Coding demo | [sample project](../demo/sample-project) | Run `python3 demo/prepare.py` to copy the untouched starter. |
 | Live note/MCP checks | [smoke runner](../development/spikes/codex_smoke.py) | Generates random verification codes in isolated temporary chats. Uses Codex quota. |
 
-Only fabricated instruction text and synthetic outputs are committed in `results/`.
+The shared `results/` include synthetic test inputs, recorded metrics, generated
+code from the coding pilot, and selected model responses from the live demos.
 User notebooks, history, snapshots, session registrations, live raw logs, account
-configuration and API keys stay excluded from Git. The live-results exporter uses
-an allowlist rather than copying raw reports and removing a few known fields.
+configuration and API keys stay excluded from Git. The live-results exporter copies only the fields listed in its schema.
 
-The roughly 40 repository-issue tasks mentioned as a possible later study have not
-been collected or evaluated. There is no claim of results on that dataset. Context
-compaction experiments are outside the current milestone.
+Each result directory records its inputs, configuration, and observed outputs.

@@ -49,4 +49,4 @@ Copy this template into an ignored local run directory and fill it while followi
 - Setup workarounds and untested steps:
 - Repetitions and reasons:
 
-Use the full task duration you observed. Do not replace output checks with a delivery receipt or claim that this is a compaction experiment.
+Use the full task duration you observed. Check the output separately from the delivery receipt.

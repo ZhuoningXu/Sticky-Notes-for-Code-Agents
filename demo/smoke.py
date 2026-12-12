@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the real hook subprocess with disposable synthetic events; no model."""
+"""Run the Codex hook against two temporary chats."""
 import argparse
 import json
 import os
@@ -17,8 +17,11 @@ HOOK = ROOT / 'development/integrations/codex/hook.py'
 def run():
     results = []
     with tempfile.TemporaryDirectory(prefix='sticky-engineering-') as temp:
-        root = Path(temp).resolve(); project = root / 'work'; project.mkdir()
-        path = root / 'notes/notebook.json'; path.parent.mkdir()
+        root = Path(temp).resolve()
+        project = root / 'work'
+        project.mkdir()
+        path = root / 'notes/notebook.json'
+        path.parent.mkdir()
         session_a, session_b = str(uuid.uuid4()), str(uuid.uuid4())
         def group(session, text):
             return {'id': str(uuid.uuid4()).upper(), 'title': 'Disposable fixture', 'host': 'Codex',
@@ -43,7 +46,8 @@ def run():
             context = value.get('hookSpecificOutput', {}).get('additionalContext', '')
             passed = predicate(value, context) and before == path.read_bytes()
             results.append({'name': name, 'passed': passed, 'seconds': round(elapsed, 4), 'hookExitCode': result.returncode})
-            if not passed: raise AssertionError('Local demo check failed: ' + name)
+            if not passed:
+                raise AssertionError('Local demo check failed: ' + name)
 
         invoke('initial_delivery', lambda v, c: 'ALPHA' in c and 'BETA' not in c)
         a['instructions'][0]['text'] = 'UPDATED requirement'
@@ -51,9 +55,11 @@ def run():
         invoke('separate_chat_isolation', lambda v, c: 'BETA' in c and 'UPDATED' not in c, session=session_b)
         book['isEnabled'] = False
         invoke('global_pause', lambda v, c: not c and 'global disabled' in v.get('systemMessage', ''))
-        book['isEnabled'] = True; a['enabled'] = False
+        book['isEnabled'] = True
+        a['enabled'] = False
         invoke('group_pause', lambda v, c: not c and 'group disabled' in v.get('systemMessage', ''))
-        a['enabled'] = True; book['deliveryMode'] = 'manual'
+        a['enabled'] = True
+        book['deliveryMode'] = 'manual'
         invoke('manual_mode', lambda v, c: not c and 'manual mode' in v.get('systemMessage', ''))
         book['deliveryMode'] = 'automatic'
         a['instructions'] = []
@@ -63,7 +69,7 @@ def run():
         invoke('outside_repository_ignored', lambda v, c: v == {} and not c, cwd=root)
     return {'schemaVersion': 1, 'kind': 'local-hook-subprocess-smoke', 'passed': True,
             'modelCalls': 0, 'compactionExperiment': False, 'checks': results,
-            'limits': 'Synthetic host events validate local integration only, not live host compatibility or model compliance.'}
+            'limits': 'Local hook subprocess with synthetic events and a temporary notebook.'}
 
 
 def main():
@@ -74,8 +80,8 @@ def main():
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, indent=2) + '\n')
-    print('PASS: 9 local hook workflow checks. No model calls or compaction experiment.')
-    print(report['limits'])
+    print(f"PASS: {len(report['checks'])} local hook workflow checks.")
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    main()

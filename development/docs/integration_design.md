@@ -6,7 +6,7 @@ The prototype has one note store, separate host adapters, and a native editor. R
 
 `NotebookStore` is the only writer of `notebook.json`. The file contains groups, original instruction text, selected group, delivery mode, enable flags, and UI preferences. Saves are atomic; corrupt/unsupported input stops editing rather than creating an empty replacement.
 
-Hooks and MCP read saved data. Closing the app does not pause automatic delivery. One app instance per data directory is required; this is not a concurrent database service.
+Hooks and MCP read the saved notebook. Run one app instance per data directory. Use the pause switch to stop delivery before closing the app.
 
 ## Identity
 
@@ -33,7 +33,7 @@ Codex titles come from `thread/read(includeTurns:false)` and are refreshed in th
 
 The complete automatic context cap is 2,000 UTF-8 bytes. Oversize, corrupt, or ambiguous enabled state produces an explicit blocking error; empty/unbound/paused states produce no note context. A new empty or disabled turn clears the old active snapshot pointer.
 
-Current hook output is developer context. This is a delivery mechanism, not a guarantee of model compliance. Removing notes from storage cannot erase earlier text from an existing conversation.
+Codex adds the block to developer context. Removing a note stops future delivery and leaves existing messages intact.
 
 ## Native selection and following
 
@@ -67,9 +67,9 @@ Codex hook registrations advertise `canInsertDraft:false`. The separate MCP App 
 
 The installer preserves existing handlers, verifies exact trust hashes, and requires matching live smoke evidence before producing the native receipt. It does not configure MCP. The source checkout is distinct from the configured working repository. `--project-root` selects one repository scope (including subdirectories); default data and backups remain in the source checkout. The connection helper accepts an explicit notebook directory and validates the invoking chat against the receipt scope. Remote hosts are not supported.
 
-Saved text, produced hook context, accepted draft text, and a model obeying requirements are different observations. Local suites validate data/protocol behavior; live smoke tests validate specific host paths; repository experiments must establish any memory-effectiveness claim.
+To investigate a missed rule, compare the saved text, the host receipt and the final reply. The [test guide](../../docs/ENGINEERING_CHECKS.md) lists the checks for each stage.
 
-AI organization and a shared note service are future work. No model training or background note extraction is implemented.
+Users edit and organize instructions in the native app; saved notes stay in the local notebook.
 
 ## Editing recovery and delivery inspection
 

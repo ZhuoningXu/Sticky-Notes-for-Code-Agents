@@ -34,7 +34,7 @@ Save an edit before sending the next message. It does not change an already subm
 | --- | --- |
 | Automatic ON | This session opted in; it does not confirm a submission occurred. |
 | `global_disabled` | The top native switch prevented addition of notes. |
-| `context_prepared` | The adapter built a block; final acceptance is not yet established. |
+| `context_prepared` | The plugin built the block and is waiting for the host. |
 | `context_accepted` | The host's returned submission result retained the added block. |
 | `acceptance_unconfirmed` | The adapter cannot confirm that the returned result retained its block. |
 | `submission_dropped` | The submission was stopped. Inspect the displayed error. |
@@ -48,11 +48,11 @@ The actual response establishes whether the model followed the requirements. A s
 - Empty or paused groups add no context. Slash commands, meta prompts, scheduled/plugin/peer/background messages are skipped.
 - If the current note block is already in the submitted text, the automatic adapter avoids duplicating it. An old or malformed block stops submission; remove that complete block or use manual mode and inspect it.
 - The plugin preserves task text, attachments and existing context. It does not start an extra model turn or click Send.
-- This is per-user-submission delivery, not a promise to insert at every internal model step or after compaction.
+- The handler runs once per eligible user message.
 
 ## Short before/after check
 
-Follow the [shared demo steps](../demo/README.md#short-article-demo): connect → enable automatic mode → add four notes → global OFF baseline → global ON with the same task → optional saved-marker edit. Keeping the detailed task in one guide avoids conflicting copies.
+Follow the [shared demo steps](../demo/README.md#short-article-demo): connect → enable automatic mode → add four notes → global OFF baseline → global ON with the same task → optional saved-marker edit.
 
 ## Implementation and validation
 
@@ -64,4 +64,4 @@ claude plugin validate development/integrations/claude-code
 claude plugin test development/integrations/claude-code
 ```
 
-These are local checks and do not install the plugin. The [recorded Desktop result](../results/claude-automatic/README.md) includes actual automatic delivery and a saved edit used by the next message. It is one bounded integration observation, not a certification of every Desktop, terminal, VS Code or managed client. See the [adapter README](../development/integrations/claude-code/README.md) for the transport contract.
+The dispatcher test passes with Claude Code 2.1.345. Version 2.1.273 rejects `session.root` in this test. See the [Desktop writing example](../results/claude-automatic/README.md) for the change to the last line and the [adapter guide](../development/integrations/claude-code/README.md) for the file format.

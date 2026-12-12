@@ -2,7 +2,7 @@
 
 A SwiftUI + AppKit app for macOS 13+, with no third-party dependencies. It uses a draggable, resizable floating `NSPanel` and a separate settings window. Closing the note window hides it; the menu-bar item can reopen it. Quit through the menu or `Command-Q`.
 
-The app supports Codex automatic submission hooks, Claude Desktop Code automatic context and manual Insert, plus read-only MCP access. See the [evidence index](../../docs/ENGINEERING_CHECKS.md) for recorded host checks. Native Codex Insert and real compaction recovery remain unverified.
+The app supports Codex automatic submission hooks, Claude Desktop Code automatic context and manual Insert, plus read-only MCP access. See the [evidence index](../../docs/ENGINEERING_CHECKS.md) for recorded host checks. Native Codex Insert is unavailable.
 
 ## Build
 
@@ -35,7 +35,7 @@ Run one app instance per data directory. The JSON notebook does not coordinate c
 - Manually create local conversations and add one instruction per entry.
 - Edit text in place, including Chinese text. The interface defaults to English; choose Chinese in Settings.
 - Pause delivery globally or for one conversation while keeping its notes.
-- Merge selected entries in their original order, or split an entry by non-empty lines. These operations do not call AI.
+- Merge selected entries in their original order, or split an entry by non-empty lines.
 - Use **Copy** for a note block that can be pasted into a draft by hand.
 - **Automatic (Codex hooks)** is unlocked by a reviewed installation receipt after setup; a fresh clone starts in Manual mode. It loads notes on the next Codex prompt for the exact registered session when both enable switches are on.
 - **Insert** appends notes to an explicitly connected Claude session's unsent draft. It never sends the message. Codex has no native draft-edit capability; use Copy or Automatic.
@@ -51,7 +51,7 @@ Conversation names and host labels are local metadata. Selecting one does not sw
 
 The prototype saves `notebook.json`. Invalid or unsupported data must stop editing rather than overwrite the original file. A save failure keeps the in-memory text visible and offers a retry.
 
-Use precise states: saved locally, copied, adapter unavailable, or draft insertion confirmed by the adapter. Do not turn these into claims that a model received or followed the notes. See the [integration design](../docs/integration_design.md).
+The status line shows whether the app saved the edit, copied the block or received a draft receipt from Claude.
 
 Closing the native app stops its draft bridge, not the installed Codex hooks. Hooks keep reading saved notes without the app running. To pause automatic loading, save the global or conversation switch as off, or select Manual mode. Merely closing the note window or quitting is not a pause control.
 
@@ -61,7 +61,7 @@ Closing the native app stops its draft bridge, not the installed Codex hooks. Ho
 development/.cache/native-prototype/build/debug/StickyNotesPrototype --self-check --data-directory "$PWD/development/.data/native-ui-prototype"
 ```
 
-Self-checks use a temporary subdirectory and cover local data behavior. They do not verify a real host, input-method behavior, Accessibility access, or operation across full-screen apps and Spaces. Record build, data checks, transport checks, and live-host checks separately.
+Self-checks use a temporary subdirectory for the notebook, bridge, and snapshot files.
 
 Run all local suites with `bash scripts/check.sh --all` after preparing the dependencies in the [development guide](../README.md). Local checks and live-host observations are listed separately in [verification status](../../docs/ENGINEERING_CHECKS.md).
 
@@ -73,4 +73,4 @@ Codex hooks and MCP read saved notes independently of the draft bridge. The opti
 
 No generic keyboard-paste or Accessibility fallback is implemented. If the target cannot be verified, use Copy and choose the destination yourself. The app does not press Return for Insert.
 
-The JSON notebook is a prototype store. A shared service and optional AI organization remain future work.
+The app stores notes and edit history in a local JSON notebook.

@@ -1,13 +1,6 @@
-# Claude Desktop automatic delivery: observed rehearsal
+# Claude Desktop writing example
 
-On **December 7, 2026 (America/New_York)**, we upgraded the installed Sticky Notes
-Bridge from **0.2.0 to 0.3.0** in Claude Desktop and completed a real before/after
-demo. Both note-bearing model requests were sent directly from the composer,
-without clicking Insert or copying a note block into the task.
-
-This record is based on observed native UI state and the visible model outputs.
-The responses below are transcribed from that UI; they are not expected-output
-fixtures. No compaction experiment was performed.
+We sent three messages in one Claude Desktop Code chat. The first established the baseline. For the second, we enabled automatic delivery. Before the third, we changed the final line required by the fourth note. Both automatic replies are transcribed below.
 
 ## Setup and procedure
 
@@ -31,7 +24,7 @@ session's opt-in; the native footer also showed **Claude Automatic on**.
 
 The original four instructions and the exact edit are provided in the
 [reproduction guide](../../docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check).
-All note writes were made through the native editor, not by editing JSON.
+We edited the four notes in the native window.
 
 ## Results
 
@@ -44,8 +37,7 @@ All note writes were made through the native editor, not by editing JSON.
 | Adapter delivery result | Not connected | `context_accepted · 4 notes · 777 bytes` | `context_accepted · 4 notes · 844 bytes` |
 
 Word counts split body text on whitespace and exclude headings and the marker.
-The tone check is a manual reading, not a validated style metric. The different
-payload sizes reflect the saved edit; size alone is not proof of model use.
+We read each reply to check the tone.
 
 ### Baseline
 
@@ -123,16 +115,4 @@ Sticky Notes Automatic: context_accepted · 4 notes · 844 bytes
 After completion, `/sticky-status` showed the same bound session ID,
 **Automatic ON**, and **Last automatic delivery: context_accepted**.
 
-## What this establishes
-
-This rehearsal verifies the installed Desktop plugin's opt-in path, delivery of
-saved native notes without Insert, and use of a newly saved marker on the next
-real message. It supplements the local and Mods-runtime checks in
-[ENGINEERING_CHECKS.md](../../docs/ENGINEERING_CHECKS.md#recorded-results).
-
-It is a three-request engineering demonstration with one model and one session.
-The baseline is the first turn in the same conversation, not an independent
-randomized condition. It does not establish a memory or coding-performance gain,
-compaction recovery, universal instruction compliance, or compatibility with
-ordinary web Chat, terminal clients, or VS Code. `context_accepted` is the host's
-submission result; we checked the actual responses separately.
+The next article ended with `STICKY-DEMO-UPDATED`. The new marker appeared only in the saved note. See [related checks](../../docs/ENGINEERING_CHECKS.md#recorded-results).

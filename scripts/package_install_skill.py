@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package only the portable installation skill. Does not install anything."""
+"""Build a ZIP of the portable installation skill."""
 import argparse
 import hashlib
 import json

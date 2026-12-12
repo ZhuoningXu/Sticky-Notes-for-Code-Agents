@@ -1,6 +1,6 @@
 # Claude Code note bridge
 
-A Claude Code Mods plugin for the native macOS app. It connects only after `/sticky-connect` runs in that exact session. The verified surface is local Claude Desktop Code; terminal and VS Code composers remain unverified.
+The plugin connects a Claude Desktop Code session to the macOS note window. Run `/sticky-connect` in each chat you want to use.
 
 ## Insert and Automatic
 
@@ -58,7 +58,7 @@ The CLI route below is a configuration option; its composer was not live-tested.
 5. Optionally run `/sticky-auto on` and send ordinary messages without Insert. `/sticky-status` shows the explicit connection, mode, and last automatic status. `/sticky-disconnect` stops inserts and publishes `attached:false`.
 6. After `/clear`, `/resume`, or a project/session identity change, connect again. The adapter does not silently follow another chat. A stopped process is removed by heartbeat expiry even if it could not publish a final disconnect.
 
-A headless session may connect for Automatic with `canInsertDraft:false`. `canInsertDraft:true` advertises the configured capability while attached; it does not prove that a composer is currently mounted. Each Insert checks `$.prompt.fill(...).isFilled`. A dialog, headless session, unsupported surface, or disconnected client may refuse it.
+Automatic delivery works without a composer. Insert needs a visible composer and checks `$.prompt.fill(...).isFilled`. If a dialog is open, close it before retrying.
 
 ## Bridge protocol
 
@@ -79,11 +79,11 @@ The adapter writes `sessions/{sessionKey}.json`:
 }
 ```
 
-The title is a folder/session-ID label, not a claimed host conversation title. No draft or chat summary is exported. The `automaticContext` heartbeat field reports this connection's opt-in mode.
+The group title combines the folder name and a short session ID. The `automaticContext` heartbeat field reports whether the session has opted into automatic delivery.
 
 The native app writes `state.json` with `schemaVersion:1`, `enabled`, `updatedAt`, and `bindings:[{host,sessionID,conversationID,enabled}]`. Before editing the composer, the adapter requires an enabled bridge and exactly one enabled binding matching the command's host session and native conversation ID.
 
-`commands/{sessionKey}.json` contains `schemaVersion:1`, a UUID `requestID`, `host`, `sessionID`, `conversationID`, `text`, `createdAt`, and `expiresAt`. The command expires after **15 seconds**. The complete `text` block, including its markers, is limited to **256 KiB (262,144 UTF-8 bytes)**, matching the native app; this is a byte limit, not a character limit. Native `conversationID` values retain Swift's uppercase UUID spelling. The text block is:
+`commands/{sessionKey}.json` contains `schemaVersion:1`, a UUID `requestID`, `host`, `sessionID`, `conversationID`, `text`, `createdAt`, and `expiresAt`. The command expires after **15 seconds**. The complete `text` block, including its markers, is limited to **256 KiB (262,144 UTF-8 bytes)**, matching the native app. Native `conversationID` values retain Swift's uppercase UUID spelling. The text block is:
 
 ```text
 [sticky-notes:<conversationID>]
@@ -94,9 +94,9 @@ User-pinned instructions:
 
 The adapter uses `$.prompt.fill({text, mode:"append"})`. It reads the draft only locally to detect an identical block; draft content is never written to files or sent elsewhere. An identical block succeeds without another append. A different version with the same marker is refused so the user can remove the old block. The adapter never replaces user text.
 
-It writes `results/{requestID}.json` with `schemaVersion:1`, `requestID`, `sessionID`, `success`, `message`, and `updatedAt`. **Success means a composer accepted the text or already contained it. It does not mean submission, injection into a model request, or model compliance.**
+Each `results/{requestID}.json` receipt includes `schemaVersion:1`, `requestID`, `sessionID`, `success`, `message` and `updatedAt`. Success means the draft contains the requested block. The user reviews it and presses Send.
 
-A persistent plugin-store receipt claims each request before editing. Duplicate request IDs do not edit twice. A crash between claiming and recording the outcome is reported as uncertain and is not automatically replayed. Check the draft before requesting a new ID. The prototype assumes one live adapter instance for a given host session; two processes attached to the same session have not been validated as concurrent writers.
+The adapter records the request ID before editing to prevent duplicate inserts. If the process stops mid-write, check the draft before clicking Insert again. Use one adapter per session.
 
 ## Local validation
 
@@ -106,7 +106,7 @@ claude plugin validate development/integrations/claude-code
 claude plugin test development/integrations/claude-code
 ```
 
-The Node tests use an in-memory Mods API mock and exercise session identity, explicit connection, binding/expiry gates, duplicate blocks, request replay, failed fills, automatic context, saved updates, pause and size limits, disconnect, and partial JSON. The plugin test uses a real local Mods dispatcher with fixture state. They do not establish host integration compatibility. On a machine with Claude Code, also run `claude plugin validate` on this directory and inspect the types generated for that installed version before loading into a real workflow.
+The Node suite exercises connection, expiry, replay, draft edits, automatic context and pause controls. The dispatcher test runs the plugin with a temporary notebook. Claude Code 2.1.345 passed both validation and dispatch. Version 2.1.273 validates the manifest but rejects `session.root` when loading the dispatcher test.
 
 ## Official API evidence
 
