@@ -1,5 +1,4 @@
 import copy
-import hashlib
 import importlib.util
 import io
 import json
@@ -33,8 +32,7 @@ class SetupTests(unittest.TestCase):
         self.notebook.write_text(json.dumps({"schemaVersion": 1, "conversations": []}))
         self.generated = configure.configuration("/usr/bin/python3", self.notebook, None, self.project)
         self.receipt = {"schemaVersion": 1, "smokePassed": True, "projectRoot": str(self.project),
-                        "notebook": str(self.notebook), "hookScript": str(HERE / "hook.py"),
-                        "codeSha256": {n: hashlib.sha256((HERE / n).read_bytes()).hexdigest() for n in ("hook.py", "configure.py")}}
+                        "notebook": str(self.notebook), "hookScript": str(HERE / "hook.py")}
         self.marker = self.data / "bridge/codex-hook/installation.json"
         self.marker.parent.mkdir(parents=True)
         self.marker.write_text(json.dumps(self.receipt))
@@ -46,8 +44,8 @@ class SetupTests(unittest.TestCase):
         self.assertTrue(result['ok'])
         self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
 
-    def test_doctor_rejects_wrong_notebook_scope_and_stale_code(self):
-        for change in ({'projectRoot': str(self.root)}, {'notebook': '/wrong/notebook.json'}, {'codeSha256': {}}):
+    def test_doctor_rejects_wrong_notebook_scope_and_hook_path(self):
+        for change in ({'projectRoot': str(self.root)}, {'notebook': '/wrong/notebook.json'}, {'hookScript': '/wrong/hook.py'}):
             self.marker.write_text(json.dumps({**self.receipt, **change}))
             self.assertFalse(doctor.inspect(self.project, self.notebook, self.home)['ok'])
 
@@ -55,6 +53,25 @@ class SetupTests(unittest.TestCase):
         for value in ({'hooks': {}}, {'hooks': {k: v + v for k, v in self.generated['hooks'].items()}}):
             (self.home / 'hooks.json').write_text(json.dumps(value))
             self.assertFalse(doctor.inspect(self.project, self.notebook, self.home)['ok'])
+
+    def test_smoke_report_requires_four_matching_answers(self):
+        report = self.root / "smoke.json"
+        data = {"passed": True, "smokeVerifiedAt": 1, "checks": [
+            {"name": name, "answer": name, "expected": name} for name in install.REQUIRED_CHECKS]}
+        report.write_text(json.dumps(data))
+        self.assertEqual(install.verify_smoke(report)["checks"], sorted(install.REQUIRED_CHECKS))
+        data["checks"][0]["answer"] = "wrong"
+        report.write_text(json.dumps(data))
+        with self.assertRaisesRegex(RuntimeError, "does not verify"):
+            install.verify_smoke(report)
+
+    def test_concurrent_edit_survives_install(self):
+        path = self.home / "hooks.json"
+        reviewed = path.read_bytes()
+        path.write_bytes(b"{}")
+        with self.assertRaisesRegex(RuntimeError, "changed after review"):
+            install.replace_unchanged(path, reviewed, b"replacement")
+        self.assertEqual(path.read_bytes(), b"{}")
 
     def test_explicit_replacement_preserves_unrelated_hooks(self):
         old = configure.configuration('/usr/bin/python3', self.notebook, None, self.root)

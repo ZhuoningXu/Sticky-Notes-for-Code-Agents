@@ -60,7 +60,7 @@ For an end-to-end smoke run, first let `SessionStart` register the test session.
 
 ## Evidence and privacy
 
-`events.jsonl` and `status/{sessionKey}.json` contain allowlisted session/event/turn IDs, outcome, note version/hash, byte count, native group ID, and timestamps. They contain neither user prompt text nor note text. The immutable snapshot files necessarily contain the pinned notes for restoration and are written with user-only permissions. Session locks serialize this adapter's invocations; snapshot and pointer writes are atomic.
+`events.jsonl` and `status/{sessionKey}.json` contain allowlisted session/event/turn IDs, outcome, note version, byte count, native group ID, and timestamps. They contain neither user prompt text nor note text. The immutable snapshot files necessarily contain the pinned notes for restoration and are written with user-only permissions. Session locks serialize this adapter's invocations; snapshot and pointer writes are atomic.
 
 `context_prepared` means the hook built a new block. `context_restored` means it returned an existing snapshot. To check the reply, compare it with the saved instructions for that turn.
 
@@ -72,8 +72,8 @@ Official references: [Codex hooks](https://learn.chatgpt.com/docs/hooks) for eve
 
 ## Reviewed installation
 
-`install.py --project-root /absolute/project` defaults to a **dry run**: it prints the exact four scoped hooks, original/result file hashes, and proposed backup paths without writing anything. Add `--apply` only after reviewing that plan. Existing hooks, including memory-bar hooks, are retained; identical Sticky Notes handlers are reused, while conflicting definitions cause the installer to stop. It backs up the old hooks/config before writing and checks the original hooks hash immediately before atomic replacement under an installer lock.
+`install.py --project-root /absolute/project` defaults to a **dry run**: it prints the four scoped hooks and proposed backup paths without writing anything. Add `--apply` only after reviewing that plan. Existing hooks, including memory-bar hooks, are retained; identical Sticky Notes handlers are reused, while conflicting definitions cause the installer to stop. It backs up the old hooks/config before writing and compares the file with its reviewed contents before replacing it under an installer lock.
 
 The installer uses the local smoke client's app-server transport without creating a model turn. `hooks/list` supplies the actual `key` and `currentHash`; only the four exact user-source commands from this hooks file are trusted through `config/batchWrite`, with the user config's `expectedVersion`. It does not bypass trust or replace unrelated trust entries. If trust verification fails, review the backup and status before retrying; the newly appended handlers may remain installed but untrusted.
 
-An installation receipt is written only when `--smoke-report /absolute/report.json` verifies `passed:true`, all four expected checks, and `codeSha256` entries for the current `hook.py` and `configure.py`, plus the report's `smokeVerifiedAt`. It records the evidence and trusted hashes rather than inventing an acceptance result. This command installs hooks only; MCP configuration is a separate step.
+The installer writes a receipt after verifying a passing local smoke report, all four expected answers, and the verification time. The receipt identifies the project, notebook and trusted hooks. Configure MCP separately.

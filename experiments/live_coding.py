@@ -2,7 +2,6 @@
 """Run the native-note coding comparison from a local form using Codex quota."""
 import argparse
 import ast
-import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -36,17 +35,13 @@ configure = load_module("sticky_configure", ROOT / "development/integrations/cod
 hook = load_module("sticky_hook", ROOT / "development/integrations/codex/hook.py")
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 RUN_ORDER = ("manual-1", "auto-1", "auto-2", "manual-2", "manual-3", "auto-3")
 
 
 class CodingRuns:
     """Shared workspaces, model selection, and scoring for both delivery comparisons."""
 
-    def __init__(self, directory, notebook, client, environment, extra_sources=()):
+    def __init__(self, directory, notebook, client, environment):
         self.directory = directory
         self.notebook = notebook
         self.client = client
@@ -56,13 +51,13 @@ class CodingRuns:
         self.busy = False
         self.error = None
         self.source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-        sources = [*extra_sources, Path(__file__), ROOT / "development/integrations/codex/hook.py",
-                   ROOT / "development/integrations/codex/configure.py"]
-        self.source_hashes = {str(p.relative_to(ROOT)): sha(p) for p in sources}
+        self.starter = {p.name: p.read_bytes() for p in (ROOT / "demo/sample-project").iterdir() if p.is_file()}
 
     def prepare_run(self, key):
         workspace = self.directory / key
-        shutil.copytree(ROOT / "demo/sample-project", workspace, ignore=shutil.ignore_patterns("__pycache__"))
+        workspace.mkdir()
+        for name, contents in self.starter.items():
+            (workspace / name).write_bytes(contents)
         params = {"cwd": str(workspace), "ephemeral": True,
                   "approvalPolicy": "never", "sandbox": "workspace-write"}
         if self.model:
@@ -72,8 +67,7 @@ class CodingRuns:
         if response["model"] != self.model:
             raise RuntimeError("Model changed between conditions")
         run = {"key": key, "workspace": str(workspace), "threadID": response["thread"]["id"],
-               "model": self.model, "sandbox": response.get("sandbox"), "status": "ready",
-               "before": {p.name: sha(p) for p in workspace.iterdir() if p.is_file()}}
+               "model": self.model, "sandbox": response.get("sandbox"), "status": "ready"}
         self.runs[key] = run
         return run
 
@@ -86,9 +80,17 @@ class CodingRuns:
 
     def save(self):
         report = {"environment": self.environment, "model": self.model, "effort": "low",
-                  "sourceCommit": self.source_commit, "sourceHashes": self.source_hashes,
+                  "sourceCommit": self.source_commit,
                   "notes": NOTES, "prompt": PROMPT, "runs": self.runs}
         (self.directory / "raw-report.json").write_text(json.dumps(report, indent=2))
+
+    def changed_files(self, workspace):
+        files = {p.name for p in workspace.iterdir() if p.is_file()}
+        changed = files ^ self.starter.keys()
+        for name in files & self.starter.keys():
+            if (workspace / name).read_bytes() != self.starter[name]:
+                changed.add(name)
+        return sorted(changed)
 
     def execute(self, run, prompt):
         try:
@@ -116,7 +118,9 @@ class CodingRuns:
                         and e["params"].get("item", {}).get("type") == "agentMessage"]
             run["answer"] = messages[-1] if messages else ""
             workspace = Path(run["workspace"])
-            run["testsUnchanged"] = all(sha(workspace / n) == run["before"][n] for n in ["test_existing.py", "acceptance.py", "TASK.md"])
+            changed = self.changed_files(workspace)
+            run["changedFiles"] = changed
+            run["testsUnchanged"] = not {"test_existing.py", "acceptance.py", "TASK.md"}.intersection(changed)
             if not run["testsUnchanged"]:
                 raise RuntimeError("The task or test files changed during this run.")
             tested = subprocess.run(["python3", "-m", "unittest", "test_existing", "acceptance", "-v"],
@@ -131,7 +135,6 @@ class CodingRuns:
             imports = [a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names]
             imports += [n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module]
             run["imports"] = imports
-            run["changedFiles"] = [p.name for p in workspace.iterdir() if p.is_file() and run["before"].get(p.name) != sha(p)]
             runtime = self.notebook.parent / "bridge/codex-hook"
             audit = [json.loads(line) for line in (runtime / "events.jsonl").read_text().splitlines()]
             run["hookEvents"] = [e for e in audit if e["sessionID"] == run["threadID"] and e.get("turnID") == run["turnID"]]

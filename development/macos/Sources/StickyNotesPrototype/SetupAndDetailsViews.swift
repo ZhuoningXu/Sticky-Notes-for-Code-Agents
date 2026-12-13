@@ -64,8 +64,8 @@ struct NoteDetailsView: View {
                                     .font(.caption.monospaced()).textSelection(.enabled)
                                 Text("\(AutomaticPayload.bytes(group)) / 2,000 UTF-8 " + store.tr("bytes, including the wrapper", "字节，包含包装文本"))
                                     .foregroundStyle(AutomaticPayload.bytes(group) > 2000 ? Color.red : .primary)
-                                Text(store.tr("Preview of saved notes. The zero hash is a placeholder. Automatic still requires setup, a matching session and both switches on. Changes apply on the next user submission.",
-                                              "已保存便签的预览，零值哈希仅为占位。自动递交仍需配置、正确绑定及两个开关开启；修改在下次用户提交时生效。"))
+                                Text(store.tr("Preview of saved notes. The version number is assigned when you send the next message.",
+                                              "已保存的便签预览。发送下一条消息时会生成版本号。"))
                                     .font(.caption).foregroundStyle(.secondary)
                                 Text(AutomaticPayload.preview(group).isEmpty ? store.tr("No active instructions", "没有指令") : AutomaticPayload.preview(group))
                                     .font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)

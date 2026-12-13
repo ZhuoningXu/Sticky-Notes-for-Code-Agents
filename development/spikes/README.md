@@ -25,7 +25,7 @@ The runner trusts the exact reviewed fixture definitions for this invocation, st
 3. No code in a fresh thread when global delivery is off.
 4. A code read with the MCP tools while the fixture hook is in Manual mode.
 
-Successful evidence includes source hashes for `hook.py` and `configure.py`. The installer checks those hashes before writing an installation receipt. An old report is not valid evidence for changed hook code.
+The installer checks the four answers and the verification time in the local smoke report. Rerun the smoke test after changing the adapter.
 
 Reports, stderr, and fixture data stay under ignored `.runs/`. Do not upload raw reports or use the real native notebook as a fixture.
 

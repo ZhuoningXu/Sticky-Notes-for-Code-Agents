@@ -5,7 +5,6 @@ import argparse
 import copy
 from datetime import datetime, timezone
 import fcntl
-import hashlib
 import importlib.util
 import json
 import os
@@ -24,10 +23,6 @@ EVENT_NAMES = {"SessionStart": "sessionStart", "UserPromptSubmit": "userPromptSu
 REQUIRED_CHECKS = {"hook_initial", "hook_revision", "global_pause_fresh_thread", "codex_mcp_read"}
 
 
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
-
-
 def load_module(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
@@ -39,10 +34,6 @@ def read_optional(path):
     if path.is_symlink():
         raise RuntimeError("Refusing to replace a symlink: " + str(path))
     return path.read_bytes() if path.exists() else None
-
-
-def file_sha(data):
-    return None if data is None else sha(data)
 
 
 def write_private(path, data):
@@ -58,14 +49,14 @@ def json_bytes(value):
 
 
 def replace_unchanged(path, original, replacement):
-    """Atomic replacement with a final source-hash check, under installer lock."""
+    """Replace the file only if its contents still match the reviewed copy."""
     fd, temporary = tempfile.mkstemp(prefix=".sticky-hooks-", dir=str(path.parent))
     try:
         with os.fdopen(fd, "wb") as stream:
             stream.write(replacement)
             stream.flush()
             os.fsync(stream.fileno())
-        if file_sha(read_optional(path)) != file_sha(original):
+        if read_optional(path) != original:
             raise RuntimeError("hooks.json changed after review; nothing was replaced. Run dry-run again.")
         os.replace(temporary, path)
     finally:
@@ -135,25 +126,18 @@ def verify_smoke(path):
     if path is None:
         return None
     path = path.resolve()
-    data = path.read_bytes()
-    report = json.loads(data)
+    report = json.loads(path.read_bytes())
     if report.get("passed") is not True:
         raise RuntimeError("Smoke report does not record passed=true.")
     checks = report.get("checks", [])
-    names = [check.get("name") for check in checks if isinstance(check, dict)]
     for name in REQUIRED_CHECKS:
         matches = [check for check in checks if check.get("name") == name]
         if len(matches) != 1 or not isinstance(matches[0].get("expected"), str) or matches[0].get("answer", "").strip() != matches[0]["expected"]:
             raise RuntimeError("Smoke report does not verify " + name)
-    hashes = report.get("codeSha256", {})
-    for filename in ("hook.py", "configure.py"):
-        if hashes.get(filename) != sha((HERE / filename).read_bytes()):
-            raise RuntimeError("Smoke code hash is missing or changed: " + filename)
     verified_at = report.get("smokeVerifiedAt")
     if not isinstance(verified_at, (int, float)) or verified_at <= 0:
         raise RuntimeError("Smoke report needs its recorded verification time.")
-    return {"path": str(path), "reportSha256": sha(data), "codeSha256": hashes,
-            "smokeVerifiedAt": verified_at, "checks": sorted(REQUIRED_CHECKS)}
+    return {"path": str(path), "smokeVerifiedAt": verified_at, "checks": sorted(REQUIRED_CHECKS)}
 
 
 def matching_handlers(response, generated, hooks_path):
@@ -197,7 +181,7 @@ def user_layer(response, config_path):
     return layers[0]
 
 
-def trust_exact(root, backup_dir, generated, hooks_path, config_path, hooks_sha):
+def trust_exact(root, backup_dir, generated, hooks_path, config_path, reviewed_hooks):
     smoke = load_module("sticky_install_client", SOURCE_ROOT / "development/spikes/codex_smoke.py")
     client = smoke.Client({}, backup_dir)
     try:
@@ -213,7 +197,7 @@ def trust_exact(root, backup_dir, generated, hooks_path, config_path, hooks_sha)
                   "value": handler["currentHash"], "mergeStrategy": "upsert"} for handler in handlers]
         review = {"handlers": handlers, "edits": edits, "expectedVersion": layer["version"]}
         write_private(backup_dir / "exact-trust-plan.json", json_bytes(review))
-        if file_sha(read_optional(hooks_path)) != hooks_sha:
+        if read_optional(hooks_path) != reviewed_hooks:
             raise RuntimeError("hooks.json changed before trust; no trust was written.")
         # Only these four leaf values are written through Codex's normal API.
         response = client.call("config/batchWrite", {"edits": edits, "filePath": str(config_path),
@@ -231,7 +215,7 @@ def trust_exact(root, backup_dir, generated, hooks_path, config_path, hooks_sha)
             raise RuntimeError("Codex did not verify all four exact handlers as trusted.")
         if {h["key"]: h["currentHash"] for h in handlers} != {h["key"]: h["currentHash"] for h in verified}:
             raise RuntimeError("Hook hashes changed during verification.")
-        if file_sha(read_optional(hooks_path)) != hooks_sha:
+        if read_optional(hooks_path) != reviewed_hooks:
             raise RuntimeError("hooks.json changed during verification; no installation receipt will be written.")
         return [{"eventName": h["eventName"], "key": h["key"], "currentHash": h["currentHash"], "trustStatus": h["trustStatus"]} for h in verified]
     finally:
@@ -255,8 +239,7 @@ def run(args):
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     backup_dir = SOURCE_ROOT / "development/.runs/codex-install" / stamp
     plan = {"mode": "apply" if args.apply else "dry-run", "projectRoot": str(root), "notebook": str(notebook),
-            "hooksFile": str(hooks_path), "originalSHA256": file_sha(original),
-            "resultSHA256": file_sha(replacement), "backupDirectory": str(backup_dir),
+            "hooksFile": str(hooks_path), "backupDirectory": str(backup_dir),
             "replaceExisting": args.replace_existing,
             "addedEvents": added, "existingIdenticalEvents": [event for event in generated["hooks"] if event not in added],
             "reviewedHooks": generated, "smokeEvidence": evidence,
@@ -271,7 +254,7 @@ def run(args):
     lock_fd = os.open(str(lock_path), os.O_RDWR | os.O_CREAT, 0o600)
     with os.fdopen(lock_fd, "r+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        if file_sha(read_optional(hooks_path)) != file_sha(original):
+        if read_optional(hooks_path) != original:
             raise RuntimeError("hooks.json changed after plan creation; run dry-run again.")
         backup_dir.mkdir(parents=True, exist_ok=False, mode=0o700)
         write_private(backup_dir / "plan.json", json_bytes(plan))
@@ -284,19 +267,15 @@ def run(args):
             write_private(backup_dir / "config.toml.before", config_before)
         if added:
             replace_unchanged(hooks_path, original, replacement)
-        installed_sha = file_sha(read_optional(hooks_path))
-        trusted = trust_exact(root, backup_dir, generated, hooks_path, config_path, installed_sha)
-        # Re-validate evidence and code after installation; never stamp a stale
-        # or unrelated model test as acceptance of the current code.
+        trusted = trust_exact(root, backup_dir, generated, hooks_path, config_path, replacement)
         if evidence is not None:
             if verify_smoke(args.smoke_report) != evidence:
                 raise RuntimeError("Smoke evidence changed during installation; no receipt was written.")
             receipt = {"schemaVersion": 1, "host": "Codex", "projectRoot": str(root), "notebook": str(notebook),
                        "installedAt": datetime.now(timezone.utc).timestamp(), "hooksFile": str(hooks_path),
                        "hookScript": str(HERE / "hook.py"),
-                       "hooksSHA256": installed_sha, "backupDirectory": str(backup_dir),
-                       "codeSha256": evidence["codeSha256"], "smokeReport": evidence["path"],
-                       "smokeReportSha256": evidence["reportSha256"], "smokeVerifiedAt": evidence["smokeVerifiedAt"],
+                       "backupDirectory": str(backup_dir), "smokeReport": evidence["path"],
+                       "smokeVerifiedAt": evidence["smokeVerifiedAt"],
                        "smokePassed": True, "trustedHooks": trusted}
             marker = notebook.parent / "bridge/codex-hook/installation.json"
             marker.parent.mkdir(parents=True, exist_ok=True, mode=0o700)

@@ -1,6 +1,6 @@
 # Claude Desktop coding example
 
-Clicking **Insert** added four instructions to the Claude Desktop Code draft. We reviewed the draft and pressed **Send**. Claude changed `duration.py` and the solution passed all seven tests. The original task and test file hashes matched.
+Clicking **Insert** added four instructions to the Claude Desktop Code draft. We reviewed the draft and pressed **Send**. Claude changed `duration.py` and the solution passed all seven tests. The task and test files stayed unchanged.
 
 [Repeat the coding example](../../demo/CLAUDE_RECORDING.md)
 
@@ -48,7 +48,7 @@ Exact repeatable prompts are in the recording guide.
 
 - [Generated implementation](duration.py)
 - [Independent test output](test-output.txt)
-- [Sanitized observations, hashes and receipt outcomes](report.json)
+- [Recorded observations and receipt outcomes](report.json)
 
 ## Copy and Insert
 

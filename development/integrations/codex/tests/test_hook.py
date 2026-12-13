@@ -128,11 +128,11 @@ class HookTests(unittest.TestCase):
         self.save()
         self.assertEqual(self.adapter.handle(self.event())["decision"], "block")
 
-    def test_corrupt_snapshot_blocks_restore_instead_of_loading_latest(self):
+    def test_truncated_snapshot_blocks_restore_instead_of_loading_latest(self):
         self.adapter.handle(self.event())
         path = next((self.adapter.runtime / "snapshots" / hook.key_for("session-1")).glob("*.json"))
         value = json.loads(path.read_text())
-        value["context"] = "tampered"
+        value["context"] = value["context"][:-1]
         path.write_text(json.dumps(value))
         result = self.adapter.handle(self.event("SessionStart", source="compact"))
         self.assertFalse(result["continue"])

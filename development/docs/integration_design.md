@@ -28,7 +28,7 @@ Codex titles come from `thread/read(includeTurns:false)` and are refreshed in th
 2. Subagent-marked payloads are ignored so they cannot replace a parent's snapshot.
 3. UserPromptSubmit resolves the exact Codex session and checks Automatic mode plus global/group enable flags.
 4. The saved note block becomes an immutable snapshot for that session/turn. Duplicate invocations reuse it.
-5. `additionalContext` is returned for the host. A metadata-only audit records the outcome, hash, and size.
+5. `additionalContext` is returned for the host. A metadata-only audit records the outcome, version, and size.
 6. SessionStart with source `compact` restores that active snapshot. It does not adopt pending edits midway through a turn. PostCompact is audit-only.
 
 The complete automatic context cap is 2,000 UTF-8 bytes. Oversize, corrupt, or ambiguous enabled state produces an explicit blocking error; empty/unbound/paused states produce no note context. A new empty or disabled turn clears the old active snapshot pointer.
@@ -65,7 +65,7 @@ Codex hook registrations advertise `canInsertDraft:false`. The separate MCP App 
 
 ## Evidence and scope
 
-The installer preserves existing handlers, verifies exact trust hashes, and requires matching live smoke evidence before producing the native receipt. It does not configure MCP. The source checkout is distinct from the configured working repository. `--project-root` selects one repository scope (including subdirectories); default data and backups remain in the source checkout. The connection helper accepts an explicit notebook directory and validates the invoking chat against the receipt scope. Remote hosts are not supported.
+The installer preserves existing handlers, verifies exact trust hashes, and requires a passing live smoke report before producing the native receipt. It does not configure MCP. The source checkout is distinct from the configured working repository. `--project-root` selects one repository scope (including subdirectories); default data and backups remain in the source checkout. The connection helper accepts an explicit notebook directory and validates the invoking chat against the receipt scope. Remote hosts are not supported.
 
 To investigate a missed rule, compare the saved text, the host receipt and the final reply. The [test guide](../../docs/ENGINEERING_CHECKS.md) lists the checks for each stage.
 
@@ -83,9 +83,9 @@ Restore preserves instruction IDs and captures the state it replaces.
 The native byte counter uses the hook's whitespace and wrapper rules, verified against
 the Python payload for Unicode and length boundaries. It uses a fixed-width placeholder
 for the version hash. Details reads only a validated active snapshot path with matching
-session, group, turn, byte length, and content hash. It compares the frozen text with
+session, group, turn, and byte length. It compares the frozen text with
 saved notes; it never infers model compliance from a local record.
 
 Connection setup copies explicit review/install/bind commands. The read-only doctor
-checks local scope, notebook, receipt, adapter source hashes and exact hook definitions.
+checks local scope, notebook, receipt, hook path and exact hook definitions.
 It does not query live trust, submit model prompts or modify user configuration.

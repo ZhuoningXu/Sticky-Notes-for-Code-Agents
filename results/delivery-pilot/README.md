@@ -26,7 +26,7 @@ user message, with automatic delivery disabled for the fixture notebook.
 
 The model was `gpt-6-astra` with low effort, using Codex
 `0.171.0-alpha.13.2` on macOS arm64. Each run started with a new source copy and a
-new session. Starter/task/test hashes match across runs. An independent process
+new session. All runs used the same starter, task and test files. An independent process
 ran the original tests after verifying that the model had not changed them. All
 six runs modified only `duration.py`. Automatic snapshots were 397 UTF-8 bytes;
 explicit-message runs produced `manual_mode` skip events and no snapshot.

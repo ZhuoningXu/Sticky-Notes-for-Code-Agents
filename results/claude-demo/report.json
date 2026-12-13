@@ -2,7 +2,7 @@
   "date": "2026-12-03",
   "evidence_type": "Observed native macOS / Claude Desktop rehearsal with independent code checks",
   "source_base_commit": "2cb016ea0df91e660380cdeafa3437dd5e5c5d43",
-  "source_note": "Run used the bridge v0.2.0 working changes on this base; exact plugin file hashes below.",
+  "source_note": "The run used Sticky Notes Bridge 0.2.0 on this base.",
   "environment": {
     "os": "macOS 27.2.1",
     "architecture": "arm64",
@@ -17,12 +17,6 @@
   },
   "plugin": {
     "version": "0.2.0",
-    "file_sha256": {
-      ".claude-plugin/plugin.json": "eff094bef99fd72f3403b64da0d783205866cdd5a803998b662b520267767b57",
-      "hooks/hooks.json": "b6e8720c937b1a4ee1ee389fa5d9b5a22df25298241f701bb484d28f431f5153",
-      "hooks/register.js": "27a9bcdee87b54e829918bf6bbd07296e6677e5d983d768c5f5ceb5b91e0dd14",
-      "hooks/protocol.js": "c485be2b77dc840f9530e0cf94d562200af7257041b20a1be03f256119aec837"
-    },
     "validation": "passed",
     "mock_tests_passed": 19
   },
@@ -32,18 +26,6 @@
     "test_command": "python3 -m unittest test_existing acceptance -v",
     "exit_code": 0,
     "tests_passed": 7,
-    "starter_sha256": {
-      "acceptance.py": "fa81eeb3687d8b1f36392765935283f6b41549f2febf5761513de89c667b7e06",
-      "test_existing.py": "e3b23fe6f0ad77b05f1028ae04823495af58ec212fce859d6c9d80819f4a5587",
-      "duration.py": "ba0d798b0d5fa27493d23915a5f9ed33fd3d86bb7fb57cd1dcd584fe5502f1b9",
-      "TASK.md": "a3566b4dc0f20578071fe10aba1aa631b7b39d6457528936ca423f213d2f01c4"
-    },
-    "final_sha256": {
-      "acceptance.py": "fa81eeb3687d8b1f36392765935283f6b41549f2febf5761513de89c667b7e06",
-      "test_existing.py": "e3b23fe6f0ad77b05f1028ae04823495af58ec212fce859d6c9d80819f4a5587",
-      "duration.py": "e4a804ddf95e12d76219fcda542daa0c2ff73bf5b382cafcbc57ff21e3b2298f",
-      "TASK.md": "a3566b4dc0f20578071fe10aba1aa631b7b39d6457528936ca423f213d2f01c4"
-    },
     "protected_files_unchanged": true,
     "response_ending_observed": "Sticky Notes demo complete.",
     "followup_ending_observed": "Updated note received."

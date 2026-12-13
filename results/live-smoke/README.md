@@ -15,7 +15,7 @@ The MCP check observed completed `list_note_groups` and `read_pinned_notes` call
 The runner verified that only the four reviewed fixture hooks were enabled/trusted for this process.
 The pause check started in a fresh chat so earlier notes could not affect the answer. Times include the model turn and local processing.
 
-The [sanitized JSON](report.json) includes prompts, outputs, versions, tool names and adapter hashes.
+The [sanitized JSON](report.json) includes prompts, outputs, versions and tool names.
 Raw model events, local paths, session IDs, notebook snapshots and host configuration are excluded.
 
 ## Reproduce

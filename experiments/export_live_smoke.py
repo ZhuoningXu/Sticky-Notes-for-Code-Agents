@@ -42,16 +42,12 @@ def export(raw):
         raise ValueError('Resolved model identifiers are missing or not safe to export.')
     version = re.search(r'Codex Desktop/(\S+)', raw['codex'])
     if not version: raise ValueError('Unrecognized Codex version field.')
-    hashes = raw['codeSha256']
-    if set(hashes) != {'hook.py', 'configure.py'} or any(not re.fullmatch(r'[a-f0-9]{64}', h) for h in hashes.values()):
-        raise ValueError('Missing adapter source hashes.')
     return {'schemaVersion': 1, 'kind': 'live-codex-fixture-smoke',
             'recordedAt': datetime.fromtimestamp(raw['smokeVerifiedAt'], timezone.utc).isoformat(),
             'codexVersion': version.group(1), 'models': models, 'requestedEffort': raw['requestedEffort'],
             'configuration': {'ephemeralThreads': True, 'sandbox': 'read-only', 'approvalPolicy': 'never',
                               'onlyReviewedFixtureHooksEnabled': True},
             'modelTurns': len(checks), 'checks': checks, 'passed': True,
-            'adapterCodeSha256': hashes,
             'limits': ['One model turn per integration check.',
                        'Elapsed time includes the model turn and local processing.',
                        'The four turns used account quota.']}

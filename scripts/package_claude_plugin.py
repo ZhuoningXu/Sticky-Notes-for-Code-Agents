@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Package the Claude manifest, hooks, and bridge source for upload."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import zipfile
@@ -26,7 +25,7 @@ def package(output):
             archive.writestr(info, (PLUGIN / name).read_bytes())
     temporary.replace(output)
     return {"path": str(output), "version": manifest["version"], "files": list(FILES),
-            "bytes": output.stat().st_size, "sha256": hashlib.sha256(output.read_bytes()).hexdigest()}
+            "bytes": output.stat().st_size}
 
 
 if __name__ == "__main__":

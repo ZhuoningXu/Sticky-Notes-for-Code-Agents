@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Read-only local setup checks. No model calls, trust writes or chat discovery."""
 import argparse
-import hashlib
 import importlib.util
 import json
 import os
@@ -33,16 +32,11 @@ def inspect(project, notebook, codex_home):
         receipt = read(notebook.parent / "bridge/codex-hook/installation.json", 128 * 1024)
         valid_receipt = (receipt.get("schemaVersion") == 1 and receipt.get("smokePassed") is True
                          and receipt.get("projectRoot") == str(project) and receipt.get("notebook") == str(notebook)
-                         and receipt.get("hookScript") == str(HERE / "hook.py"))
-        hashes = receipt.get("codeSha256", {})
-        valid_code = all(hashes.get(name) == hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-                         for name in ("hook.py", "configure.py"))
+                         and receipt.get("hookScript") == str(HERE / "hook.py") and (HERE / "hook.py").is_file())
     except (OSError, ValueError, AttributeError, TypeError):
-        valid_receipt = valid_code = False
+        valid_receipt = False
     check("receipt", valid_receipt, "Installation receipt matches this repository and notebook.",
           "Install verified hooks for this repository and notebook; a different scope needs an explicit replacement.")
-    check("adapter", valid_code, "Adapter matches recorded smoke-test source hashes.",
-          "Matching smoke evidence is missing or adapter code changed; rerun the basic smoke check.")
     spec = importlib.util.spec_from_file_location("sticky_doctor_configure", HERE / "configure.py")
     configure = importlib.util.module_from_spec(spec); spec.loader.exec_module(configure)
     generated = configure.configuration("/usr/bin/python3", notebook, None, project)

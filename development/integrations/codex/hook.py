@@ -128,7 +128,7 @@ def make_snapshot(group, session_id, turn_id):
         raise AdapterError("Sticky Notes exceed the automatic hook's 2,000 UTF-8 byte limit. Shorten the notes before sending.")
     return {
         "schemaVersion": SCHEMA, "host": HOST, "sessionID": session_id, "turnID": turn_id,
-        "conversationID": group["id"], "version": version, "contentHash": digest(context),
+        "conversationID": group["id"], "version": version,
         "outputBytes": size, "context": context, "createdAt": time.time(),
     }
 
@@ -164,7 +164,6 @@ class Adapter:
                "event": event, "turnID": turn_id, "status": outcome, "updatedAt": time.time(),
                "conversationID": snapshot.get("conversationID") if snapshot else None,
                "noteVersion": snapshot.get("version") if snapshot else None,
-               "contentHash": snapshot.get("contentHash") if snapshot else None,
                "outputBytes": snapshot.get("outputBytes", 0) if snapshot else 0}
         self.runtime.mkdir(parents=True, exist_ok=True, mode=0o700)
         audit = self.runtime / "events.jsonl"
@@ -262,10 +261,9 @@ class Adapter:
         if (snapshot.get("sessionID"), snapshot.get("conversationID"), snapshot.get("turnID")) != (session_id, conversation_id, turn_id):
             raise AdapterError("Snapshot binding does not match this session and turn.")
         context = snapshot.get("context")
-        if not isinstance(context, str) or not context or len(context.encode("utf-8")) > MAX_CONTEXT_BYTES:
-            raise AdapterError("Snapshot context is empty or exceeds the complete-output limit.")
-        if snapshot.get("contentHash") != digest(context):
-            raise AdapterError("Snapshot content hash does not match.")
+        size = len(context.encode("utf-8")) if isinstance(context, str) else 0
+        if not 0 < size <= MAX_CONTEXT_BYTES or size != snapshot.get("outputBytes"):
+            raise AdapterError("Invalid snapshot size.")
 
     def handle(self, payload):
         # Codex subagent hooks reuse the parent session_id. Never let their

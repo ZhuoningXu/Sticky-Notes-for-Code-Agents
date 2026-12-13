@@ -24,10 +24,6 @@ GROUPS = {'a': 'A9552535-9E93-4AFC-8007-5F12B8FB4D24',
 SESSIONS = {'a': 'fixture-session-a', 'b': 'fixture-session-b', 'unbound': 'fixture-unbound'}
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def manual_block(group_id, notes):
     """Independent oracle for the public native Copy format; preserve whitespace."""
     nonempty = [text for text in notes if text.strip()]
@@ -223,7 +219,7 @@ def render(report, methodology_link='../../experiments/README.md'):
               '## Reproduce and inspect', '',
               'Run `python3 experiments/evaluate.py --output development/.runs/evaluation` from the repository root.',
               'Run `python3 experiments/evaluate.py --summarize results/engineering/report.json --output development/.runs/reanalysis` to regenerate analysis from recorded rows.',
-              'The [JSON report](report.json) includes every synthetic output, check, runtime version and source hash.',
+              'The [JSON report](report.json) includes the synthetic inputs, outputs, checks, and runtime versions.',
               'See [methodology](' + methodology_link + ') for assumptions, failure cases and limits.', '']
     return '\n'.join(lines)
 
@@ -235,7 +231,10 @@ def main():
     parser.add_argument('--summarize', type=Path, help='Regenerate summary from a saved report without executing hooks')
     args = parser.parse_args()
     if args.summarize:
-        report = json.loads(args.summarize.read_text())
+        saved = json.loads(args.summarize.read_text())
+        report = {key: saved[key] for key in (
+            'schemaVersion', 'kind', 'recordedAt', 'modelCalls', 'modelVersion',
+            'compactionEvents', 'config', 'environment', 'rows')}
     else:
         config = json.loads(args.config.read_text())
         report = {'schemaVersion': 1, 'kind': 'synthetic-local-hook-evaluation',
@@ -243,8 +242,7 @@ def main():
                   'compactionEvents': 0, 'config': config,
                   'environment': {'python': platform.python_version(), 'os': platform.system(),
                                   'osVersion': platform.mac_ver()[0] or platform.release(), 'architecture': platform.machine()},
-                  'sourceSha256': {str(path.relative_to(ROOT)): sha(path) for path in [HOOK, Path(__file__).resolve()]},
-                  'configSha256': sha(args.config), 'rows': evaluate(config)}
+                  'rows': evaluate(config)}
     report['summary'] = summarize(report['rows'])
     report['passed'] = all(row['passed'] for row in report['rows'])
     args.output.mkdir(parents=True, exist_ok=True)

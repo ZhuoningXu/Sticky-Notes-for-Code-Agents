@@ -2,7 +2,6 @@
 """Export an allowlisted coding result; exclude user paths, IDs and raw messages."""
 import argparse
 from datetime import datetime, timezone
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -52,9 +51,7 @@ def export(source, destination, kind):
                     "exactInputVerified": valid_delivery and host_verified,
                     "hostHookResultVerified": host_verified,
                     "hookStatuses": [e["status"] for e in r["hookEvents"] if e["event"] == "UserPromptSubmit"],
-                    "preparedBytes": snapshot.get("outputBytes", 0),
-                    "sourceHashesBefore": r["before"],
-                    "resultCodeSha256": hashlib.sha256((workspace / "duration.py").read_bytes()).hexdigest()})
+                    "preparedBytes": snapshot.get("outputBytes", 0)})
         rows.append(row)
     summaries = {}
     for condition in ["explicit_user_message", "automatic_hook"]:
@@ -65,7 +62,7 @@ def export(source, destination, kind):
     report = {"schemaVersion": 1, "kind": kind,
               "date": datetime.fromtimestamp(source.stat().st_mtime, timezone.utc).date().isoformat(),
               "dateSource": "raw report file modification time (UTC)", "task": "duration parser extension",
-              "sourceCommitBeforeRun": raw["sourceCommit"], "sourceHashes": raw["sourceHashes"],
+              "sourceCommitBeforeRun": raw["sourceCommit"],
               "client": raw["environment"]["userAgent"], "model": raw["model"], "effort": raw["effort"],
               "notes": NOTES, "taskPrompt": PROMPT,
               "noteOrigin": "native UI" if kind == "native-rehearsal" else "isolated fixture notebook",

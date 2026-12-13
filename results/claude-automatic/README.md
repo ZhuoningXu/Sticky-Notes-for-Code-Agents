@@ -8,7 +8,6 @@ We sent three messages in one Claude Desktop Code chat. The first established th
 - Model label displayed by the client: **Fable 5.1 High**; unchanged across runs.
 - Plugin: **Sticky Notes Bridge v0.3.0**, marked **Added** after **Plugins → Add →
   Upload plugin → Replace existing plugin**. A new Code session loaded it.
-- Uploaded ZIP SHA-256: `22ec8eeaac0f04c83e603b2f086ad52d61b896f3aa33ac20c5d9ea232b58f561`.
 - Session name: **Sticky Notes - Automatic 0.3 Demo**.
 - Session ID: `1b33f349-50b2-417f-a06e-db7333a968fb`.
 - Native note-group ID: `31E08903-0DA3-420F-9A2A-3E8117355428`.

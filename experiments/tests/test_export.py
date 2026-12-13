@@ -14,7 +14,6 @@ class ExportTests(unittest.TestCase):
         self.raw = {'passed': True, 'isolatedHooksVerified': True, 'checks': [],
                     'threads': [{'model': 'fixture-model'}], 'requestedEffort': 'low',
                     'codex': 'Codex Desktop/0.0-test (fixture)', 'smokeVerifiedAt': 0,
-                    'codeSha256': {'hook.py': 'a' * 64, 'configure.py': 'b' * 64},
                     'privatePath': '/fixture/PRIVATE_SENTINEL', 'account': 'PRIVATE_SENTINEL'}
         for name in exporter.NAMES:
             mcp = name == 'codex_mcp_read'

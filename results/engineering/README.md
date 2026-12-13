@@ -56,5 +56,5 @@ This estimate counts one Copy and one Paste per submission with active notes.
 
 Run `python3 experiments/evaluate.py --output development/.runs/evaluation` from the repository root.
 Run `python3 experiments/evaluate.py --summarize results/engineering/report.json --output development/.runs/reanalysis` to regenerate analysis from recorded rows.
-The [JSON report](report.json) includes every synthetic output, check, runtime version and source hash.
+The [JSON report](report.json) includes the synthetic inputs, outputs, checks, and runtime versions.
 See [methodology](../../experiments/README.md) for assumptions, failure cases and limits.

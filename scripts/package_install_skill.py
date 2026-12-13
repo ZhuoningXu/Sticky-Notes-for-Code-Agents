@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build a ZIP of the portable installation skill."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -42,7 +41,6 @@ def package(output):
     return {"path": str(output), "skill": SKILL_NAME,
             "files": [f"{SKILL_NAME}/{name}" for name in FILES],
             "bytes": output.stat().st_size,
-            "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
             "note": "Instruction bundle only. No app, plugin code, notes, credentials, or host configuration."}
 
 

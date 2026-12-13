@@ -14,7 +14,7 @@ edited only through the native UI; unrelated groups were left unchanged.
 
 Both runs used fresh copies of the same starter, different real Codex sessions,
 `gpt-6-astra`, and low reasoning effort. Each session first received the same
-neutral READY message to register its hook. Tests and TASK.md were checked by hash
+neutral READY message to register its hook. We checked that the tests and TASK.md were unchanged
 before the evaluator ran the tests independently. Both outputs kept
 `parse_duration(text)`, used only `re` from the standard library, and passed the
 integer-result and invalid-input checks. The untouched starter had three expected
@@ -42,6 +42,6 @@ Copy/Paste, Insert, editing, pause, and history restore in that client. Use the
 [live checklist](../../docs/LIVE_DEMO_CHECKLIST.md) to record a new rehearsal.
 
 Raw prompts, session IDs, notebook backups and host events remain in the ignored
-local run directory. Shared JSON exports only known task text, hashes, statuses,
+local run directory. Shared JSON exports only known task text, statuses,
 counts and timings. The [observed automatic implementation](auto-duration.py) and
 [explicit-message implementation](explicit-duration.py) are included alongside the [starter](../../demo/sample-project/).

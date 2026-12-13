@@ -128,11 +128,6 @@
     "osVersion": "27.0.1",
     "architecture": "arm64"
   },
-  "sourceSha256": {
-    "development/integrations/codex/hook.py": "392cb0652e897c24b1a7dd8b2ca95e6b31f4fc5de126edeceecae815aa4b31ec",
-    "experiments/evaluate.py": "f243dc55d5bdac2a336da4f95e8e43bf7647b560f8d11995795fe6dcd22d4643"
-  },
-  "configSha256": "55a5afd936ba7a8b5107616aa017728f63bbf585e837b2fcae5b19328f910dd6",
   "rows": [
     {
       "case": "initial_notes",
@@ -2950,7 +2945,7 @@
     "analyticalCopyPasteOperations": {
       "idealManualRefresh": 70,
       "automaticHook": 0,
-      "assumption": "One Copy and one Paste per nonempty submission; setup, editing, focus, group selection and sending are excluded. Not observed user actions or measured time."
+      "assumption": "Count one Copy and one Paste per nonempty submission after setup."
     }
   },
   "passed": true

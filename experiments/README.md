@@ -15,7 +15,7 @@ python3 -m unittest discover -s experiments/tests -v
 ```
 
 The command exits nonzero if a hook outcome fails. It writes all synthetic outputs,
-metrics, runtime versions, source hashes and analysis to `report.json` and `README.md`.
+metrics, runtime versions and analysis to `report.json` and `README.md`.
 It creates disposable notebooks and explicitly scoped runtime directories, runs the
 actual `development/integrations/codex/hook.py` subprocess, then removes its fixtures.
 It never opens your native notebook or installs/changes any host configuration.
@@ -33,7 +33,7 @@ python3 experiments/evaluate.py --summarize results/engineering/report.json \
   --output development/.runs/reanalysis
 ```
 
-Timings will vary between machines and runs. Compare source hashes, Python version
+Timings will vary between machines and runs. Compare the checkout, Python version
 and scenario configuration before treating two reports as comparable.
 
 ## Inputs and protocol

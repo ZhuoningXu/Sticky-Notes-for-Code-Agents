@@ -120,7 +120,7 @@ From the source repository root:
 python3 scripts/package_install_skill.py
 ```
 
-The command prints its path, file list, size and SHA-256. The default output is:
+The command prints its path, file list and size. The default output is:
 
 ```text
 development/.runs/install-sticky-notes-skill.zip

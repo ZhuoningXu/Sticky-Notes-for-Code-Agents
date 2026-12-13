@@ -48,6 +48,6 @@ The Claude writing example starts with a message sent before connecting. The [de
 
 - Codex reports `context_prepared` when the hook prepares the block. The coding comparison also checks the host's `hook/completed` event.
 - Claude reports `context_accepted` when the submission retains the block. Manual Insert puts text in the draft for review.
-- Check the final reply against the saved instructions. In the Codex article demo the reply used all three headings but omitted `STICKY-DEMO-OK`.
+- Check the final reply against the instructions saved for that turn.
 
 For installation use [Codex setup](SETUP.md) or [Claude setup](GETTING_STARTED.md). For new observations use the [live record template](LIVE_DEMO_CHECKLIST.md). Raw notes, logs and host configuration stay in ignored local directories.

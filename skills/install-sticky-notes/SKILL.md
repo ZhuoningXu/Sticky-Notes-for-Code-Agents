@@ -64,7 +64,7 @@ Read `docs/SETUP.md` sections 2–5, and the installer/doctor help as needed.
 2. Inspect existing setup with `development/integrations/codex/doctor.py`, passing
    `--project-root` and `--notebook`. Read its JSON `ok` and individual checks;
    exit code alone is insufficient. It checks local files, not current host trust,
-   login, or model behavior. Reuse a matching setup and source-matching local
+   login, or model behavior. Reuse a matching setup and passing local
    smoke evidence instead of reinstalling or spending quota again unnecessarily.
 3. If new evidence is required, use a fresh directory under `development/.runs/`
    for `development/spikes/codex_smoke.py --mode inspect`. Review that generated
@@ -79,7 +79,7 @@ Read `docs/SETUP.md` sections 2–5, and the installer/doctor help as needed.
    and exact-definition trust procedure; never replace the entire hooks/config
    files or hand-edit a smoke report or installation receipt. For an authorized
    scope change, use `--replace-existing` in both preview and apply as documented.
-   Stop if source hashes, isolation, or trust checks fail.
+   Stop if isolation or trust checks fail.
 5. Recheck the local setup. If current host configuration has not refreshed, use
    a fresh chat in the configured project. Execute `connect_current.py` **as a
    tool in the intended Codex chat**, with an absolute script path and the actual

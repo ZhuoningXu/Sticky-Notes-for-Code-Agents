@@ -16,14 +16,14 @@ For a run using notes entered in the macOS editor, see the [native coding exampl
 - Three runs per condition; six fresh workspaces and six fresh model sessions.
 - Order: explicit, automatic, automatic, explicit, explicit, automatic.
 - Same configured model, frozen to the first resolved model, with low effort.
-- Identical starter hashes, task prompt and requirement text across conditions.
+- Identical starter files, task prompt and requirement text across conditions.
 - Only the four reviewed fixture hooks enabled in this temporary app-server.
   Persistent host configuration and the running native notebook are unchanged.
 - Workspace-write sandbox, networking off for model shell tools, no approval
   requests accepted. The model is asked to use only file/shell tools in its task
   directory and to leave tests unchanged.
 
-The independent collector checks test-file hashes, runs seven existing/acceptance
+The independent collector checks for changes to the test files, runs seven existing/acceptance
 tests, inspects the public signature, records imports and changed files, and checks
 the hook status and exact snapshot against the submitted prompt. See the [six generated solutions](../results/delivery-pilot/outputs/).
 

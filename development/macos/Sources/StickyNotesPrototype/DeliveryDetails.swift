@@ -13,7 +13,7 @@ enum AutomaticPayload {
         return "Sticky Notes for this Codex turn. Snapshot version: 0000000000000000.\n" + group.instructionBlock
     }
     static func bytes(_ group: Conversation) -> Int { preview(group).utf8.count }
-    static func hash(_ text: String) -> String {
+    static func turnKey(_ text: String) -> String {
         SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }
@@ -26,7 +26,6 @@ struct DeliveredSnapshot: Decodable, Equatable {
     let turnID: String
     let version: String
     let context: String
-    let contentHash: String
     let outputBytes: Int
     let createdAt: Double
 
@@ -37,15 +36,14 @@ struct DeliveredSnapshot: Decodable, Equatable {
         guard let bytes = CodexConversationSync.smallFile(runtime.appendingPathComponent("active/\(key).json")),
               let pointer = try? JSONDecoder().decode(Pointer.self, from: bytes),
               pointer.sessionID == session, let turn = pointer.turnID, let stored = pointer.snapshot else { return nil }
-        let expected = runtime.appendingPathComponent("snapshots/\(key)/\(AutomaticPayload.hash(turn)).json")
+        let expected = runtime.appendingPathComponent("snapshots/\(key)/\(AutomaticPayload.turnKey(turn)).json")
         guard stored == expected.path,
               let data = CodexConversationSync.smallFile(expected),
               let snapshot = try? JSONDecoder().decode(Self.self, from: data),
               snapshot.schemaVersion == 1, snapshot.host == "Codex", snapshot.sessionID == session,
               snapshot.conversationID == group.id.uuidString, snapshot.turnID == turn,
               snapshot.createdAt.isFinite, snapshot.createdAt > 0, snapshot.createdAt <= now + 5,
-              snapshot.outputBytes == snapshot.context.utf8.count, snapshot.outputBytes <= AutomaticPayload.limit,
-              snapshot.contentHash == AutomaticPayload.hash(snapshot.context) else { return nil }
+              snapshot.outputBytes == snapshot.context.utf8.count, (1...AutomaticPayload.limit).contains(snapshot.outputBytes) else { return nil }
         return snapshot
     }
 

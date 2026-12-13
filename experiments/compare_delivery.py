@@ -34,7 +34,7 @@ def main():
         smoke.verify_isolation(inventory, keys)
         if (directory / "raw-report.json").exists():
             raise ValueError("Refusing to overwrite a previous comparison")
-        experiment = CodingRuns(directory, notebook, client, environment, extra_sources=[Path(__file__)])
+        experiment = CodingRuns(directory, notebook, client, environment)
         for key in RUN_ORDER:
             run = experiment.prepare_run(key)
             session_id = run["threadID"]

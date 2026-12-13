@@ -64,10 +64,6 @@
     }
   ],
   "passed": true,
-  "adapterCodeSha256": {
-    "hook.py": "392cb0652e897c24b1a7dd8b2ca95e6b31f4fc5de126edeceecae815aa4b31ec",
-    "configure.py": "33ae9210010ad5948851cdaab91ce641239edcc21b56c696b8a720b92993b8d1"
-  },
   "limits": [
     "Four small integration checks, not a coding-task benchmark or user study.",
     "No native UI click-through, actual coding demo, or compaction experiment.",

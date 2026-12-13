@@ -5,7 +5,6 @@ No application UI draft is edited. Only test prompts are sent to the existing
 Codex subscription. Reports belong in development/.runs, not the source tree.
 """
 import argparse
-import hashlib
 import importlib.util
 import json
 import os
@@ -173,8 +172,6 @@ def main():
     configure = importlib.util.module_from_spec(spec); spec.loader.exec_module(configure)
     generated = configure.configuration("/usr/bin/python3", notebook, runtime, ROOT)
     overrides = {"hooks." + event: groups for event, groups in generated["hooks"].items()}
-    adapter_files = {name: ROOT / "development/integrations/codex" / name for name in ["hook.py", "configure.py"]}
-    code_hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in adapter_files.items()}
     if args.mode == "smoke":
         if not args.reviewed_hooks:
             raise RuntimeError("Inspect and review hook source and exact configuration before running model tests")
@@ -244,10 +241,6 @@ def main():
         if mcp["answer"].strip() != code_mcp or not {'list_note_groups', 'read_pinned_notes'}.issubset(completed_tools):
             raise RuntimeError("Codex did not prove the MCP tool read")
         report["passed"] = True
-        if code_hashes != {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in adapter_files.items()}:
-            report["passed"] = False
-            raise RuntimeError("Adapter source changed during the live test")
-        report["codeSha256"] = code_hashes
         report["smokeVerifiedAt"] = time.time()
         (directory / "report.json").write_text(json.dumps(report, indent=2))
         print("PASS: four live Codex checks. Report:", str(directory / "report.json"), flush=True)

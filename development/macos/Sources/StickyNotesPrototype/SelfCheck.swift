@@ -140,24 +140,25 @@ enum SelfCheck {
         let session = group.hostSessionID!, turn = "fixture-turn", now = Date().timeIntervalSince1970
         let runtime = directory.appendingPathComponent("snapshots-test")
         let key = AgentBridge.key(host: .codex, sessionID: session)
-        let snapshotPath = runtime.appendingPathComponent("snapshots/\(key)/\(AutomaticPayload.hash(turn)).json")
+        let snapshotPath = runtime.appendingPathComponent("snapshots/\(key)/\(AutomaticPayload.turnKey(turn)).json")
         let activePath = runtime.appendingPathComponent("active/\(key).json")
         for path in [snapshotPath, activePath] { try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true) }
         let context = AutomaticPayload.preview(group)
         var snapshot: [String: Any] = ["schemaVersion": 1, "host": "Codex", "sessionID": session,
                                       "conversationID": group.id.uuidString, "turnID": turn,
                                       "version": String(repeating: "0", count: 64), "context": context,
-                                      "contentHash": AutomaticPayload.hash(context), "outputBytes": context.utf8.count, "createdAt": now]
+                                      "outputBytes": context.utf8.count, "createdAt": now]
         try JSONSerialization.data(withJSONObject: snapshot).write(to: snapshotPath)
         try JSONSerialization.data(withJSONObject: ["sessionID": session, "turnID": turn, "snapshot": snapshotPath.path]).write(to: activePath)
         let read = DeliveredSnapshot.read(runtime: runtime, group: group)!
         try expect(read.matches(group), "The current frozen payload was not recognized")
         group.instructions[0].text = "Pending edit"
         try expect(!read.matches(group), "Pending edits were shown as already prepared")
-        snapshot["contentHash"] = "wrong"
+        snapshot["outputBytes"] = context.utf8.count + 1
         try JSONSerialization.data(withJSONObject: snapshot).write(to: snapshotPath)
-        try expect(DeliveredSnapshot.read(runtime: runtime, group: group) == nil, "Invalid snapshot digest was accepted")
-        snapshot["contentHash"] = AutomaticPayload.hash(context); snapshot["sessionID"] = "wrong-session"
+        try expect(DeliveredSnapshot.read(runtime: runtime, group: group) == nil, "Invalid snapshot size was accepted")
+        snapshot["outputBytes"] = context.utf8.count
+        snapshot["sessionID"] = "wrong-session"
         try JSONSerialization.data(withJSONObject: snapshot).write(to: snapshotPath)
         try expect(DeliveredSnapshot.read(runtime: runtime, group: group) == nil, "Another session's snapshot was accepted")
     }

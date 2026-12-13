@@ -83,7 +83,7 @@ python3 development/spikes/codex_smoke.py --mode smoke \
   --reviewed-hooks "$PWD/development/.runs/codex-smoke/hooks-reviewed.json"
 ```
 
-The checks cover initial delivery, a changed note, global pause in a fresh thread, and a model-driven MCP read. Success writes `report.json` with `passed:true`, expected results, adapter source hashes, and a verification timestamp.
+The checks cover initial delivery, a changed note, global pause in a fresh thread, and a model-driven MCP read. Success writes `report.json` with `passed:true`, the four results and a verification timestamp.
 
 The runner disables other hooks only in its temporary process configuration, using the current reviewed inventory. It checks again that only the fixture hooks are enabled/trusted before starting a model turn. If installed hooks change after inspection, repeat inspection and review; do not bypass a failed isolation check. A shareable summary can be generated with the [allowlisted exporter](../experiments/README.md#live-codex-smoke-evidence), while raw reports remain local.
 
@@ -117,7 +117,7 @@ python3 development/integrations/codex/install.py --project-root "$PWD" \
 
 The installer adds four handlers to the Codex user hooks file, preserves unrelated handlers, backs up existing files under `development/.runs/codex-install/`, and records trust for those exact definitions through Codex's configuration API. Identical definitions are reused; conflicting definitions stop installation unless you explicitly add `--replace-existing`. When changing repository or notebook scope, use that flag in both the dry run and apply commands. It replaces only complete handler groups owned by this checkout, preserves unrelated hooks, and refuses mixed groups. It does not install MCP.
 
-Only passing local smoke evidence matching the current adapter code allows the installer to write `development/.data/native-ui-prototype/bridge/codex-hook/installation.json`. The app detects that receipt and enables the Automatic mode control. Installing without a smoke report does not unlock it.
+A passing local smoke report with all four expected answers allows the installer to write `development/.data/native-ui-prototype/bridge/codex-hook/installation.json`. The app detects that receipt and enables the Automatic mode control. Installing without a smoke report does not unlock it.
 
 Hooks affect chats whose working directory is the configured repository or its subdirectories. A projectless chat or a chat in another repository will not be registered or receive notes. Existing chats may need their host configuration reloaded; opening a fresh chat in this project is the clearest first check.
 
@@ -236,9 +236,9 @@ There is no automated uninstaller. A partial install may leave appended but untr
 ## Inspect delivery and recover edits
 
 The note footer counts the complete automatic block in UTF-8 bytes. **… → Delivery & history** shows
-saved-note preview, the active turn's exact prepared snapshot, its timestamp/content hash,
+saved-note preview, the active turn's exact prepared snapshot, its timestamp and version,
 and the latest hook outcome. Edits made after preparation are shown as pending.
-The preview uses 16 zeros to match the length of the hash in the submitted block.
+The preview uses 16 zeros to match the length of the version in the submitted block.
 
 **… → Delivery & history → Recover previous notes** keeps up to 20 snapshots / 256 KiB per group.
 Typing is coalesced until a two-second pause. Restoring a snapshot saves the replaced
