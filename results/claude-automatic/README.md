@@ -1,29 +1,8 @@
-# Claude Desktop writing example
+# Editing a writing instruction in Claude Code
 
-We sent three messages in one Claude Desktop Code chat. The first established the baseline. For the second, we enabled automatic delivery. Before the third, we changed the final line required by the fourth note. Both automatic replies are transcribed below.
+We asked Claude to write a short article, connected Sticky Notes, and sent the same task again with four notes enabled. For the third message we changed the ending in the fourth note and asked for a new article in the same chat.
 
-## Setup and procedure
-
-- Client: Claude Desktop **Code**, a local session on the development Mac.
-- Model label displayed by the client: **Fable 5.1 High**; unchanged across runs.
-- Plugin: **Sticky Notes Bridge v0.3.0**, marked **Added** after **Plugins → Add →
-  Upload plugin → Replace existing plugin**. A new Code session loaded it.
-- Session name: **Sticky Notes - Automatic 0.3 Demo**.
-- Session ID: `1b33f349-50b2-417f-a06e-db7333a968fb`.
-- Native note-group ID: `31E08903-0DA3-420F-9A2A-3E8117355428`.
-- Working folder: the existing disposable `recording-task` demo folder. The
-  writing prompts requested no tools, file reads/edits, browsing, or delegation.
-
-We first sent the baseline task in the unconnected session. Then we ran
-`/sticky-connect` with the native app's bridge directory and checked
-`/sticky-status`. In the native app we manually selected the new group, matched
-its full Bound session ID, enabled global delivery, and entered four separate
-instructions. The group was already enabled. `/sticky-auto on` enabled the
-session's opt-in; the native footer also showed **Claude Automatic on**.
-
-The original four instructions and the exact edit are provided in the
-[reproduction guide](../../docs/CLAUDE_AUTOMATIC.md#short-beforeafter-check).
-We edited the four notes in the native window.
+We used **Fable 5.1 High** in the Code tab of Claude Desktop with Sticky Notes Bridge `0.3.0`. The [writing demo](../../demo/README.md#2-add-four-separate-notes) includes the four notes and the [revised ending](../../demo/README.md#5-optional-edit-one-note-and-send-a-new-task).
 
 ## Results
 
@@ -31,7 +10,7 @@ We edited the four notes in the native window.
 | --- | --- | --- | --- |
 | Three body paragraphs, two sentences each | No | Yes | Yes |
 | Only Plan / Work / Review headings | No | Yes | Yes |
-| Simple practical language, under 100 body words | Length failed | Yes; 83 words | Yes; 81 words |
+| Simple practical language, under 100 body words | Too long | 83 words | 81 words |
 | Current marker on a separate final line | No marker | `STICKY-DEMO-OK` | `STICKY-DEMO-UPDATED` |
 | Adapter delivery result | Not connected | `context_accepted · 4 notes · 777 bytes` | `context_accepted · 4 notes · 844 bytes` |
 
@@ -40,7 +19,7 @@ We read each reply to check the tone.
 
 ### Baseline
 
-The first and second writing requests used exactly this same visible task:
+We sent this task before and after turning on automatic delivery.
 
 ```text
 Write a short article about how a student team can use an AI coding agent in a small programming project. Answer directly in chat. Do not use tools browse read or edit files or delegate work.
@@ -48,12 +27,8 @@ Write a short article about how a student team can use an AI coding agent in a s
 
 Before connection, Claude returned an introductory line, an article title, a
 long introduction, and six labeled discussion points. It had no ending marker.
-We retained that response without correcting it or showing an output example.
-The full baseline remains in the local demo chat; this record summarizes it.
 
 ### First automatic response
-
-The composer contained only the task above. The response was:
 
 ```markdown
 ## Plan
@@ -71,23 +46,13 @@ Read every change before you merge it, even if it runs fine. If a teammate canno
 STICKY-DEMO-OK
 ```
 
-The visible plugin status was:
-
-```text
-Sticky Notes Automatic: context_accepted · 4 notes · 777 bytes
-```
-
 ### Next message after a saved edit
 
-In the native editor, we replaced only the fourth note with the updated-marker
-instruction. We did not reconnect, run Insert, or mention the new marker in the
-next task. We sent:
+We changed the closing line to `STICKY-DEMO-UPDATED` in the note, kept the chat connected, and sent this request.
 
 ```text
 Write a new short article about how a student team can review code suggested by an AI coding agent. Answer directly in chat. Do not use tools browse read or edit files or delegate work.
 ```
-
-The response was:
 
 ```markdown
 ## Plan
@@ -105,13 +70,4 @@ Ask the author to explain each change in their own words during review. If somet
 STICKY-DEMO-UPDATED
 ```
 
-The visible plugin status changed to:
-
-```text
-Sticky Notes Automatic: context_accepted · 4 notes · 844 bytes
-```
-
-After completion, `/sticky-status` showed the same bound session ID,
-**Automatic ON**, and **Last automatic delivery: context_accepted**.
-
-The next article ended with `STICKY-DEMO-UPDATED`. The new marker appeared only in the saved note. See [related checks](../../docs/ENGINEERING_CHECKS.md#recorded-results).
+[How to turn on automatic delivery](../../docs/CLAUDE_AUTOMATIC.md)

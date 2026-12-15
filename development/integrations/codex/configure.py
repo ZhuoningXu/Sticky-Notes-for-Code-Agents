@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print reviewable Codex hook configuration. Never install or trust hooks."""
+"""Print the hook configuration for a Codex project."""
 
 import argparse
 import json

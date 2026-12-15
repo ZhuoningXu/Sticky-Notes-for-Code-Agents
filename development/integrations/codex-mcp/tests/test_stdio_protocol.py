@@ -1,4 +1,4 @@
-"""Exercise the real SDK client/server protocol; no agent or model calls."""
+"""Test the MCP client and server over standard I/O."""
 
 import json
 from pathlib import Path

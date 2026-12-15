@@ -1,34 +1,24 @@
-# Live Codex fixture result
+# Checking note delivery in Codex
 
-Four isolated Codex app-server chats tested initial delivery, a saved edit, pause and MCP access.
+We saved a code in a note and asked Codex to repeat it. After we changed the code, the next reply used the new value. We then paused delivery and asked again in a fresh chat so the earlier code was out of context.
 
-Client: Codex `0.169.0-alpha.11.1`. Resolved model: `gpt-6-astra`. Requested effort: `low`.
+| Check | Reply | Time |
+| --- | --- | --- |
+| First note | `PIN-9CA595BAC9A3` | 3.0 s |
+| Edited note in the same chat | `PIN-BA41F1050577` | 2.0 s |
+| Delivery paused in a new chat | `NO_PINNED_CODE` | 3.9 s |
+| MCP read in Manual mode | `MCP-64F234E9DB89` | 11.6 s |
 
-| Check | Expected synthetic answer | Observed answer | Seconds (one observation) |
-| --- | --- | --- | --- |
-| hook_initial | `PIN-9CA595BAC9A3` | `PIN-9CA595BAC9A3` | 3.042 |
-| hook_revision | `PIN-BA41F1050577` | `PIN-BA41F1050577` | 1.989 |
-| global_pause_fresh_thread | `NO_PINNED_CODE` | `NO_PINNED_CODE` | 3.927 |
-| codex_mcp_read | `MCP-64F234E9DB89` | `MCP-64F234E9DB89` | 11.612 |
+All four replies matched the expected values. For the last reply, Codex called `list_note_groups` and then `read_pinned_notes`.
 
-The MCP check observed completed `list_note_groups` and `read_pinned_notes` calls on the fixture server.
-The runner verified that only the four reviewed fixture hooks were enabled/trusted for this process.
-The pause check started in a fresh chat so earlier notes could not affect the answer. Times include the model turn and local processing.
-
-The [sanitized JSON](report.json) includes prompts, outputs, versions and tool names.
-Raw model events, local paths, session IDs, notebook snapshots and host configuration are excluded.
+We used Codex `0.169.0-alpha.11.1` and `gpt-6-astra` at low reasoning effort. Times include the model turn and local processing. The [run data](report.json) includes the prompts, expected values, and tool calls.
 
 ## Reproduce
 
-Follow [inspect → smoke in SETUP.md](../../docs/SETUP.md#3-verify-in-isolated-codex-test-chats), then export:
+Follow the [Codex setup guide](../../docs/SETUP.md#3-verify-in-isolated-codex-test-chats). Each run generates new codes. To export the replies, run
 
 ```sh
 python3 experiments/export_live_smoke.py \
   --input development/.runs/codex-smoke/report.json \
   --output development/.runs/live-summary.json
 ```
-
-Random fixture codes will differ. Export only a successful run after isolation has been verified.
-The exported summary is not an installation receipt and cannot unlock Automatic mode.
-
-The runner checks the current hook inventory before starting. This avoids selecting the wrong hook if the host has changed the order of installed hooks.

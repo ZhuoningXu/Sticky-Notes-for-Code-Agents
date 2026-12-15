@@ -1,14 +1,10 @@
-# Sticky Notes: read-only MCP integration
+# Read notes through MCP
 
-This experimental server exposes the native app's local note groups through the official Python MCP SDK over **stdio**. It can be launched by Codex or another compatible MCP client. It does not edit notes, attach an agent session, insert text into a composer, call a model, or change any agent configuration.
-
-MCP reads are requested by the client. Registering these tools does **not** force every model turn to include the notes, protect previously read text from compaction, or prove that the model followed an instruction. Automatic delivery needs a separate host integration.
+A client can use this server to list note groups and read one by ID. For notes on every message, set up the [Codex hooks](../../../docs/SETUP.md) or [Claude Code plugin](../../../docs/GETTING_STARTED.md).
 
 ## Install in the project
 
-The verified environment is Python 3.12 with official `mcp==1.30.0`. `requirements.txt` pins the complete tested dependency set. Dependencies are installed in a project virtual environment, not as global Python packages.
-
-From the project root, using a Python 3.12 interpreter on your machine:
+We used Python 3.12 and the Python MCP SDK 1.30.0. From the project root, run
 
 ```sh
 python3.12 -m venv development/integrations/codex-mcp/.venv
@@ -27,30 +23,26 @@ development/integrations/codex-mcp/.venv/bin/python \
   --data-directory "$PWD/development/.data/native-ui-prototype"
 ```
 
-The data directory must be explicit. For a client configuration, use absolute paths for both the Python executable and server script; pass `--data-directory` as two separate arguments. The native app must have already saved a `notebook.json` there. The server opens that file read-only on each call; it does not create a missing notebook or silently replace a damaged one. Stdout is reserved for MCP messages, not human logs.
-
-This directory contains no generated Codex configuration and does not read Codex authentication, conversation files, or settings.
+Save a note in the app first. Point `--data-directory` at the folder containing `notebook.json`. When configuring a client, use absolute paths for Python, the script, and the data directory. The server reads the saved file on every call and uses standard input and output for MCP messages.
 
 ## Tools
 
 | Tool | Input | Output |
 | --- | --- | --- |
-| `list_note_groups` | None | Group UUIDs, title, host, project, counts, and enabled flags. No instruction text. |
+| `list_note_groups` | None | Group IDs, titles, hosts, projects, counts, and switch settings. |
 | `read_pinned_notes` | Required `conversation_id` UUID | That group's original instruction objects, counts, and enabled flags. |
 
-Both tools are declared read-only and non-destructive. Returned fields include `global_enabled`, `group_enabled`, and `effective_enabled`. When either switch is off, `read_pinned_notes` returns `status: "paused"` and an empty `instructions` array; `instruction_count` still describes the stored group. The user can continue editing its original text in the native app.
+Call `list_note_groups` first and pass the group's UUID to `read_pinned_notes`. The client can see every group in the configured directory. To share only a subset, use a separate notebook.
 
-Call `list_note_groups`, choose the group you want and pass its UUID to `read_pinned_notes`. The MCP client can list all groups in its data directory, regardless of which chat is open. Use a separate directory if you need to limit access.
+When either switch is off, `read_pinned_notes` returns `status: "paused"` and an empty `instructions` array. The `instruction_count` field still shows how many notes are saved. Earlier messages keep their original text.
 
-The reader accepts `schemaVersion: 1`; missing optional enable flags use the native app's enabled default. It rejects invalid JSON, unsupported schema versions, invalid IDs, duplicate IDs, and files larger than 16 MiB instead of truncating content. It returns user text as data without rewriting, compressing, or executing it. Pausing cannot remove notes that a client already copied into its earlier context.
+The reader expects schema version 1 and a notebook up to 16 MiB. If a read fails, check the JSON, group IDs, and file size.
 
-## Verification without a model
+## Local tests
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 development/integrations/codex-mcp/.venv/bin/python \
   -m unittest discover -s development/integrations/codex-mcp/tests -v
 ```
 
-Reader tests cover global/per-group switches, conversation isolation, explicit UUIDs, optional-field defaults, Unicode preservation, and corrupt-file protection. The protocol test launches a separate stdio server using the SDK's `ClientSession`, performs `initialize`, `list_tools`, and `call_tool`, and checks required arguments, paused reads, structured output, and tool errors. It uses temporary fixture notebooks and never calls an agent or model.
-
-Passing these tests verifies this local MCP transport and reader. A real Codex client connection is a separate integration check.
+The tests use a temporary notebook to check group selection, the two switches, and Unicode text. A Python SDK client also starts the server and calls both tools. See [the Codex run](../../../results/live-smoke/README.md) for an example of an MCP read.

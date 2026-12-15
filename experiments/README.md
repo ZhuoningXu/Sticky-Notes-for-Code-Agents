@@ -6,85 +6,90 @@ For the Python coding task, see the [protocol](CODING_PILOT.md), [six-run compar
 
 ## Run locally
 
-Requirements: macOS or Linux, Python 3.9+, and this checkout. Standard library only;
-no API key, account, GPU, network request, or model quota is needed.
+The local Codex tests use Python 3.9+ on macOS or Linux and run offline with the standard library.
 
 ```sh
 python3 experiments/evaluate.py --output development/.runs/evaluation
 python3 -m unittest discover -s experiments/tests -v
 ```
 
-The command exits nonzero if a hook outcome fails. It writes all synthetic outputs,
-metrics, runtime versions and analysis to `report.json` and `README.md`.
-It creates disposable notebooks and explicitly scoped runtime directories, runs the
-actual `development/integrations/codex/hook.py` subprocess, then removes its fixtures.
-It never opens your native notebook or installs/changes any host configuration.
+The evaluator runs the hook against temporary notebooks and saves the results in `report.json` and `README.md`. A failing case returns a nonzero exit code.
 
-The [shared result](../results/engineering/README.md) was produced with:
+We generated the [published results](../results/engineering/README.md) with this command.
 
 ```sh
 python3 experiments/evaluate.py --output results/engineering
 ```
 
-To regenerate the analysis from recorded observations, without rerunning hooks:
+To recalculate the summary from the saved rows, run
 
 ```sh
 python3 experiments/evaluate.py --summarize results/engineering/report.json \
   --output development/.runs/reanalysis
 ```
 
-Timings will vary between machines and runs. Compare the checkout, Python version
-and scenario configuration before treating two reports as comparable.
+The report records the Python version and machine alongside the timings.
+
+## Replay and snapshot recovery
+
+For Section 5.1 of the report, start in the repository root (`source/` in the submission ZIP).
+The [replay script](../report/check_delivery.py) uses the [four writing notes](../demo/README.md#2-add-four-separate-notes)
+and a temporary notebook. It runs locally on macOS 13+ with Swift 5.9+, Python 3.9+, and Node.js 20+.
+
+```sh
+bash development/macos/build.sh
+python3 report/check_delivery.py
+```
+
+Compare the six lines with [replay.txt](../report/checks/replay.txt). The Codex hook and Claude Code's
+context function each process four notes, an edit to the fourth note, and its deletion.
+After removing the client headers, the script compares the text with the Swift editor's Copy output.
+Chat B stays selected while chat A sends each request. Only A's notes should appear.
+
+Run the two [Codex snapshot tests](../development/integrations/codex/tests/test_hook.py) with Python alone.
+
+```sh
+python3 -B -m unittest -v \
+  -k test_compaction_restores \
+  -k test_empty_new_turn \
+  development.integrations.codex.tests.test_hook
+```
+
+[snapshot.txt](../report/checks/snapshot.txt) lists both passing tests. A simulated compaction restores
+the original notes during the same turn. A new turn with an empty list clears that snapshot.
 
 ## Inputs and protocol
 
-[cases.json](cases.json) contains the exact synthetic instructions, submission prompt,
-mutations, expected guard statuses, five repeats, and a 10-second subprocess timeout.
-There are eight ordinary delivery scenarios and eleven guard/error scenarios.
-Every repetition starts with a new notebook/runtime. Within a repetition, the same
-session identities receive successive turns, so updates and deletions follow earlier
-snapshots. UI selection deliberately disagrees with the submitting session.
+Each repetition starts with a new notebook. Some cases reuse a chat ID to check what happens after an edit or deletion. In one case the editor shows a different chat from the one sending the request.
 
-The [fixtures](../data/README.md) include Unicode and multiline notes.
+[The configuration](cases.json) defines eight delivery scenarios, eleven guard and error cases, five repetitions, and a 10-second timeout per call. The [fixtures](../data/README.md) include Unicode and multiline notes.
 
-## Baselines
+## Scoring
 
-| Method | Input |
-| --- | --- |
-| No reattachment | Empty attachment on this turn. |
-| Ideal manual refresh | The evaluator constructs the correct block in the native Copy format. This is the reference for exact matches. |
-| Automatic hook | The evaluator sends a `UserPromptSubmit` event to the hook and reads the returned text and status. |
+For each simulated submission, the evaluator checks the hook's response against the expected outcome in the fixture.
+Seven scenarios deliver saved notes, one reports an empty list, seven skip delivery or ignore the event, and four block the submission.
 
-Seven scenarios contain active notes. One has an empty group. The remaining eleven check whether the hook skips or blocks the request as expected.
-
-## Metrics
-
-- **Exact match** compares group ID, order, whitespace, and text in 35 submissions with active notes. The hook output must include the snapshot version.
-- **Expected outcome** checks the payload, action, status, exit code, stderr and notebook integrity on all 95 runs.
-- **Process time** covers startup, file access and exit. The summary reports the median, nearest-rank p95 and range.
-- **Estimated operations** count one Copy and one Paste per nonempty submission. The [Claude draft comparison](../results/claude-demo/README.md) also counts focusing the composer.
+- **Text comparison** checks the version header, group ID, note order, whitespace, and wording against the expected Copy format.
+- **Scenario result** requires every repetition to pass the content, action, status, exit, and notebook checks.
+- **Process time** covers startup, file access, and exit. The summary reports the median, nearest-rank p95, and range across all invocations.
 
 ## Failure cases and interpretation
 
 | Input or condition | Required behavior | User-facing recovery |
 | --- | --- | --- |
-| Notes exceed 2,000 UTF-8 bytes | Block; no silent partial context | Shorten notes using the live byte count. |
+| Notes exceed 2,000 UTF-8 bytes | Block the request | Shorten notes using the live byte count. |
 | Broken notebook JSON | Block without changing the notebook | Preserve the file; recover from a valid backup. |
 | Duplicate session binding | Block ambiguous delivery | Resolve the duplicate group binding. |
-| Missing turn identity | Block instead of guessing a snapshot | Check host compatibility and integration configuration. |
+| Missing turn identity | Block the request | Check host compatibility and integration configuration. |
 | Paused group/global switch or Manual mode | Skip automatic context | Enable the intended gates when ready. |
-| Unbound session or missing notebook | Skip; record a diagnostic status | Open/save the app and connect the exact chat. |
+| Unbound session or missing notebook | Skip delivery and log the reason | Save a note in the app and connect the intended chat. |
 | Outside repository or a subagent event | Ignore | Use the configured parent chat/repository. |
 
-## Live Codex smoke evidence
+## Codex integration checks
 
-The existing [live runner](../development/spikes/README.md) sends four small prompts
-through a real Codex app-server: initial notes, changed notes, pause in a fresh thread,
-and an explicit MCP list/read. It uses your logged-in account and consumes quota.
-Inspect its exact hook definitions before running; it disables other discovered hooks
-only for the test process and verifies that isolation before any model turn.
+The [runner](../development/spikes/README.md) sends four prompts using your Codex quota. It checks an initial note, an edit in the same chat, a pause in a new chat, and an MCP read. The test process uses its own hooks and notebook.
 
-After a successful run, export only the allowlisted fixture evidence:
+To export the replies, run
 
 ```sh
 python3 experiments/export_live_smoke.py \
@@ -92,6 +97,4 @@ python3 experiments/export_live_smoke.py \
   --output development/.runs/live-summary.json
 ```
 
-The exporter refuses unexpected prompts, arbitrary model answers, unverified isolation
-and unrelated MCP calls. It omits raw events, paths, session IDs and tool arguments.
-The [Codex results](../results/live-smoke/README.md) list the client, model, prompts and responses.
+The [Codex results](../results/live-smoke/README.md) include the client, model, prompts, replies, and MCP calls.

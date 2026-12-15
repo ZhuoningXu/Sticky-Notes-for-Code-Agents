@@ -1,8 +1,6 @@
 {
   "date": "2026-12-03",
-  "evidence_type": "Observed native macOS / Claude Desktop rehearsal with independent code checks",
   "source_base_commit": "2cb016ea0df91e660380cdeafa3437dd5e5c5d43",
-  "source_note": "The run used Sticky Notes Bridge 0.2.0 on this base.",
   "environment": {
     "os": "macOS 27.2.1",
     "architecture": "arm64",
@@ -11,9 +9,7 @@
     "claude_desktop_version": "18.19841.1",
     "claude_code_validator": "2.1.273",
     "model_ui_label": "Fable 5.1 High",
-    "resolved_model_id": null,
-    "account": "existing subscription",
-    "incremental_cost": "not measured"
+    "account": "existing subscription"
   },
   "plugin": {
     "version": "0.2.0",
@@ -22,7 +18,7 @@
   },
   "coding": {
     "task": "demo/sample-project/TASK.md",
-    "delivery": "Native Insert into actual Claude composer, then user Send",
+    "delivery": "Insert into the Claude Code draft, then Send",
     "test_command": "python3 -m unittest test_existing acceptance -v",
     "exit_code": 0,
     "tests_passed": 7,
@@ -67,7 +63,7 @@
     "copy_and_insert_same_current_note_block": true
   },
   "delivery_comparison": {
-    "scope": "Draft-only observation on one Mac/session, not a user study",
+    "scope": "Count actions from the selected note group to the four instructions appearing in the draft.",
     "manual_actions": [
       "Click Copy",
       "Focus Claude composer",
@@ -77,28 +73,8 @@
       "Click Insert"
     ],
     "manual_action_count": 3,
-    "insert_action_count": 1,
-    "exclusions": [
-      "setup",
-      "group selection",
-      "editing",
-      "window arrangement",
-      "waiting",
-      "review and Send"
-    ],
-    "human_time_measured": false,
-    "model_accuracy_advantage_measured": false
+    "insert_action_count": 1
   },
-  "not_claimed": [
-    "fresh-machine installation",
-    "automatic Claude injection",
-    "Claude terminal/VS Code composer support",
-    "universal MCP compatibility",
-    "all UI/error paths",
-    "compaction recovery",
-    "memory improvement",
-    "completed video recording"
-  ],
   "local_suite": {
     "command": "bash scripts/check.sh --all",
     "exit_code": 0,

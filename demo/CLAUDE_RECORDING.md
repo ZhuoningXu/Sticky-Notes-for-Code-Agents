@@ -6,7 +6,7 @@ what to enter and what a successful result looks like.
 
 **First time here?** Complete [app and Claude installation](../docs/GETTING_STARTED.md), then start at step 1 below. For a shorter automatic demo in either host, use the [article workflow](README.md#short-article-demo).
 
-This guide uses **manual Insert**. Run `/sticky-auto off` in the connected session so the draft step is explicit. Its screenshots show actual draft and note operations; use your own paths and IDs. The coding result and edited reply are separate turns. See [screenshot provenance](../docs/images/demo/README.md) and [recorded results](../results/claude-demo/README.md).
+This guide uses **manual Insert**. Run `/sticky-auto off` in the connected chat to review the draft before sending. The [screenshots](../docs/images/demo/README.md) and [results](../results/claude-demo/README.md) cover the coding task and a follow-up message.
 
 ## The task and the two windows
 
@@ -39,8 +39,7 @@ Prepare an unsolved workspace and connect its session:
    ```
 
 3. Keep the printed **Fresh coding workspace** path. Use Claude Desktop **Code →
-   New → Choose folder → Open folder** to open that exact folder directly. Avoid
-   creating a different worktree for this demonstration.
+   New → Choose folder → Open folder** to open that folder.
 4. Use the printed baseline command to check that the three existing tests pass.
 5. Send the initialization message, then wait for READY:
 
@@ -133,10 +132,7 @@ in the note window.”
 
 **Where:** yellow Sticky Notes window → bottom **Insert**, then Claude's input box.
 
-**This step is required for each Claude message that should carry the current
-notes.** Connect binds the session; it does not turn on automatic delivery. Insert
-changes only the draft, so you still click Send. Codex's Automatic mode is a
-different workflow and does not activate automatic Claude delivery.
+In manual mode, use **Insert** for each draft that needs the notes. You can review the text before pressing **Send**.
 
 1. Click Insert once and wait for the draft to update.
 2. Check that the original task remains in Claude's input box.
@@ -146,8 +142,7 @@ different workflow and does not activate automatic Claude delivery.
 
 <img src="../docs/images/demo/04-task-after-insert.png" alt="The same unsent Claude draft now contains the task followed by all four pinned instructions inside a marked block" width="900">
 
-*The UUID identifies this demo's note group; your block will have a different one.
-Insert targets the explicitly connected session, rather than whichever window has focus.*
+*The UUID identifies your note group. Insert sends the notes to the chat linked to that group.*
 
 **Checkpoint:** both the task and the current notes are visible in the unsent draft.
 The agent has not started another turn. Optionally click Insert again: an identical
@@ -161,8 +156,7 @@ I can review the message before sending it.”
 **Where:** Claude → **Send** control beside the input box.
 
 Click Send after inspecting the draft. Wait for the agent to finish before sending
-another message. The screenshot crops focus on text; the actual Send control is
-in your full input box.
+another message. The Send button appears beside the draft.
 
 When the run finishes, inspect the code change and test output. The expected result
 is **all seven tests pass**: three existing tests and four acceptance tests. The
@@ -171,15 +165,14 @@ reply should also end with **Sticky Notes demo complete.**
 <img src="../docs/images/demo/05-coding-result.png" alt="Recorded coding reply describes the duration parser change, reports all seven tests passing, and ends with Sticky Notes demo complete" width="900">
 
 **Checkpoint:** `duration.py` contains the change, the requested tests ran, and the
-reply uses the first requested ending. Check the actual files and tests in the
-next step rather than relying only on the response text.
+reply uses the first requested ending. Next, run the tests yourself.
 
 **Suggested narration:** “The agent changed the parser and ran the tests. Its reply
 also follows the requirement I added to the note.”
 
 ## 6. Verify the task independently
 
-**Where:** Terminal in the **Fresh coding workspace**, not the Sticky Notes repository root.
+**Where:** Terminal in the **Fresh coding workspace**.
 
 Use the full path printed by `demo/prepare.py`:
 
@@ -203,9 +196,7 @@ for file in TASK.md test_existing.py acceptance.py; do
 done
 ```
 
-No diff output means those three files are unchanged. Show `duration.py` in your
-editor to inspect the implementation. If tests fail or protected files changed,
-record and resolve the failure; do not edit the tests to make the demo pass.
+If the command prints nothing, all three files are unchanged. Open `duration.py` to review the implementation.
 
 **Checkpoint:** seven tests pass independently and the task/test files are unchanged.
 ## 7. Change the fourth note
@@ -246,8 +237,7 @@ task text. The bridge refuses to overwrite different note text automatically.
 
 <img src="../docs/images/demo/07-updated-reply.png" alt="The follow-up reply ends with Updated note received, matching the revised fourth instruction" width="900">
 
-**Checkpoint:** the next reply ends with **Updated note received.** The screenshot
-shows a second turn, not the response to the earlier unmodified draft.
+**Checkpoint:** the next reply ends with **Updated note received.**
 
 **Suggested narration:** “The next reply uses the updated requirement.”
 
@@ -288,8 +278,7 @@ replaces this group's instruction list, not just the last deleted item. The uppe
 sections of this sheet show Codex-specific delivery information; use the visible
 Claude draft to demonstrate Claude delivery. History works for this Claude group.
 
-**Suggested narration:** “If I delete a requirement by mistake, I can restore an
-previous saved list.”
+**Suggested narration:** “If I delete a requirement by mistake, I can restore an earlier version.”
 
 ## 11. Optional: compare Copy and Insert
 
@@ -301,13 +290,7 @@ previous saved list.”
 4. Clear that draft, then click **Insert** once to show the same block through the
    connected-session path. Inspect it and clear the draft again before finishing.
 
-Copy also works without the Claude plugin: build/open the native app, add your
-notes to a local group, copy them and paste them into your chosen chat. Explicit
-connection is needed for Insert, not for Copy.
-
-In this prepared workflow, Copy → focus input → paste takes three actions, while
-Insert takes one click. This excludes setup, editing, group selection, waiting,
-review and Send.
+**Copy** works with any chat. **Insert** uses the connection you set up earlier. With the group already selected, it takes one click to fill the draft with Insert and three actions with Copy.
 
 ## Recording run of show
 
@@ -324,11 +307,8 @@ variable model response time; rehearse against your own presentation time limit.
 | Controls | Pause/resume, delete/restore | “The list can be paused and recovered.” |
 | Close | Optional Copy comparison and a clean empty draft | “Claude uses Insert; Codex hooks and MCP are separate delivery paths.” |
 
-For a screenshot-only explanation, show the images in this guide in order and
-identify them as a **recorded walkthrough**, not a fresh live run. The first two
-setup captures are in the [installation guide](../docs/GETTING_STARTED.md).
-Screenshots are useful for explaining the interface; follow the course's separate
-requirements for live presentation and video submission.
+For a recorded walkthrough, start with the first two screenshots in the
+[installation guide](../docs/GETTING_STARTED.md), then follow the images in this guide.
 
 ## Troubleshooting
 
@@ -336,23 +316,18 @@ requirements for live presentation and video submission.
 | --- | --- |
 | Only Settings is visible | Menu-bar icon → Show note, or Command + 1 while Sticky Notes is active. |
 | Slash command is unknown | Confirm Sticky Notes Bridge is Added, then create a new compatible Code session. |
-| No matching group | Check the bridge path and keep the native app open. Select the group imported by this exact session. |
-| Sidebar switch leaves old notes visible | Expected: select the intended native group manually. Sidebar tracking is not implemented. |
+| No matching group | Check the bridge path and keep the native app open. Select the group linked to this chat. |
+| Sidebar switch leaves old notes visible | Select the chat in the Sticky Notes window. |
 | Insert is disabled | Add nonempty notes, finish saving, check both enable switches and select a Claude-bound group. |
 | Insert reports no live adapter | Reconnect in the intended session with the same bridge path. A heartbeat older than ten seconds is rejected. |
 | Insert says a different block is present | Remove the old marked block from the unsent draft, preserve the task text, and Insert again. |
-| Insert reports an uncertain write | Inspect the draft before trying again. The adapter avoids automatic replay of a possibly completed edit. |
-| Footer still shows an old successful Insert | That receipt is historical; inspect the current draft after the next Insert. |
+| Insert reports an uncertain write | Check whether the notes are already in the draft before trying again. |
+| Footer still shows an old successful Insert | Check the current draft after the next Insert. |
 | Tests cannot import `duration` | Run them inside the printed fresh workspace, where `duration.py` lives. |
 | Starter fails acceptance tests | Expected before implementation. The final run should pass all seven tests. |
 | Task is already solved | Run `python3 demo/prepare.py` again and connect a new session in the new folder. |
-| Reply does not use the updated ending | Check the saved note and the actual submitted block. Retry with the correct current instructions and record what happened. |
+| Reply does not use the updated ending | Check the saved note and the notes in the sent message. Retry with the correct current instructions and record what happened. |
 
-To finish a session, clear any spare unsent demo draft and optionally run
-`/sticky-disconnect`. To rehearse again, create a new task copy and connect a new
-session; do not overwrite completed evidence or reuse its group accidentally.
+To finish, clear the remaining demo draft and run `/sticky-disconnect`. To repeat the task, use a new copy of the starter and a fresh chat.
 
-This demonstration checks editing, manual Insert and a small coding task in
-Claude Desktop Code. The [automatic Claude workflow](../docs/CLAUDE_AUTOMATIC.md),
-[read-only MCP tools](../development/integrations/codex-mcp/README.md), and
-[Codex submission hooks](../docs/SETUP.md) have separate setup and evidence guides.
+[Automatic Claude delivery](../docs/CLAUDE_AUTOMATIC.md) · [MCP tools](../development/integrations/codex-mcp/README.md) · [Codex hooks](../docs/SETUP.md)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronous Codex hook adapter; never writes the native notebook or prompts."""
+"""Send the saved notes for a chat to Codex."""
 
 import fcntl
 import hashlib
@@ -39,7 +39,6 @@ def atomic_json(path, value):
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
             stream.write(canonical(value) + "\n")
-            stream.flush()
         os.replace(temporary, path)
     finally:
         if os.path.exists(temporary):
@@ -158,8 +157,7 @@ class Adapter:
         self.project_root = project_scope(project_root)
 
     def status(self, event, session_id, turn_id, outcome, snapshot=None):
-        # Deliberate allowlist: never save payload.prompt, transcript contents,
-        # instruction text, or arbitrary exception strings to the audit stream.
+        # The history view reads delivery status and note versions.
         row = {"schemaVersion": SCHEMA, "host": HOST, "sessionID": session_id,
                "event": event, "turnID": turn_id, "status": outcome, "updatedAt": time.time(),
                "conversationID": snapshot.get("conversationID") if snapshot else None,
@@ -207,42 +205,35 @@ class Adapter:
             self.status(event, session_id, turn_id, "unsupported_event")
             return {}
 
-        group, gate = load_group(self.notebook, session_id, include_notes=False)
+        # A turn keeps the same notes even if the editor changes during the request.
+        submitting = event == "UserPromptSubmit"
+        snapshot_path = None
+        if submitting and isinstance(turn_id, str) and turn_id:
+            snapshot_path = self.runtime / "snapshots" / key / (digest(turn_id) + ".json")
+        new_turn = snapshot_path is not None and not snapshot_path.exists()
+        group, gate = load_group(self.notebook, session_id, include_notes=new_turn)
         if gate != "ready":
-            # Clear any previous active turn; an empty/new disabled turn must
-            # never resurrect a snapshot from the preceding user request.
-            atomic_json(active_path, {"schemaVersion": SCHEMA, "sessionID": session_id, "turnID": turn_id, "snapshot": None})
+            atomic_json(active_path, {"schemaVersion": SCHEMA, "sessionID": session_id,
+                                      "turnID": turn_id, "snapshot": None})
             self.status(event, session_id, turn_id, gate)
             return skip_output(gate)
 
-        if event == "UserPromptSubmit":
-            if not isinstance(turn_id, str) or not turn_id:
-                raise AdapterError("UserPromptSubmit did not supply a turn_id; no frozen snapshot can be identified.")
-            # A repeated hook invocation for the same turn reuses that turn's
-            # immutable snapshot, even if the user edited notes in between.
-            snapshot_path = self.runtime / "snapshots" / key / (digest(turn_id) + ".json")
-            if snapshot_path.exists():
-                snapshot = read_json(snapshot_path)
-            else:
-                group, note_gate = load_group(self.notebook, session_id)
-                if note_gate != "ready":
-                    atomic_json(active_path, {"schemaVersion": SCHEMA, "sessionID": session_id, "turnID": turn_id, "snapshot": None})
-                    self.status(event, session_id, turn_id, note_gate)
-                    return skip_output(note_gate)
+        if submitting:
+            if snapshot_path is None:
+                raise AdapterError("Missing turn ID for UserPromptSubmit.")
+            if new_turn:
                 snapshot = make_snapshot(group, session_id, turn_id)
                 atomic_json(snapshot_path, snapshot)
+            else:
+                snapshot = read_json(snapshot_path)
             self.validate_snapshot(snapshot, session_id, group["id"], turn_id)
             atomic_json(active_path, {"schemaVersion": SCHEMA, "sessionID": session_id,
                                       "turnID": turn_id, "snapshot": str(snapshot_path)})
             self.status(event, session_id, turn_id, "context_prepared", snapshot)
             return output_context(event, snapshot)
 
-        # SessionStart(source=compact) has no documented turn_id. Restore only
-        # this session's active pointer; never regenerate from the edited notes.
-        if not active_path.exists():
-            self.status(event, session_id, turn_id, "no_active_snapshot")
-            return skip_output("no_active_snapshot")
-        active = read_json(active_path)
+        # A compaction event has no turn ID. Look up the last submission for this chat.
+        active = read_json(active_path) if active_path.exists() else {}
         if not active.get("snapshot"):
             self.status(event, session_id, turn_id, "no_active_snapshot")
             return skip_output("no_active_snapshot")
@@ -266,12 +257,11 @@ class Adapter:
             raise AdapterError("Invalid snapshot size.")
 
     def handle(self, payload):
-        # Codex subagent hooks reuse the parent session_id. Never let their
-        # explicit agent markers register or overwrite the parent's state.
+        # Subagents share the parent session ID, so their events would overwrite its status.
         if isinstance(payload, dict) and (payload.get("agent_id") or payload.get("agent_type")):
             return {}
         if not in_scope(payload, self.project_root):
-            return {}  # No registration, snapshot, status, or audit outside scope.
+            return {}
         if not isinstance(payload, dict):
             raise AdapterError("Expected a hook JSON object.")
         for field in ("session_id", "hook_event_name"):
@@ -304,7 +294,6 @@ def main():
         print(canonical(result))
         return 0
     except (AdapterError, OSError, ValueError):
-        # No input text or arbitrary error payload is echoed to stderr/stdout.
         print("Sticky Notes hook failed before it could safely process the event.", file=sys.stderr)
         return 2
 

@@ -1,6 +1,6 @@
 # Live integration checks
 
-`codex_smoke.py` exercises the installed Codex app-server using isolated fixture notes. It never edits the desktop composer. Full setup is in [SETUP.md](../../docs/SETUP.md).
+`codex_smoke.py` exercises the installed Codex app-server using isolated fixture notes. Full setup is in [SETUP.md](../../docs/SETUP.md).
 
 ## Inspection
 
@@ -8,7 +8,7 @@
 python3 development/spikes/codex_smoke.py --mode inspect --directory "$PWD/development/.runs/codex-smoke"
 ```
 
-This starts a local app-server and writes `hooks-reviewed.json`, without starting model turns. Review the exact four fixture handlers, executable paths, and scope. `STICKY_NOTES_CODEX` can select the actual Codex executable.
+The inspection step writes `hooks-reviewed.json`. Check the four test hooks, executable paths, and project directory. To choose a specific Codex executable, set `STICKY_NOTES_CODEX`.
 
 ## Live smoke test
 
@@ -18,7 +18,7 @@ python3 development/spikes/codex_smoke.py --mode smoke --directory "$PWD/develop
 
 This uses the signed-in Codex account and its configured model. It consumes model quota. Prepare the MCP Python environment first, and keep the run directory inside the checkout so fixture hooks are in scope.
 
-The runner trusts the exact reviewed fixture definitions for this invocation, starts temporary threads, and checks:
+The runner starts temporary chats with the reviewed hooks and checks four replies.
 
 1. A code available only through the initial automatic note.
 2. A replacement code in the same thread's next turn.
@@ -27,8 +27,6 @@ The runner trusts the exact reviewed fixture definitions for this invocation, st
 
 The installer checks the four answers and the verification time in the local smoke report. Rerun the smoke test after changing the adapter.
 
-Reports, stderr, and fixture data stay under ignored `.runs/`. Do not upload raw reports or use the real native notebook as a fixture.
+Local files stay under `development/.runs/`. To share the replies, use the [export command](../../experiments/README.md#codex-integration-checks).
 
-## Scope
-
-This runner verifies the four Codex fixture paths above. Use the [demo guide](../../demo/README.md) for user-facing host checks and the [evidence index](../../docs/ENGINEERING_CHECKS.md) for recorded results.
+[Sample results](../../results/live-smoke/README.md) · [Demo guide](../../demo/README.md)

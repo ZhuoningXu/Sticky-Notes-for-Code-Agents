@@ -7,6 +7,6 @@ test_rejects_ambiguous_or_invalid_inputs (acceptance.RequestedBehavior) ... ok
 test_spaces_and_upper_case (acceptance.RequestedBehavior) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.000s
+Ran 7 tests in 0.0s
 
 OK

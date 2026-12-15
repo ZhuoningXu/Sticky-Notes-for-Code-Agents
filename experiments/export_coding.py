@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export an allowlisted coding result; exclude user paths, IDs and raw messages."""
+"""Summarize the parser runs and their test results."""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -58,7 +58,9 @@ def export(source, destination, kind):
         subset = [r for r in rows if r["condition"] == condition]
         summaries[condition] = {"runs": len(subset), "testPassRuns": sum(r["allTestsPassed"] for r in subset),
                                "verifiedDeliveryRuns": sum(r["deliveryVerified"] and r["exactInputVerified"] for r in subset),
-                               "medianTurnSeconds": round(statistics.median(r["elapsedSeconds"] for r in subset), 3)}
+                               "medianTurnSeconds": round(statistics.median(r["elapsedSeconds"] for r in subset), 1)}
+    for row in rows:
+        row["elapsedSeconds"] = round(row["elapsedSeconds"], 1)
     report = {"schemaVersion": 1, "kind": kind,
               "date": datetime.fromtimestamp(source.stat().st_mtime, timezone.utc).date().isoformat(),
               "dateSource": "raw report file modification time (UTC)", "task": "duration parser extension",
@@ -66,10 +68,9 @@ def export(source, destination, kind):
               "client": raw["environment"]["userAgent"], "model": raw["model"], "effort": raw["effort"],
               "notes": NOTES, "taskPrompt": PROMPT,
               "noteOrigin": "native UI" if kind == "native-rehearsal" else "isolated fixture notebook",
-              "baselineInput": "The client placed the saved note block in the user message.",
+              "baselineInput": "The script placed the saved notes before the task in the user message.",
               "modelInvocation": "Codex app-server API",
-              "humanParticipants": 0, "humanOperationTiming": "not measured", "billingCost": "not measured; existing subscription",
-              "contextCompactionTested": False, "summary": summaries, "runs": rows}
+              "summary": summaries, "runs": rows}
     (destination / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(summaries, indent=2))
 

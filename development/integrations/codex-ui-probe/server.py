@@ -1,4 +1,4 @@
-"""Local MCP App probe. No model calls, chat reads, or host configuration changes."""
+"""Check which MCP App features the host supports."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ DEFAULT_DIAGNOSTICS = ROOT.parents[1] / ".runs/codex-ui-probe/diagnostics.jsonl"
 
 
 class Diagnostic(BaseModel):
-    """Allowlist only: never accept a full host context or conversation content."""
+    """Select the capability fields shown in the local diagnostic log."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
     host_name: str = Field(max_length=128, pattern=r"^[^\r\n\t]*$")
@@ -60,17 +60,13 @@ def append_diagnostic(path: Path, report: Diagnostic) -> None:
 def create_server(diagnostics_path: Path = DEFAULT_DIAGNOSTICS) -> FastMCP:
     server = FastMCP(
         "Sticky Notes UI Probe",
-        instructions=(
-            "A local user-operated capability probe. Open its UI to inspect the host. "
-            "It never starts a model turn. The optional draft-only marker requires a "
-            "user click and the advertised openai/message extension."
-        ),
+        instructions="Show the host capabilities. The draft marker requires a click and the openai/message extension.",
     )
 
     @server.tool(
         name="open_probe",
         title="Open Sticky Notes UI capability probe",
-        description="Open a local capability display. Does not read chats or send prompts.",
+        description="Show the available host features.",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, openWorldHint=False,
         ),
@@ -105,10 +101,7 @@ def create_server(diagnostics_path: Path = DEFAULT_DIAGNOSTICS) -> FastMCP:
     @server.tool(
         name="record_probe_diagnostic",
         title="Save capability summary locally",
-        description=(
-            "Append only the allowlisted probe capability summary to its fixed local "
-            "diagnostic file. Never accepts chat, draft, or full host-context content."
-        ),
+        description="Save the capability summary in the local diagnostic log.",
         annotations=ToolAnnotations(
             readOnlyHint=False, destructiveHint=False, openWorldHint=False,
         ),

@@ -173,7 +173,7 @@ class Rehearsal(CodingRuns):
             inspector.close()
         expected = configure.configuration("/usr/bin/python3", notebook, None, ROOT)
         command = expected["hooks"]["SessionStart"][0]["hooks"][0]["command"]
-        handlers = [h for e in inventory["data"] for h in e["hooks"]]
+        handlers = smoke.hook_handlers(inventory)
         selected = [h for h in handlers if h.get("command") == command]
         if (len(selected) != 4 or any(h.get("trustStatus") != "trusted" or not h.get("enabled") for h in selected)
                 or {h.get("eventName") for h in selected} != {"sessionStart", "sessionEnd", "postCompact", "userPromptSubmit"}):

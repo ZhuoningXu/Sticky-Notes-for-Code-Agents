@@ -1,27 +1,18 @@
 # Local engineering evaluation
 
-The evaluator ran 19 scenarios with synthetic events and a temporary notebook.
-
-## Fresh note payload comparison
-
-| Method | Exact fresh payload / nonempty submissions |
-| --- | --- |
-| no_reattachment | 0 / 35 |
-| ideal_manual_refresh | 35 / 35 |
-| automatic_hook | 35 / 35 |
-
-The evaluator builds a reference block from the saved notes. It compares that block with
-the hook output and with an empty attachment. Only submissions with active notes count here.
+19 of 19 scenarios passed on every repetition.
+Each run used a synthetic event and a temporary notebook.
 
 ## Automatic hook outcomes
 
-- Exact output/status, clean exit and unchanged notebook: 95 / 95.
-- Guard/error cases with their expected outcome: 55 / 55.
-- Empty-group checks: 5 / 5.
-- Full hook process time (startup and file I/O included): median 25.318 ms, p95 27.291 ms; range 23.758-28.784 ms, n=95.
+- Calls matching the expected outcome: 95/95
+- Guard and error cases: 55/55
+- Empty note groups: 5/5
 
-A paused group should skip delivery. Oversized notes should block it. Both outcomes count
-as passes when they match the scenario. Times cover the local Python process.
+A paused group lets the message through without notes. Oversized notes stop the request.
+We checked each result against the expected behavior below.
+
+The local hook took 23.8–28.8 ms including startup and file access. The median was 25.3 ms and the 95th percentile was 27.3 ms.
 
 ## Per-scenario outcomes
 
@@ -47,14 +38,9 @@ as passes when they match the scenario. Times cover the local Python process.
 | missing_turn_identity | guard | blocked_adapter_error | 5 / 5 |
 | missing_notebook | guard | notebook_missing | 5 / 5 |
 
-## Workflow operation estimate
-
-For these nonempty submissions, ideal manual refresh requires 70 Copy/Paste operations; automatic delivery requires 0.
-This estimate counts one Copy and one Paste per submission with active notes.
-
 ## Reproduce and inspect
 
 Run `python3 experiments/evaluate.py --output development/.runs/evaluation` from the repository root.
 Run `python3 experiments/evaluate.py --summarize results/engineering/report.json --output development/.runs/reanalysis` to regenerate analysis from recorded rows.
 The [JSON report](report.json) includes the synthetic inputs, outputs, checks, and runtime versions.
-See [methodology](../../experiments/README.md) for assumptions, failure cases and limits.
+See the [evaluation guide](../../experiments/README.md) for the test cases and scoring rules.

@@ -25,7 +25,7 @@ SESSIONS = {'a': 'fixture-session-a', 'b': 'fixture-session-b', 'unbound': 'fixt
 
 
 def manual_block(group_id, notes):
-    """Independent oracle for the public native Copy format; preserve whitespace."""
+    """Format expected notes as the app's Copy command does."""
     nonempty = [text for text in notes if text.strip()]
     if not nonempty:
         return ''
@@ -103,26 +103,19 @@ def percentile95(values):
 
 
 def summarize(rows):
-    comparisons = [row for row in rows if row['category'] == 'comparison']
-    active = [row for row in comparisons if row['expectedBlock']]
+    cases = {}
+    for row in rows:
+        cases[row['case']] = cases.get(row['case'], True) and row['passed']
+    empty = [row for row in rows if row['expectedStatus'] == 'empty']
     guards = [row for row in rows if row['category'] == 'guard']
     times = [row['elapsedMs'] for row in rows]
-    methods = {}
-    for name in ['no_reattachment', 'ideal_manual_refresh', 'automatic_hook']:
-        matches = sum(row['methods'][name]['exactContent'] for row in active)
-        methods[name] = {'exactFreshPayloads': matches, 'eligibleSubmissions': len(active),
-                         'rate': matches / len(active) if active else None}
-    return {'comparison': methods,
-            'emptySubmissions': {'passed': sum(row['passed'] for row in comparisons if not row['expectedBlock']),
-                                 'total': len(comparisons) - len(active)},
+    return {'scenarios': {'passed': sum(cases.values()), 'total': len(cases)},
+            'emptySubmissions': {'passed': sum(row['passed'] for row in empty), 'total': len(empty)},
             'guardCases': {'passed': sum(row['passed'] for row in guards), 'total': len(guards)},
             'hookInvocations': {'passed': sum(row['passed'] for row in rows), 'total': len(rows)},
-            'hookProcessMs': {'n': len(times), 'median': round(statistics.median(times), 3),
-                              'p95NearestRank': round(percentile95(times), 3),
-                              'minimum': round(min(times), 3), 'maximum': round(max(times), 3)},
-            'analyticalCopyPasteOperations': {
-                'idealManualRefresh': len(active) * 2, 'automaticHook': 0,
-                'assumption': 'Count one Copy and one Paste per nonempty submission after setup.'}}
+            'hookProcessMs': {'n': len(times), 'median': round(statistics.median(times), 1),
+                              'p95NearestRank': round(percentile95(times), 1),
+                              'minimum': round(min(times), 1), 'maximum': round(max(times), 1)}}
 
 
 def evaluate(config):
@@ -176,11 +169,6 @@ def evaluate(config):
                            'actualStatus': actual_status, 'checks': checks, 'passed': all(checks.values()),
                            'hookOutput': value, 'hookExitCode': completed.returncode,
                            'contextBytes': len(context.encode('utf-8')), 'elapsedMs': round(elapsed, 3)}
-                    if category == 'comparison':
-                        row['methods'] = {
-                            'no_reattachment': {'exactContent': expected == '', 'payload': ''},
-                            'ideal_manual_refresh': {'exactContent': True, 'payload': expected},
-                            'automatic_hook': {'exactContent': checks['exactContent'], 'payload': context}}
                     rows.append(row)
     return rows
 
@@ -193,34 +181,25 @@ def render(report, methodology_link='../../experiments/README.md'):
     for row in report['rows']:
         cases.setdefault(row['case'], []).append(row)
     lines = ['# Local engineering evaluation', '',
-             f"The evaluator ran {len(cases)} scenarios with synthetic events and a temporary notebook.", '',
-             '## Fresh note payload comparison', '',
-             '| Method | Exact fresh payload / nonempty submissions |', '| --- | --- |']
-    for name, value in summary['comparison'].items():
-        lines.append('| ' + name + ' | ' + str(value['exactFreshPayloads']) + ' / ' + str(value['eligibleSubmissions']) + ' |')
-    lines += ['', 'The evaluator builds a reference block from the saved notes. It compares that block with',
-              'the hook output and with an empty attachment. Only submissions with active notes count here.', '',
-              '## Automatic hook outcomes', '',
-              f"- Exact output/status, clean exit and unchanged notebook: {overall['passed']} / {overall['total']}.",
-              f"- Guard/error cases with their expected outcome: {guards['passed']} / {guards['total']}.",
-              '- Empty-group checks: {passed} / {total}.'.format(**summary['emptySubmissions']),
-              '- Full hook process time (startup and file I/O included): median {median} ms, p95 {p95NearestRank} ms; range {minimum}-{maximum} ms, n={n}.'.format(**summary['hookProcessMs']), '',
-              'A paused group should skip delivery. Oversized notes should block it. Both outcomes count',
-              'as passes when they match the scenario. Times cover the local Python process.', '',
-              '## Per-scenario outcomes', '', '| Scenario | Category | Expected status | Passed / runs |',
-              '| --- | --- | --- | --- |']
+             "{passed} of {total} scenarios passed on every repetition.".format(**summary['scenarios']),
+             "Each run used a synthetic event and a temporary notebook.", "",
+             '## Automatic hook outcomes', '',
+             f"- Calls matching the expected outcome: {overall['passed']}/{overall['total']}",
+             f"- Guard and error cases: {guards['passed']}/{guards['total']}",
+             '- Empty note groups: {passed}/{total}'.format(**summary['emptySubmissions']), '',
+             'A paused group lets the message through without notes. Oversized notes stop the request.',
+             'We checked each result against the expected behavior below.', '',
+             'The local hook took {minimum:.1f}–{maximum:.1f} ms including startup and file access. The median was {median:.1f} ms and the 95th percentile was {p95NearestRank:.1f} ms.'.format(**summary['hookProcessMs']), '',
+             '## Per-scenario outcomes', '', '| Scenario | Category | Expected status | Passed / runs |',
+             '| --- | --- | --- | --- |']
     for case, rows in cases.items():
         first = rows[0]
         lines.append(f"| {case} | {first['category']} | {first['expectedStatus'] or 'ignored (no status)'} | {sum(row['passed'] for row in rows)} / {len(rows)} |")
-    operations = summary['analyticalCopyPasteOperations']
-    lines += ['', '## Workflow operation estimate', '',
-              f"For these nonempty submissions, ideal manual refresh requires {operations['idealManualRefresh']} Copy/Paste operations; automatic delivery requires {operations['automaticHook']}.",
-              'This estimate counts one Copy and one Paste per submission with active notes.', '',
-              '## Reproduce and inspect', '',
+    lines += ['', '## Reproduce and inspect', '',
               'Run `python3 experiments/evaluate.py --output development/.runs/evaluation` from the repository root.',
               'Run `python3 experiments/evaluate.py --summarize results/engineering/report.json --output development/.runs/reanalysis` to regenerate analysis from recorded rows.',
               'The [JSON report](report.json) includes the synthetic inputs, outputs, checks, and runtime versions.',
-              'See [methodology](' + methodology_link + ') for assumptions, failure cases and limits.', '']
+              'See the [evaluation guide](' + methodology_link + ') for the test cases and scoring rules.', '']
     return '\n'.join(lines)
 
 
@@ -233,24 +212,24 @@ def main():
     if args.summarize:
         saved = json.loads(args.summarize.read_text())
         report = {key: saved[key] for key in (
-            'schemaVersion', 'kind', 'recordedAt', 'modelCalls', 'modelVersion',
-            'compactionEvents', 'config', 'environment', 'rows')}
+            'schemaVersion', 'kind', 'recordedAt', 'config', 'environment', 'rows')}
     else:
         config = json.loads(args.config.read_text())
         report = {'schemaVersion': 1, 'kind': 'synthetic-local-hook-evaluation',
-                  'recordedAt': datetime.now(timezone.utc).isoformat(), 'modelCalls': 0, 'modelVersion': None,
-                  'compactionEvents': 0, 'config': config,
+                  'recordedAt': datetime.now(timezone.utc).isoformat(), 'config': config,
                   'environment': {'python': platform.python_version(), 'os': platform.system(),
                                   'osVersion': platform.mac_ver()[0] or platform.release(), 'architecture': platform.machine()},
                   'rows': evaluate(config)}
     report['summary'] = summarize(report['rows'])
+    for row in report['rows']:
+        row['elapsedMs'] = round(row['elapsedMs'], 1)
     report['passed'] = all(row['passed'] for row in report['rows'])
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     methodology_link = os.path.relpath(ROOT / 'experiments/README.md', args.output.resolve())
     (args.output / 'README.md').write_text(render(report, methodology_link), encoding='utf-8')
     overall = report['summary']['hookInvocations']
-    print(f"{overall['passed']}/{overall['total']} automatic hook cases met expected outcomes.")
+    print(f"{overall['passed']}/{overall['total']} hook invocations met expected outcomes.")
     return 0 if report['passed'] else 1
 
 

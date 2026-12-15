@@ -1,4 +1,4 @@
-"""A live-test helper must never accidentally enable another installed hook."""
+"""Check which hooks run during a Codex test."""
 import copy
 import importlib.util
 from pathlib import Path

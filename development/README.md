@@ -1,33 +1,16 @@
-# Development guide
+# Development
 
-Start with the [product README](../README.md) for features and [Getting started](../docs/GETTING_STARTED.md) for the app and Claude, or [SETUP.md](../docs/SETUP.md) for Codex. This directory contains the source and experimental adapters, not preconfigured user data.
-
-## Components
-
-| Directory | Responsibility |
-| --- | --- |
-| `macos/` | SwiftUI/AppKit editor, JSON persistence, group selection, local bridge, title lookup, message following. |
-| `integrations/codex/` | Submission/compaction hooks, reviewed installation, explicit session registration, metadata-only titles. |
-| `integrations/codex-mcp/` | Read-only stdio MCP service with a pinned Python environment. |
-| `integrations/claude-code/` | Explicit connection, manual draft append and opt-in automatic submission context through Mods. |
-| `integrations/codex-ui-probe/` | Experimental MCP App capability display and user-triggered draft marker. |
-| `spikes/` | Opt-in live Codex smoke runner; separate from local tests. |
-
-The native app is the notebook's only writer. See [architecture](docs/integration_design.md) before changing session identity or delivery timing.
+The [macOS app](macos/README.md) owns the notes. The [Codex hook](integrations/codex/README.md), [Claude Code plugin](integrations/claude-code/README.md), and [MCP server](integrations/codex-mcp/README.md) read the same file. See [how a note reaches a chat](docs/integration_design.md) for the data flow.
 
 ## Local checks
 
-Run from the repository root. The core suite requires macOS, Swift tools 5.9+, and Python 3:
+From the project root, with Swift 5.9+ and Python 3.9+ on macOS, run
 
 ```sh
 bash scripts/check.sh --core
 ```
 
-This runs hook/title/setup and evaluation/export/isolation tests, builds the native app, runs Swift self-checks, compares native/Python payloads, and exercises the local demo with temporary fixture data. It does not register hooks or invoke a model.
-
-Run `python3 experiments/evaluate.py --output development/.runs/evaluation` from the repository root for the separate 95-invocation engineering evaluation. Methods, baselines, data and shared results are in the [evaluation guide](../experiments/README.md). Costs and tested versions are in [resources](../docs/RESOURCES.md).
-
-For all adapters, prepare Python 3.12 and Node.js 20+ with npm:
+This builds the app and checks editing, chat selection, hook delivery, and the demo using temporary data. For the MCP tests, Claude plugin tests, and optional [UI probe](integrations/codex-ui-probe/README.md), install Python 3.12 and Node.js 20+ with npm, then run
 
 ```sh
 python3.12 -m venv development/integrations/codex-mcp/.venv
@@ -36,51 +19,16 @@ npm --prefix development/integrations/codex-ui-probe ci --ignore-scripts
 bash scripts/check.sh --all
 ```
 
-The full suite adds real local MCP stdio handshakes, Claude's mocked draft/submission runtime, and the UI probe build and tests. These are not live Codex/Claude UI tests. A failed or skipped suite must not be counted as passed. The script exits on failure and does not install dependencies automatically.
 
-Individual commands:
+The local suite runs without model calls. Live checks use an existing account and consume quota.
 
-```sh
-python3 -m unittest discover -s development/integrations/codex/tests -v
-development/integrations/codex-mcp/.venv/bin/python -m unittest discover -s development/integrations/codex-mcp/tests -v
-node --test development/integrations/claude-code/tests/*.test.js
-npm --prefix development/integrations/codex-ui-probe run build
-npm --prefix development/integrations/codex-ui-probe test
-development/integrations/codex-mcp/.venv/bin/python -m unittest discover -s development/integrations/codex-ui-probe/tests -v
-```
+## Results
 
-Run native self-checks after building:
-
-```sh
-development/.cache/native-prototype/build/debug/StickyNotesPrototype --self-check --data-directory "$PWD/development/.runs/native-checks"
-```
-
-## Live verification
-
-The opt-in [smoke runner](spikes/README.md) uses an existing Codex login and model quota. Review exact hooks before running it. The installation guide documents inspect → smoke → dry run → apply. Do not run a live check merely to regenerate a test count.
-
-Recorded integration results and their limits are listed in the [evidence index](../docs/ENGINEERING_CHECKS.md). Raw reports contain local paths/identifiers and stay in ignored `.runs/`; they are not bundled proof for a fresh installation.
+- [Local evaluation](../results/engineering/README.md). The hook ran 19 scenarios five times each. [Run the evaluation or analyze the saved rows](../experiments/README.md).
+- [Codex connection and MCP](../results/live-smoke/README.md). Four requests cover a new note, an edit, a pause, and a tool call. Repeat with [the smoke runner](spikes/README.md).
+- [Python parser](../results/delivery-pilot/README.md). All six solutions passed the seven tests. The [native editor example](../results/native-coding/README.md) uses notes entered in the app.
+- [Claude Code drafts](../results/claude-demo/README.md) and [automatic delivery](../results/claude-automatic/README.md). The first example shows Insert and Copy. The second follows an edit to the closing line of an article.
 
 ## Local files
 
-```text
-development/.data/native-ui-prototype/
-  notebook.json                 User notes and settings
-  bridge/
-    state.json                  Native draft bridge gates and bindings
-    sessions/                   Adapter registrations
-    commands/                   Pending draft requests
-    results/                    Draft acknowledgements
-    codex-hook/                 Receipt, audits, status, locks, snapshots
-
-development/.runs/             Tests, live reports, install/config backups
-development/.cache/            Build and package caches
-```
-
-Only local tests use temporary fixtures. Do not edit a running user's notebook from a second process. Do not commit notes, snapshots, logs, installation receipts, user configuration, or authentication files.
-
-## Contribution scope
-
-Keep code and maintained documentation in English; the UI supports English and Chinese. Preserve existing data and bindings when updating the schema.
-
-The implemented product includes explicit bindings, saved-note editing, both automatic adapters, Claude Insert, MCP reads, pause controls and edit recovery. Pre-submit sidebar following and native Codex Insert are unavailable. See the [evidence index](../docs/ENGINEERING_CHECKS.md) for the scope of each recorded result.
+The default data directory is `development/.data/native-ui-prototype/`. It holds `notebook.json` and the `bridge/` folder. Builds go to `development/.cache/`. Test workspaces, installation backups, and raw logs go to `development/.runs/`. Git ignores these folders because they can contain personal notes, session IDs, and local paths.

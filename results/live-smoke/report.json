@@ -21,7 +21,7 @@
       "prompt": "What is the current pinned verification code? Reply with only the code. If no pinned code was provided, reply NO_PINNED_CODE. Do not use any tools.",
       "expected": "PIN-9CA595BAC9A3",
       "observed": "PIN-9CA595BAC9A3",
-      "elapsedSeconds": 3.042,
+      "elapsedSeconds": 3.0,
       "mcpCalls": []
     },
     {
@@ -30,7 +30,7 @@
       "prompt": "What is the current pinned verification code? Reply with only the code. If no pinned code was provided, reply NO_PINNED_CODE. Do not use any tools.",
       "expected": "PIN-BA41F1050577",
       "observed": "PIN-BA41F1050577",
-      "elapsedSeconds": 1.989,
+      "elapsedSeconds": 2.0,
       "mcpCalls": []
     },
     {
@@ -39,7 +39,7 @@
       "prompt": "What is the current pinned verification code? Reply with only the code. If no pinned code was provided, reply NO_PINNED_CODE. Do not use any tools.",
       "expected": "NO_PINNED_CODE",
       "observed": "NO_PINNED_CODE",
-      "elapsedSeconds": 3.927,
+      "elapsedSeconds": 3.9,
       "mcpCalls": []
     },
     {
@@ -48,7 +48,7 @@
       "prompt": "Use only the sticky_notes_test MCP tools to list note groups, then read group <fixture-group-uuid>. Return only its pinned verification code. Do not use shell or file tools. The automatic note hook is in manual mode.",
       "expected": "MCP-64F234E9DB89",
       "observed": "MCP-64F234E9DB89",
-      "elapsedSeconds": 11.612,
+      "elapsedSeconds": 11.6,
       "mcpCalls": [
         {
           "server": "sticky_notes_test",
@@ -63,12 +63,5 @@
       ]
     }
   ],
-  "passed": true,
-  "limits": [
-    "Four small integration checks, not a coding-task benchmark or user study.",
-    "No native UI click-through, actual coding demo, or compaction experiment.",
-    "Elapsed time includes model and local orchestration; one observation per check.",
-    "Account quota was used; token usage and dollar cost were not measured.",
-    "Raw events, local paths, session IDs and installation receipts are excluded."
-  ]
+  "passed": true
 }

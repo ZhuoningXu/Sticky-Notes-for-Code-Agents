@@ -1,4 +1,4 @@
-"""Ensure publication exports cannot silently include raw or unrelated content."""
+"""Check the public fields of the smoke report."""
 import importlib.util
 import json
 from pathlib import Path
@@ -25,11 +25,13 @@ class ExportTests(unittest.TestCase):
                     'arguments': {'private': 'PRIVATE_SENTINEL'}}}} for tool in ['list_note_groups', 'read_pinned_notes']]
             self.raw['checks'].append({'name': name, 'expected': expected, 'answer': expected,
                                        'prompt': exporter.MCP_PROMPT if mcp else exporter.PROMPT,
-                                       'elapsedSeconds': 1, 'events': events, 'turnID': 'PRIVATE_SENTINEL'})
+                                       'elapsedSeconds': 1.986, 'events': events, 'turnID': 'PRIVATE_SENTINEL'})
 
     def test_only_allowlisted_fields_exported(self):
         result = exporter.export(self.raw)
         self.assertEqual(len(result['checks']), 4)
+        self.assertEqual(result['checks'][0]['elapsedSeconds'], 2.0)
+        self.assertEqual(self.raw['checks'][0]['elapsedSeconds'], 1.986)
         self.assertNotIn('PRIVATE_SENTINEL', json.dumps(result))
         self.assertNotIn('"events":', json.dumps(result))
 

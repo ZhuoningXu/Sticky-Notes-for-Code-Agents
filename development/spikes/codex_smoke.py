@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the installed Codex app-server with isolated fixture notes.
-
-No application UI draft is edited. Only test prompts are sent to the existing
-Codex subscription. Reports belong in development/.runs, not the source tree.
-"""
+"""Check note delivery and MCP reads in temporary Codex chats."""
 import argparse
 import importlib.util
 import json
@@ -31,15 +27,15 @@ def toml(value):
     return json.dumps(value)
 
 
-def isolate_hooks(reviewed, generated):
-    """Trust reviewed fixture commands and disable other hooks for this process.
+def hook_handlers(inventory):
+    return [hook for entry in inventory['data'] for hook in entry['hooks']]
 
-    Installation-receipt indices can move when another plugin installs handlers.
-    Use the current hooks/list inventory instead, and verify it again before a turn.
-    """
+
+def isolate_hooks(reviewed, generated):
+    """Run the fixture hooks in a separate Codex process."""
     commands = {handler['command'] for groups in generated['hooks'].values()
                 for group in groups for handler in group['hooks']}
-    handlers = [hook for entry in reviewed['data'] for hook in entry['hooks']]
+    handlers = hook_handlers(reviewed)
     fixtures = [hook for hook in handlers if hook.get('source') == 'sessionFlags'
                 and hook.get('command') in commands]
     if len(fixtures) != 4 or {h['command'] for h in fixtures} != commands:
@@ -51,8 +47,7 @@ def isolate_hooks(reviewed, generated):
 
 
 def verify_isolation(hooks, fixture_keys):
-    handlers = [hook for entry in hooks['data'] for hook in entry['hooks']]
-    enabled = [hook for hook in handlers if hook.get('enabled')]
+    enabled = [hook for hook in hook_handlers(hooks) if hook.get('enabled')]
     if {hook['key'] for hook in enabled} != fixture_keys or any(h.get('trustStatus') != 'trusted' for h in enabled):
         raise RuntimeError('Fixture hooks are not exclusively enabled and trusted; no model tests were started')
 
@@ -90,7 +85,6 @@ class Client:
         if "method" in value:
             self.events.append(value)
             if "id" in value:
-                # The smoke test never approves a tool or shell command.
                 self.send({"id": value["id"], "error": {"code": -32601, "message": "Test client does not approve tool actions"}})
         return value
 

@@ -1,28 +1,24 @@
 # Sticky Notes for Code Agents
 
-A native macOS note window for requirements you want to keep using in a coding-agent chat. Write one instruction per note, edit it when the task changes, and keep a separate group for each conversation.
+Keep a short list of instructions beside a Codex or Claude Code chat on macOS. For example, pin **Use only the Python standard library** in the chat where you're preparing a release. You can try a new dependency in another chat in the same project.
 
-**Codex and Claude Desktop Code can both receive saved notes when you send a message, without clicking Insert.** Codex uses scoped submission hooks. Claude uses an explicitly connected plugin with `/sticky-auto on`. Claude also supports manual Insert into an unsent draft. A read-only MCP server exposes the same notes to compatible clients.
+Once connected, the app supplies the saved notes when you send a message. Each chat has its own list. You can leave one list open while working in another chat.
 
-Build the macOS app first, then follow the setup guide for your coding agent.
-
-## Start here
-
-| Goal | Guide |
+| Task | Quick links |
 | --- | --- |
-| Build and start the macOS app; install and connect Claude | [Getting started](docs/GETTING_STARTED.md) |
-| Install Codex hooks and connect a Codex chat | [Codex setup](docs/SETUP.md) |
-| Ask a local agent to handle installation | [Copyable prompts and installation skill](docs/AGENT_INSTALL.md) |
-| Use Claude without Insert | [Claude automatic delivery](docs/CLAUDE_AUTOMATIC.md) |
-| Run a short OFF → ON demo in either host | [Demo guide](demo/README.md) |
-| Run the supplied Python task with manual Insert | [Illustrated Claude coding demo](demo/CLAUDE_RECORDING.md) |
-| Understand bindings, files and adapters | [Architecture](development/docs/integration_design.md) |
-| Run checks or reproduce results | [Development](development/README.md) · [Evaluation](experiments/README.md) · [Evidence](docs/ENGINEERING_CHECKS.md) |
-| Review course deliverables and resources | [Rubric mapping](docs/REPOSITORY_RUBRIC.md) · [Resources](docs/RESOURCES.md) · [TA feedback](docs/TA_FEEDBACK.md) |
+| Install Sticky Notes | [Quick start](#quick-start) · [Ask an agent to install it](docs/AGENT_INSTALL.md) · [Troubleshooting](#troubleshooting) |
+| Connect Codex | [Set up hooks](docs/SETUP.md) · [Connect a new chat](docs/SETUP.md#5-connect-a-codex-chat) |
+| Connect Claude Code | [Install the plugin](docs/GETTING_STARTED.md) · [Connect a new chat](docs/GETTING_STARTED.md#6-connect-this-session-and-select-its-note-group) · [Automatic delivery or Insert](docs/CLAUDE_AUTOMATIC.md) |
+| Run a demo | [Compare notes off and on](demo/README.md#short-article-demo) · [Python walkthrough with screenshots](demo/CLAUDE_RECORDING.md) |
+| Check the results | [Run local tests](development/README.md#local-checks) · [Reproduce the evaluation](experiments/README.md#run-locally) · [View results](development/README.md#results) |
+| Explore the code | [How notes reach a chat](development/docs/integration_design.md) · [MCP server](development/integrations/codex-mcp/README.md) |
+| Project details | [TA feedback and response](docs/TA_FEEDBACK.md) · [Hardware, costs, and configuration](docs/RESOURCES.md) |
 
-## Quick start: local app
+<img src="docs/images/demo/02-four-instructions.png" alt="Sticky Notes with separate instructions for a coding task" width="720">
 
-Requirements: macOS 13+, Git, and Swift tools 5.9+ from Xcode or Apple Command Line Tools. The local editor needs no model account or API key.
+## Quick start
+
+The editor needs macOS 13+, Git, and Swift 5.9+ from Xcode or Command Line Tools. It runs locally on the CPU. Editing notes and running local tests are free. The live demos use your account's model quota.
 
 ```sh
 git clone https://github.com/ZhuoningXu/Sticky-Notes-for-Code-Agents.git
@@ -31,116 +27,54 @@ bash development/macos/build.sh
 open "development/.cache/native-prototype/Sticky Notes.app" --args --data-directory "$PWD/development/.data/native-ui-prototype"
 ```
 
-For later launches, run only the `open` command from the checkout root. If the note window is hidden, use the menu-bar note icon → **Show note**, or activate Sticky Notes and press **Command + 1**. Run one app instance per data directory. The build is unsigned and not notarized; keep the checkout at a stable path because integrations use absolute paths.
+On later launches, run just the `open` command from the project root. If the window is hidden, choose **Show note** from the menu bar or press **Command + 1** in Sticky Notes.
 
-You can immediately use **Add → Copy → paste into a chat**. For automatic delivery, complete [Codex setup](docs/SETUP.md) or [Claude setup](docs/GETTING_STARTED.md).
+You can use **Add** and **Copy** immediately. To send notes automatically, set up the client you use, or [ask your agent to install it](docs/AGENT_INSTALL.md).
 
-## Codex and Claude: which action do I use?
+## Connect a chat
 
-| Step | Codex | Claude Desktop Code |
-| --- | --- | --- |
-| One-time installation | Run the smoke check, then review and install the hooks for your project. | Package and upload Sticky Notes Bridge through Plugins. |
-| Connect each chat | Ask that exact chat to run `connect_current.py` as a tool inside the configured repository scope. | In that exact Code session, run `/sticky-connect <absolute bridge path>`. |
-| Select notes | Manually select the group whose Bound session matches the connection output. | Manually select the group whose Bound session matches `/sticky-status`. |
-| Enable automatic delivery | Settings → Integration → Codex delivery mode → Automatic (Codex hooks). | Run `/sticky-auto on` after connecting. Reconnecting resets it to off. |
-| Native switches | Keep the global switch and the group's switch enabled. | Keep the global switch and the group's switch enabled. |
-| Send a task | Send the task. The hook supplies your notes. | Send the task. The plugin supplies your notes. |
-| Manual alternative | Copy and paste. Native Codex Insert is unavailable. | `/sticky-auto off`, then Insert → inspect the draft → Send. |
-| Inspect delivery | Delivery & history shows prepared hook context. | `/sticky-status` shows the automatic result. |
+**[Codex](docs/SETUP.md)** uses hooks. After installation, open a chat in the configured project and ask that chat to run the command from **Settings → Connection → Copy chat connection command**. In **Settings → Integration**, set **Codex delivery mode** to **Automatic**.
 
-After connecting, select the matching group in Sticky Notes before editing. A sidebar click changes the chat in the agent app. The note window keeps its own selection.
-
-For [MCP access](development/integrations/codex-mcp/README.md), the client lists the groups and requests one by ID. Use the host setup above for automatic delivery.
-
-## Daily use
-
-### Choose and verify a group
-
-Use the menu at the top of the note window. Codex groups show the chat title when available; Claude groups show a folder and short session ID. A manually created group starts unbound. Giving it the same name as a chat does not connect it.
+**[Claude Code](docs/GETTING_STARTED.md)** uses a plugin in the Code tab of Claude Desktop. After installation, run `/sticky-connect <bridge path>` in the chat, then `/sticky-auto on`. [How to find the path and check delivery](docs/CLAUDE_AUTOMATIC.md).
 
 <a id="verify-the-bound-session"></a>
-**Verify the bound session:** compare the Codex connection helper's full ID, or Claude's `/sticky-status`, with **… → Delivery & history → Next submission → Bound session**. The same ID is shown in Settings → Integration → Status. This is the host's session ID, separate from the note group's UUID.
+Select the matching group at the top of the note window. Under **… → Delivery & history → Next submission → Bound session**, compare the ID with the Codex command output or Claude's `/sticky-status`. Clicking a chat in the sidebar doesn't change the list you're editing.
 
-Selection controls editing. Delivery follows the session that sends the message.
+## Try it
 
-### Write and organize notes
+1. Add a note that says `End your reply with STICKY-DEMO-OK.`
+2. Check that the top switch and the chat are enabled, then wait for the note to save.
+3. Ask the connected agent `What does a unit test do?` and check the last line.
+4. Change the ending to `STICKY-DEMO-UPDATED` and ask another question.
 
-- **Add:** create one instruction per entry. Edit the text and wait for it to save before sending a task.
-- **Split:** use an entry's menu → **Split by non-empty lines**.
-- **Merge:** bottom **… → Select and merge instructions**, select at least two entries, then click **Merge**. The original order is kept.
-- **Copy:** copy the selected group's block for manual pasting. Copy works while delivery is paused.
-- **Insert:** append notes to the explicitly connected Claude session's unsent draft. It does not send the message.
-- **Pin / Settings:** keep the note above ordinary windows; adjust appearance and choose English or Chinese. Notes are not translated.
-- **History:** **… → Delivery & history → Recover previous notes** restores instructions. Each group keeps up to 20 snapshots / 256 KiB; whole-group deletion is not recoverable through this history.
+For a side-by-side comparison, try the [short writing demo](demo/README.md#short-article-demo). To review the notes in a Claude Code draft before sending, use `/sticky-auto off` and **Insert**. The [Python walkthrough](demo/CLAUDE_RECORDING.md) shows each step.
 
-<img src="docs/images/demo/03-task-before-insert.png" alt="Claude's draft contains the coding task before Insert" width="850">
+## Working with notes
 
-*Manual Insert: first type the task in Claude.*
+Use a note's menu to split it by line or delete it. The bottom menu lets you merge selected notes, pause one chat, or recover previous notes. The top switch pauses every chat. Earlier messages keep the text they already received.
 
-<img src="docs/images/demo/04-task-after-insert.png" alt="Claude's unsent draft contains the task followed by a Sticky Notes block" width="850">
+Notes are stored in `development/.data/native-ui-prototype/notebook.json`. Keep automatic notes under 2,000 UTF-8 bytes including formatting. See the [app guide](development/macos/README.md) for pinning, language settings, and history.
 
-*Click Insert, review the appended notes, then press Send. With automatic delivery, the task stays unchanged in the composer.*
+## Tests and results
 
-### Pause, edit or delete
+Run these commands from the project root. They use temporary notes and make no model calls.
 
-The top **Enable Sticky Notes** switch pauses delivery for all groups. The bottom menu's **Pause this conversation** pauses only the selected group; **Enable this conversation** resumes it. Both hosts honor these switches after automatic delivery is configured. Pausing preserves your notes.
-
-Saved changes apply to the next message. Earlier copies stay in chat history. Pause delivery with the switches before quitting, since the Codex hook can still read the notebook while the window is closed.
-
-To delete an individual instruction, use its menu. To delete an entire connected group, disconnect its adapter first. For Claude, run `/sticky-disconnect` in the bound session. Codex has no equivalent slash command; pause its notes and use the [removal steps](docs/SETUP.md#disable-or-remove) if you want to remove the integration. Do not delete live bridge files to bypass a deletion warning.
-
-### Inspect delivery
-
-Automatic delivery allows **2,000 UTF-8 bytes including formatting**. Shorten the notes if the block exceeds that limit.
-
-In Codex, **Delivery & history** shows the saved notes, the current snapshot and the hook status. `context_prepared` means the hook built the block. In Claude, run `/sticky-status`. A result of `context_accepted` means Claude kept the block with your message. Check the final reply for the requested changes.
-
-### Optional message following
-
-**Follow latest Codex message** selects the group of the most recently observed in-scope user submission. It runs after submission, defers a switch while you edit, and turns off when you select a group manually. It does not track sidebar clicks or a new blank chat. For switching chats before editing notes, use manual selection.
-
-## How it works
-
-```text
-Native macOS app → notebook.json (saved notes and settings)
-    ├─ Codex hook → exact session → frozen turn snapshot → host context
-    ├─ Claude automatic adapter → exact session → saved notes → submission context
-    ├─ Native Insert → local bridge → connected Claude session's unsent draft
-    └─ Read-only MCP → list groups → read an explicit group UUID
+```sh
+bash scripts/check.sh --core
+python3 experiments/evaluate.py --output development/.runs/evaluation
 ```
 
-The native app is the notebook's normal writer. Adapters read saved data and exchange connection/delivery metadata through the local bridge. The configured Codex repository and its subdirectories form one scope; selecting another folder in Settings alone does not reinstall hooks.
+The [19 local scenarios](results/engineering/README.md) check which notes reach each chat. The [parser comparison](results/delivery-pilot/README.md) uses the same three instructions in the message or through the Codex hook. The [Claude Code example](results/claude-automatic/README.md) follows one edit to the next reply.
+
+To reproduce Section 5.1 of the report, [compare both adapters with Copy and test snapshot recovery](experiments/README.md#replay-and-snapshot-recovery).
 
 ## Troubleshooting
 
-| Symptom | What to check |
+| Problem | What to try |
 | --- | --- |
-| No yellow note window | Menu-bar icon → Show note, or Command + 1 while Sticky Notes is active. |
-| Codex Automatic is disabled | Complete the smoke test and scoped installation; use Settings → Connection → Check local setup. |
-| Codex says the working directory is outside the configured repository | Open the intended chat in the installed scope, or reconfigure that scope using [SETUP.md](docs/SETUP.md). Running the helper in an unrelated chat does not bind the desired one. |
-| New chat has no note group | Keep the app open; run its connection procedure and check the notebook/bridge path. |
-| Claude command is unknown | Confirm Sticky Notes Bridge is Added and use a fresh compatible local Code session. Ordinary web Chat is not supported. |
-| Claude is connected but notes are not automatic | Run `/sticky-auto on`; check both native switches and the matching group. |
-| Insert is disabled | Codex has no native Insert. For Claude, connect, select its group, add notes, and enable both switches. |
-| Draft has a stale marked block | Remove the complete old block before inserting again or sending automatically. The plugin does not overwrite your draft. |
-| Notes are delivered but an output rule is missed | Compare the reply with the saved text and check the bound session ID. If both are current, ask the agent to correct the missed rule. |
-| Group deletion is blocked | Disconnect its adapter first; individual instructions can still be deleted. |
-
-## Storage and checks
-
-The app stores your notes in `development/.data/native-ui-prototype/notebook.json`. The selected agent receives the enabled notes with your task. Title sync reads chat metadata. The Claude upload ZIP contains the plugin source and manifest. See [how the adapters use the notebook](development/docs/integration_design.md).
-
-[Tests and results](docs/ENGINEERING_CHECKS.md) cover 95 local hook runs, the six-run Python comparison, Codex MCP access, and Claude's draft and automatic delivery. Start with the [writing example](results/claude-automatic/README.md) to see how editing one note changed the next reply.
-
-## Repository layout
-
-```text
-docs/          Installation, usage, resources and evidence index
-development/   Native app, adapters and architecture
-demo/          Short article demo and supplied Python coding task
-experiments/   Reproducible evaluation and analysis
-data/          Data provenance
-results/       Recorded results and reproducibility metadata
-skills/        Portable agent installation instructions
-scripts/       Check and packaging commands
-```
+| The note window is hidden | Choose **Show note** from the menu bar or press **⌘1** with Sticky Notes active. |
+| Codex says the chat is outside the configured repository | Open a chat in the configured project or [change the project path](docs/SETUP.md#if-the-helper-reports-an-out-of-scope-directory). |
+| Codex Automatic is unavailable | Run **Settings → Connection → Check local setup**. Follow the [hook setup steps](docs/SETUP.md#3-verify-in-isolated-codex-test-chats) for any missing checks. |
+| Claude Code doesn't recognize `/sticky-connect` | Confirm **Sticky Notes Bridge** is marked **Added**, then open a [new local Code chat](docs/GETTING_STARTED.md#5-open-a-new-claude-code-session). |
+| A message is missing its notes | [Match the chat ID](#verify-the-bound-session), check both switches, and wait for the notes to save. In Claude Code, run `/sticky-auto on` after reconnecting. |
+| **Insert** is disabled | Select a connected Claude Code group with a saved note and enable both switches. In Codex, use **Copy** or **Automatic**. |

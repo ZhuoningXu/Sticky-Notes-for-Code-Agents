@@ -1,14 +1,8 @@
 # Demo guide
 
-Use the short article demo to show automatic delivery in either Codex or Claude Desktop Code. It needs two short model responses, plus an optional saved-note update. Use the Python task if you want to demonstrate code changes and tests.
+The writing demo takes two messages in Codex or Claude Code. A third message shows what happens after you edit a note. These messages use your account quota.
 
-| Demo | Purpose | Setup |
-| --- | --- | --- |
-| Short article, either host | Compare delivery OFF and ON; check a saved edit on the next message. | [Codex](../docs/SETUP.md) or [Claude](../docs/GETTING_STARTED.md) |
-| Python coding, Codex | Show automatic notes, code changes and independent tests. | [Coding steps below](#prepare-a-live-coding-example) |
-| Python coding, Claude Insert | Show the visible draft, manual Copy/Insert and independent tests. | [Illustrated walkthrough](CLAUDE_RECORDING.md) |
-
-Model responses consume your account quota. The local checks below make no model calls. Use a fresh chat for a clean comparison; turning delivery off does not remove instructions already in history.
+For the Python task, use the [Codex instructions](#prepare-a-live-coding-example) or the [illustrated Claude Code walkthrough](CLAUDE_RECORDING.md).
 
 ## Short article demo
 
@@ -25,13 +19,13 @@ If missing, build it with `bash development/macos/build.sh`. Restore a hidden wi
 Create a **new conversation**, then follow only your host's branch:
 
 - **Codex:** open the chat inside the installed repository scope. Ask that chat to run the connection helper as a tool using [these steps](../docs/SETUP.md#5-connect-a-codex-chat). Select **Settings → Integration → Codex delivery mode → Automatic (Codex hooks)**.
-- **Claude:** use a new local Code session with the plugin loaded. Run `/sticky-connect <absolute bridge path>`, then `/sticky-auto on`. Use `/sticky-status` to obtain its full ID. [Exact connection steps](../docs/GETTING_STARTED.md#6-connect-this-session-and-select-its-note-group).
+- **Claude:** use a new local Code session with the plugin loaded. Run `/sticky-connect <absolute bridge path>`, then `/sticky-auto on`. Use `/sticky-status` to obtain its full ID. [Connection steps](../docs/GETTING_STARTED.md#6-connect-this-session-and-select-its-note-group).
 
 In Sticky Notes, manually select that session's group. Compare **… → Delivery & history → Next submission → Bound session** with the connection output. Keep this group enabled: the menu should offer **Pause this conversation**. Connect does not automatically select the group.
 
 ### 2. Add four separate notes
 
-Use **Add** once per block. Put these in Sticky Notes, not the agent's input box. Wait for Save after editing.
+Use **Add** in Sticky Notes once for each block below. Wait for the notes to save.
 
 ```text
 Write exactly three body paragraphs in English. Each paragraph must contain exactly two short sentences.
@@ -59,7 +53,7 @@ Send only this task:
 Write a short article about how a student team can use an AI coding agent in a small programming project. Answer directly in chat. Do not use tools browse read or edit files or delegate work.
 ```
 
-Keep the output without correcting it. Inspect `global_disabled` in Claude's `/sticky-status`, or the Codex hook outcome in Delivery & history. The first response may happen to satisfy some rules; record what it actually does.
+Keep the first reply for comparison. Check for `global_disabled` in Claude's `/sticky-status` or the Codex hook outcome in **Delivery & history**.
 
 ### 4. Run the ON condition
 
@@ -74,7 +68,7 @@ Check the response against all four notes:
 | Language | Simple, friendly and practical; under 100 body words. |
 | Marker | `STICKY-DEMO-OK` on the final line. |
 
-Check the delivery status separately: Codex `context_prepared`, or Claude `context_accepted`. Neither status alone proves that all output rules were followed.
+Look for `context_prepared` in Codex or `context_accepted` in Claude. Compare the reply with the four rules above.
 
 ### 5. Optional: edit one note and send a new task
 
@@ -90,9 +84,9 @@ Wait for Save and send:
 Write a new short article about how a student team can review code suggested by an AI coding agent. Answer directly in chat. Do not use tools browse read or edit files or delegate work.
 ```
 
-The new response should preserve the format and use `STICKY-DEMO-UPDATED`. Inspect both the delivery result and the response. Record missed rules as failures rather than correcting the task to include the expected marker.
+Check that the new reply keeps the same format and ends with `STICKY-DEMO-UPDATED`.
 
-This demo shows control over fresh instruction delivery and whether the output follows it. The ON turn can still see the OFF turn's article, so interpret the two outputs as a sequential demonstration. Use a fresh conversation for each clean repetition. [Record observations here](../docs/LIVE_DEMO_CHECKLIST.md).
+For another comparison, use a fresh chat so the earlier replies stay out of the next run.
 
 ## Understand the supplied task
 
@@ -120,19 +114,19 @@ python3 -m unittest test_existing -v
 ```
 
 6. Send: `Implement TASK.md. Run the existing and acceptance tests. Do not modify the tests.` No Insert is needed.
-7. Inspect the actual code diff, then independently run inside that workspace:
+7. Review the code changes, then run the tests in the task folder.
 
 ```sh
 python3 -m unittest test_existing acceptance -v
 ```
 
-Expect seven passing tests after a correct implementation. Confirm task/test files are unchanged. Inspect the exact prepared Codex snapshot in Delivery & history separately from the code/test outcome.
+All seven tests should pass. Check that the task and test files stayed unchanged. In Codex, open **Delivery & history** to compare the snapshot with your notes.
 
-For manual Claude Insert with screenshots, follow [CLAUDE_RECORDING.md](CLAUDE_RECORDING.md). For the scripted comparison of explicit notes and automatic hooks, see the [coding pilot protocol](../experiments/CODING_PILOT.md).
+For manual Claude Insert with screenshots, follow [CLAUDE_RECORDING.md](CLAUDE_RECORDING.md). To compare notes in the prompt with automatic delivery, see the [coding pilot protocol](../experiments/CODING_PILOT.md).
 
 ## Demonstrate controls and recovery
 
-Edit a note and inspect the next submission. Delete one instruction, then use **… → Delivery & history → Recover previous notes** to restore it. Pause a group and inspect the skip status; earlier chat context is not erased. Switch groups manually to show separate contents. Do not promise sidebar-click following.
+Edit a note and inspect the next submission. Delete one instruction, then use **… → Delivery & history → Recover previous notes** to restore it. Pause a group and check the status on the next message. Switch groups in the editor to see the notes for each chat.
 
 ## Rehearse local behavior
 
@@ -143,6 +137,6 @@ bash scripts/check.sh --core
 python3 demo/smoke.py --report development/.runs/demo-smoke.json
 ```
 
-The smoke command exercises the hook with disposable synthetic events: edits, deletion, isolation, pauses, Manual mode, oversize and scope. It does not alter the real notebook, configure a host or call a model. Local process timings are not agent response times.
+The smoke test uses a temporary notebook to check edits, deletions, chat selection, pauses, Manual mode, size limits, and project boundaries. It runs offline.
 
-See [recorded evidence](../docs/ENGINEERING_CHECKS.md) for observed results. A demo procedure is not itself a successful run.
+[Recorded results](../development/README.md#results)

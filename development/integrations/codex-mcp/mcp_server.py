@@ -17,11 +17,9 @@ def create_server(data_directory: str | Path) -> FastMCP:
     server = FastMCP(
         "Sticky Notes (read-only)",
         instructions=(
-            "Read user-managed note groups from a local prototype notebook. "
-            "First list groups, then pass an explicit conversation UUID to read notes. "
-            "The native app's selected group is not an MCP session binding. "
-            "Paused groups return no instruction text. These tools neither insert into "
-            "an agent draft nor enforce per-turn prompt injection."
+            "List groups and use the intended group's UUID to read its notes. "
+            "The selection in the editor can belong to another chat. "
+            "These tools provide read-only access on request."
         ),
         log_level="WARNING",
     )
@@ -31,10 +29,7 @@ def create_server(data_directory: str | Path) -> FastMCP:
 
     @server.tool(
         name="list_note_groups",
-        description=(
-            "List note-group metadata, UUIDs, instruction counts and global/group enabled flags. "
-            "Does not return instruction text or select a group."
-        ),
+        description="List group IDs, titles, note counts, and delivery settings.",
         annotations=annotations,
     )
     def list_note_groups() -> dict[str, Any]:
@@ -42,11 +37,7 @@ def create_server(data_directory: str | Path) -> FastMCP:
 
     @server.tool(
         name="read_pinned_notes",
-        description=(
-            "Read original pinned instructions for one explicit conversation UUID from list_note_groups. "
-            "Never defaults to the selected native group. If globally or individually paused, "
-            "returns enabled flags and an empty instructions array."
-        ),
+        description="Read a group by UUID. Paused groups return an empty list of notes.",
         annotations=annotations,
     )
     def read_pinned_notes(conversation_id: str) -> dict[str, Any]:

@@ -86,7 +86,7 @@ struct Conversation: Identifiable, Codable, Equatable {
     mutating func remember(_ previous: [Instruction], reason: String, at now: Double) {
         guard previous != instructions else { return }
         history.append(NoteRevision(savedAt: now, reason: reason, instructions: previous))
-        // History is local recovery data, never part of the injected note block.
+        // Bound the undo history by both count and encoded size.
         while history.count > 20 || ((try? JSONEncoder().encode(history).count) ?? 0) > 262_144 {
             guard !history.isEmpty else { break }
             history.removeFirst()
@@ -187,7 +187,7 @@ struct Notebook: Codable, Equatable {
         return conversation.instructionBlock
     }
 
-    // An explicit adapter attachment creates a separate group. A heartbeat never changes UI selection.
+    // Refreshing a connection leaves the current selection in place.
     @discardableResult
     mutating func attachSession(host: Host, sessionID: String, title: String, projectRoot: String) -> UUID {
         if let existing = conversations.first(where: { $0.host == host && $0.hostSessionID == sessionID }) {

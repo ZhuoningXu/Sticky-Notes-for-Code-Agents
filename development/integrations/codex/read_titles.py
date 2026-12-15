@@ -118,7 +118,6 @@ def read_titles(client, registered, project, deadline):
                     or not actual_cwd.resolve().is_relative_to(project)
                     or not isinstance(title, str) or not title.strip() or len(title.encode()) > 4096):
                 continue
-            # Preserve the exact host title, including Unicode. Never derive a name from message contents.
             result.append({"sessionID": session, "projectRoot": cwd, "title": title})
         except (ValueError, KeyError, TypeError, AttributeError):
             continue

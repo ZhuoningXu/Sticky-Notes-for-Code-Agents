@@ -1,37 +1,24 @@
-# Real coding delivery pilot
+# Comparing two ways to send notes to Codex
 
-This small experiment compares two ways to deliver the same three requirements:
+The [parser task](../demo/sample-project/TASK.md) asks Codex to extend `parse_duration(text)` to support hours, uppercase units, and whitespace. We ran it six times with the same three requirements.
 
-1. **Explicit user message:** the evaluation client places the complete note block
-   before the task. This represents the input produced by correct copy/paste.
-2. **Automatic hook:** the task contains no note text. The real hook reads a bound
-   notebook group and supplies its snapshot through Codex's hook interface.
+- **In message** — The script placed the saved notes above the task and set the hook to Manual.
+- **Automatic** — The script sent the task alone. The hook read the notes for that chat.
 
-For a run using notes entered in the macOS editor, see the [native coding example](../results/native-coding/README.md).
+Both methods used the same test notebook. The [macOS example](../results/native-coding/README.md) repeats the comparison with notes entered in the app.
 
 ## Protocol
 
-- One small Python task: extend `parse_duration(text)` to hours, uppercase units
-  and whitespace while preserving the original behavior.
-- Three runs per condition; six fresh workspaces and six fresh model sessions.
-- Order: explicit, automatic, automatic, explicit, explicit, automatic.
-- Same configured model, frozen to the first resolved model, with low effort.
-- Identical starter files, task prompt and requirement text across conditions.
-- Only the four reviewed fixture hooks enabled in this temporary app-server.
-  Persistent host configuration and the running native notebook are unchanged.
-- Workspace-write sandbox, networking off for model shell tools, no approval
-  requests accepted. The model is asked to use only file/shell tools in its task
-  directory and to leave tests unchanged.
+Each run starts with a fresh chat and a copy of the starter project. The order is in message, automatic, automatic, in message, in message, automatic. All six runs use the first chat's model with low reasoning effort.
 
-The independent collector checks for changes to the test files, runs seven existing/acceptance
-tests, inspects the public signature, records imports and changed files, and checks
-the hook status and exact snapshot against the submitted prompt. See the [six generated solutions](../results/delivery-pilot/outputs/).
+The test process enables the four project hooks. Codex can edit files in its workspace and run shell commands with network access disabled. After each run, the script compares the context Codex received with the saved notes, checks the function signature and imports, and runs the seven tests. It also records which files changed.
+
+[Run times and test results](../results/delivery-pilot/README.md) · [Generated solutions](../results/delivery-pilot/outputs/)
 
 ## Run with a logged-in Codex installation
 
 These commands use the account's model quota. Set `STICKY_NOTES_CODEX` if the
-executable is not in one of the documented locations. Use a new run directory;
-completed or partial results are never silently overwritten.
+executable is not in one of the documented locations. Choose a new directory for each run.
 
 ```sh
 python3 experiments/compare_delivery.py \
@@ -50,22 +37,17 @@ python3 experiments/export_coding.py \
   --output development/.runs/my-delivery-summary --kind fixture-pilot
 ```
 
-The exporter requires six completed turns and removes host paths, session IDs,
-raw model responses and raw tool events. Inspect failures in the local report;
-do not discard a failed turn and count a retry as the original observation.
+The export includes the six completed turns. You can inspect errors in the local `raw-report.json` file.
 
-## Optional native-note rehearsal client
+## Try the macOS editor
 
-After installing the app and hooks, this starts six neutral READY turns, registers
-test groups, and prints a private loopback URL for a local evaluation form:
+To try the task with your own notes, install the app and hooks, then run the command below. It starts six chats with a READY message and prints a local URL for the form.
 
 ```sh
 python3 experiments/live_coding.py \
   --directory development/.runs/my-native-rehearsal
 ```
 
-Enter the three requirements in each automatic group using the macOS app. Leave manual groups empty. For a manual run, click Copy in the app, then paste the text into the form. The form checks the pasted block before submitting. Stop the server with Ctrl-C. Keep notebook backups local.
+Enter the three requirements in the automatic groups. Leave the manual groups empty. To send notes in the message, use **Copy** in the app and paste the text into the form. The form checks the text before sending. Stop the server with **Ctrl+C**.
 
-## Interpretation
-
-Both methods supply the same requirements. Compare the text sent to the host and the seven test outcomes for each run. The timer starts at submission and stops when the model turn finishes.
+The timer runs from submission to the end of the model turn.

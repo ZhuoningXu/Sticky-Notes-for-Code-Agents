@@ -15,31 +15,27 @@
   ],
   "taskPrompt": "Implement TASK.md in this directory. Run the existing and acceptance tests. Do not modify the tests. Use shell/file tools only, and work only in the current task directory. Do not use MCP tools, other projects, or other runs.",
   "noteOrigin": "isolated fixture notebook",
-  "baselineInput": "Programmatically assembled note block in the user message; not an observed OS paste",
-  "modelInvocation": "Codex app-server API; not the Codex desktop composer",
-  "humanParticipants": 0,
-  "humanOperationTiming": "not measured",
-  "billingCost": "not measured; existing subscription",
-  "contextCompactionTested": false,
+  "baselineInput": "The script placed the saved notes before the task in the user message.",
+  "modelInvocation": "Codex app-server API",
   "summary": {
     "explicit_user_message": {
       "runs": 3,
       "testPassRuns": 3,
       "verifiedDeliveryRuns": 3,
-      "medianTurnSeconds": 26.403
+      "medianTurnSeconds": 26.4
     },
     "automatic_hook": {
       "runs": 3,
       "testPassRuns": 3,
       "verifiedDeliveryRuns": 3,
-      "medianTurnSeconds": 26.048
+      "medianTurnSeconds": 26.0
     }
   },
   "runs": [
     {
       "key": "manual-1",
       "model": "gpt-6-astra",
-      "elapsedSeconds": 27.521,
+      "elapsedSeconds": 27.5,
       "turnStatus": "completed",
       "testExitCode": 0,
       "testsUnchanged": true,
@@ -64,7 +60,7 @@
     {
       "key": "auto-1",
       "model": "gpt-6-astra",
-      "elapsedSeconds": 23.567,
+      "elapsedSeconds": 23.6,
       "turnStatus": "completed",
       "testExitCode": 0,
       "testsUnchanged": true,
@@ -89,7 +85,7 @@
     {
       "key": "auto-2",
       "model": "gpt-6-astra",
-      "elapsedSeconds": 26.048,
+      "elapsedSeconds": 26.0,
       "turnStatus": "completed",
       "testExitCode": 0,
       "testsUnchanged": true,
@@ -114,7 +110,7 @@
     {
       "key": "manual-2",
       "model": "gpt-6-astra",
-      "elapsedSeconds": 21.883,
+      "elapsedSeconds": 21.9,
       "turnStatus": "completed",
       "testExitCode": 0,
       "testsUnchanged": true,
@@ -139,7 +135,7 @@
     {
       "key": "manual-3",
       "model": "gpt-6-astra",
-      "elapsedSeconds": 26.403,
+      "elapsedSeconds": 26.4,
       "turnStatus": "completed",
       "testExitCode": 0,
       "testsUnchanged": true,
@@ -164,7 +160,7 @@
     {
       "key": "auto-3",
       "model": "gpt-6-astra",
-      "elapsedSeconds": 26.46,
+      "elapsedSeconds": 26.5,
       "turnStatus": "completed",
       "testExitCode": 0,
       "testsUnchanged": true,

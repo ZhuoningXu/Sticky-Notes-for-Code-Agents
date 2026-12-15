@@ -44,7 +44,7 @@ export async function appendTestMarker(app, capabilities, platform, userInitiate
   if (!canAppend(capabilities, platform)) {
     throw new Error("The host did not advertise the required draft extension.");
   }
-  // Never call bare ui/message: its default is send:true.
+  // The host defaults to send:true when this flag is missing.
   return app.sendMessage(draftOnlyParams(), { timeout: 10000 });
 }
 

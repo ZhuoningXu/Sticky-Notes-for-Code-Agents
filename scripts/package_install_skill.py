@@ -16,32 +16,22 @@ def package(output):
     output = Path(output).resolve()
     if output.suffix != ".zip":
         raise ValueError("Choose a .zip output file")
-    # Resolve the complete allowlist before writing, and never follow source links.
-    sources = {}
-    for name in FILES:
-        path = SKILL / name
-        if path.is_symlink() or not path.is_file() or path.resolve() != SKILL.resolve() / name:
-            raise ValueError(f"Expected a regular skill source file: {name}")
-        sources[name] = path.read_bytes()
     output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = None
-    try:
-        with tempfile.NamedTemporaryFile(dir=output.parent, prefix=".install-skill-", suffix=".zip", delete=False) as stream:
-            temporary = Path(stream.name)
-        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-            for name, data in sources.items():
+    with tempfile.TemporaryDirectory(dir=output.parent) as directory:
+        temporary = Path(directory) / output.name
+        with zipfile.ZipFile(temporary, "w") as archive:
+            for name in FILES:
+                path = SKILL / name
+                if path.resolve() != SKILL.resolve() / name or not path.is_file():
+                    raise ValueError(f"Expected a regular skill source file: {name}")
                 info = zipfile.ZipInfo(f"{SKILL_NAME}/{name}", date_time=(2026, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_DEFLATED
                 info.external_attr = 0o100644 << 16
-                archive.writestr(info, data)
+                archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
         temporary.replace(output)
-    finally:
-        if temporary is not None and temporary.exists():
-            temporary.unlink()
     return {"path": str(output), "skill": SKILL_NAME,
             "files": [f"{SKILL_NAME}/{name}" for name in FILES],
             "bytes": output.stat().st_size,
-            "note": "Instruction bundle only. No app, plugin code, notes, credentials, or host configuration."}
+            "note": "The ZIP contains the setup instructions and skill metadata."}
 
 
 if __name__ == "__main__":

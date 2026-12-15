@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Explicitly bind the Codex chat running this tool to a native note group.
-
-Uses the invoking tool's CODEX_THREAD_ID, never a most-recent-session lookup.
-This registration does not simulate a hook invocation or submit any context.
-The native app remains the only writer of notebook.json.
-"""
+"""Register the Codex chat identified by CODEX_THREAD_ID."""
 import argparse
 import hashlib
 import json

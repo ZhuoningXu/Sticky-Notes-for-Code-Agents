@@ -1,48 +1,33 @@
-# Codex automatic context hook prototype
+# Codex hooks
 
-This local Python adapter reads the native prototype's `notebook.json` without modifying it. It matches **`host == "Codex"` and the exact `hostSessionID`** from Codex's hook `session_id`. It never selects the native app's current group as a fallback.
+[Install the hooks](../../../docs/SETUP.md#4-install-the-scoped-hooks) for the project where you use Codex. The [connection helper](../../../docs/SETUP.md#5-connect-a-codex-chat) reads `CODEX_THREAD_ID` in the chat and registers that ID with the app.
 
-## Input and output
+## How a message gets its notes
 
-Codex sends one JSON object on stdin. Shared fields include `session_id`, `cwd`, `hook_event_name`, and optional `transcript_path`. `UserPromptSubmit` also supplies `turn_id` and `prompt`; this adapter does not record or interpret `prompt`, and never opens the transcript.
+Codex sends one JSON object to `hook.py` on standard input. The hook checks the working directory (`cwd`) and looks up the note group by `session_id`. You can keep a different group open in the editor.
 
-- `SessionStart` registers the real session with the native bridge. Only `source:"compact"` restores context. The other sources (`startup`, `resume`, `clear`, `fork`) do not load notes early.
-- `UserPromptSubmit` reads the exact bound group when global delivery, that group, and **automatic mode** are enabled. It prepares one immutable snapshot for the turn.
-- `SessionStart(source:"compact")` restores the active snapshot, including during an automatic compaction inside a turn. Pending note edits/deletions take effect at the next user turn. Global/group disabling or returning to manual mode stops restoration.
-- `PostCompact` records the event only: it does not accept `additionalContext`.
-- `SessionEnd` publishes `attached:false`. Changing the visible UI conversation does not reliably trigger it.
+- `SessionStart` registers the chat. The app looks up its title with `thread/read(includeTurns:false)`.
+- `UserPromptSubmit` reads the enabled notes in Automatic mode and saves a copy for that `turn_id`. If the hook runs twice for the same turn, it reuses that copy.
+- `SessionStart` with `source: "compact"` restores the saved copy while the group is still enabled. Edits take effect on the next message. `PostCompact` records the event.
+- `SessionEnd` marks the chat as detached.
 
-Supported injections return:
+Codex receives the notes as developer context. A typical response looks like this.
 
 ```json
-{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"the complete frozen note block"}}
+{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"<formatted notes>"}}
 ```
 
-Codex treats this as additional **developer context**. The wrapper, markers, and notes together must fit **2,000 UTF-8 bytes**. Configuration uses `additionalContextLimit:0` with this strict adapter cap, so a supported handler does not spill the note block to a file preview. The automatic cap is intentionally smaller than the manual draft Insert limit. Oversize, corrupt, or ambiguous bound state blocks the affected prompt/compact continuation rather than silently sending partial notes.
+The full text, including the wrapper, must fit in 2,000 UTF-8 bytes. If the notes are too long or two groups claim the same chat, the hook blocks delivery and reports the problem. A paused or empty group lets the message through without notes.
 
-Empty notes, disabled delivery, manual mode, missing notebook, unbound session, and missing active snapshots return an explicit no-injection status. A new empty/disabled turn clears the active pointer to prevent an earlier turn's notes from returning.
+## Local files
 
-## Paths and reviewable configuration
+The default notebook is `development/.data/native-ui-prototype/notebook.json`. Next to it, `bridge/sessions/` holds chat registrations. A session's filename comes from the SHA-256 hash of `"Codex\n" + session_id`.
 
-Defaults:
+`bridge/codex-hook/` stores the saved copies and delivery history. The copies contain note text. The history records IDs, note versions, timestamps, sizes, and outcomes. `context_prepared` marks a submission and `context_restored` marks a restore. **Follow latest Codex message** uses the most recent submission to select a group in the editor.
 
-- Notebook: `development/.data/native-ui-prototype/notebook.json`, resolved from this adapter's location.
-- Native session discovery: `<notebook directory>/bridge/sessions/{sessionKey}.json`.
-- Snapshots, active pointers, status, locks, audit: `<notebook directory>/bridge/codex-hook/`.
-- `sessionKey` is lowercase SHA-256 of `"Codex\n" + session_id`.
+## Local testing
 
-The registration uses `attached:true`, `canInsertDraft:false`, Unix-second timestamps, and a folder/session-ID fallback title. It is refreshed only at hook events, **not a continuous heartbeat and not UI focus detection**. The native app retains idle Codex registrations for group discovery and reads real titles using `read_titles.py` through public app-server `thread/read(includeTurns:false)`. The live draft-adapter freshness limit is 10 seconds. Hook registrations never advertise composer insertion. The separate [MCP App probe](../codex-ui-probe/README.md) checks the host's draft capability; its native-app integration remains unverified.
-
-The native **Follow latest Codex message** option reads the existing metadata-only
-audit tail and selects the exact bound group for the latest `UserPromptSubmit`.
-Compaction, other-project records, and duplicate/older events do not change the
-selection. This does not detect clicking a different chat in Codex's sidebar.
-The app remains the notebook's only writer; the title helper does not modify hooks,
-config, chats, instructions, or the selected group and does not invoke a model.
-
-To explicitly register the chat running a Codex tool before its next real hook event, run `python3 development/integrations/codex/connect_current.py` from the project root. It reads that tool's `CODEX_THREAD_ID` and lets the native app create a separate group. It does not invoke a hook, write `notebook.json`, send a prompt, or infer the most recently active conversation. See [verified integration scope](../../../docs/ENGINEERING_CHECKS.md).
-
-Override paths for isolated tests with absolute `STICKY_NOTES_NOTEBOOK` and `STICKY_NOTES_RUNTIME_DIR`. Optional `STICKY_NOTES_PROJECT_ROOT` restricts the adapter to that canonical absolute project root and its subdirectories. Outside that scope it returns `{}` without reading notes or writing registration, audit, status, or snapshots. Use this restriction if adding a handler to a shared/global hook layer. Do not use the user's notebook as a test fixture. Example, from the project root:
+From the project root, print a configuration for a test notebook and run the adapter tests.
 
 ```sh
 python3 development/integrations/codex/configure.py \
@@ -50,30 +35,9 @@ python3 development/integrations/codex/configure.py \
   --runtime /absolute/test-data/hook-runtime \
   --project-root /absolute/path/to/the/project \
   --format toml
-```
-
-The generator prints an inline `[hooks]` TOML fragment; `--format json` prints a `hooks.json` object. It performs no installation and changes no host settings. Review the absolute script, Python, and notebook paths before using the generated configuration in a dedicated test session. Its shell command is quoted with Python's `shlex`, including paths with spaces.
-
-Codex discovers `hooks.json` or inline hooks next to active config layers. User/project/plugin hooks require review and trust of their exact current hash through `/hooks`. Avoid configuring this adapter twice, because hook layers merge.
-
-For an end-to-end smoke run, first let `SessionStart` register the test session. The native app can then import a separate Codex note group. Add a short test note, choose automatic mode, and send a second prompt in that same session. Alternatively prepare an isolated fixture with a known, real session ID before resuming it. A fresh random session cannot consume a fixture bound to an invented ID.
-
-## Evidence and privacy
-
-`events.jsonl` and `status/{sessionKey}.json` contain allowlisted session/event/turn IDs, outcome, note version, byte count, native group ID, and timestamps. They contain neither user prompt text nor note text. The immutable snapshot files necessarily contain the pinned notes for restoration and are written with user-only permissions. Session locks serialize this adapter's invocations; snapshot and pointer writes are atomic.
-
-`context_prepared` means the hook built a new block. `context_restored` means it returned an existing snapshot. To check the reply, compare it with the saved instructions for that turn.
-
-```sh
 python3 -m unittest discover -s development/integrations/codex/tests -v
 ```
 
-Official references: [Codex hooks](https://learn.chatgpt.com/docs/hooks) for event schemas, developer context, compact restoration, output limits, and trust; [advanced configuration](https://learn.chatgpt.com/docs/config-file/config-advanced) for config layering. The prototype uses command hooks and does not require an API key or new model calls of its own.
+The generator sets `STICKY_NOTES_NOTEBOOK`, `STICKY_NOTES_RUNTIME_DIR`, and `STICKY_NOTES_PROJECT_ROOT` for the hook. Use `--format json` for a `hooks.json` file. For a live run, follow the [Codex test guide](../../../docs/SETUP.md#3-verify-in-isolated-codex-test-chats).
 
-## Reviewed installation
-
-`install.py --project-root /absolute/project` defaults to a **dry run**: it prints the four scoped hooks and proposed backup paths without writing anything. Add `--apply` only after reviewing that plan. Existing hooks, including memory-bar hooks, are retained; identical Sticky Notes handlers are reused, while conflicting definitions cause the installer to stop. It backs up the old hooks/config before writing and compares the file with its reviewed contents before replacing it under an installer lock.
-
-The installer uses the local smoke client's app-server transport without creating a model turn. `hooks/list` supplies the actual `key` and `currentHash`; only the four exact user-source commands from this hooks file are trusted through `config/batchWrite`, with the user config's `expectedVersion`. It does not bypass trust or replace unrelated trust entries. If trust verification fails, review the backup and status before retrying; the newly appended handlers may remain installed but untrusted.
-
-The installer writes a receipt after verifying a passing local smoke report, all four expected answers, and the verification time. The receipt identifies the project, notebook and trusted hooks. Configure MCP separately.
+[Codex hook events](https://learn.chatgpt.com/docs/hooks) · [Configuration](https://learn.chatgpt.com/docs/config-file/config-advanced)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export allowlisted synthetic live-smoke evidence, never raw host events or IDs."""
+"""Summarize the four Codex verification replies."""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -23,7 +23,7 @@ def export(raw):
             raise ValueError('Only successful synthetic verification codes may be exported.')
         prompt = re.sub(r'group [A-Fa-f0-9-]{36}', 'group <fixture-group-uuid>', check['prompt'])
         if prompt != (MCP_PROMPT if check['name'] == 'codex_mcp_read' else PROMPT):
-            raise ValueError('Unexpected prompt; do not publish arbitrary prompt text.')
+            raise ValueError('Prompt differs from the smoke test.')
         calls = []
         for event in check['events']:
             item = event.get('params', {}).get('item', {})
@@ -36,7 +36,7 @@ def export(raw):
             raise ValueError('Missing successful fixture list/read calls.')
         checks.append({'name': check['name'], 'passed': True, 'prompt': prompt,
                        'expected': expected, 'observed': answer,
-                       'elapsedSeconds': check['elapsedSeconds'], 'mcpCalls': calls})
+                       'elapsedSeconds': round(check['elapsedSeconds'], 1), 'mcpCalls': calls})
     models = sorted({thread['model'] for thread in raw['threads'] if thread.get('model')})
     if not models or any(not re.fullmatch(r'[a-zA-Z0-9_./:-]{1,120}', model) for model in models):
         raise ValueError('Resolved model identifiers are missing or not safe to export.')
@@ -47,10 +47,7 @@ def export(raw):
             'codexVersion': version.group(1), 'models': models, 'requestedEffort': raw['requestedEffort'],
             'configuration': {'ephemeralThreads': True, 'sandbox': 'read-only', 'approvalPolicy': 'never',
                               'onlyReviewedFixtureHooksEnabled': True},
-            'modelTurns': len(checks), 'checks': checks, 'passed': True,
-            'limits': ['One model turn per integration check.',
-                       'Elapsed time includes the model turn and local processing.',
-                       'The four turns used account quota.']}
+            'modelTurns': len(checks), 'checks': checks, 'passed': True}
 
 
 def main():
@@ -61,7 +58,7 @@ def main():
     report = export(json.loads(args.input.read_text()))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + '\n')
-    print('Exported four successful synthetic-code checks with no raw events or session IDs.')
+    print('Saved the four Codex checks.')
 
 
 if __name__ == '__main__': main()

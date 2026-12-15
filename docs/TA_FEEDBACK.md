@@ -1,20 +1,22 @@
 # TA feedback and response
 
-## Feedback provided during proposal review
+## Proposal review
 
 > Atempt to integrate MCP into proposal for exposing plugins to widely used agent protocols
 
-## Implementation response
+## What we built
 
-The project exposes saved, user-managed notes through a read-only MCP server:
+We added a [read-only Model Context Protocol (MCP) server](../development/integrations/codex-mcp/README.md) so other clients can use the notes saved in the macOS app. A client makes two calls.
 
-- `list_note_groups` lists group metadata and explicit UUIDs.
-- `read_pinned_notes(conversation_id)` reads the selected UUID's current notes.
-- Paused global/group settings return no instruction text.
-- Recovery history is not included in tool output.
+1. `list_note_groups` returns group IDs, titles, and delivery settings.
+2. `read_pinned_notes(conversation_id)` takes a group ID and returns the current instructions. If the group or the whole notebook is paused, it returns an empty list.
 
-Implementation: [MCP server and usage](../development/integrations/codex-mcp/README.md).
-Verification includes reader tests, a real local SDK stdio handshake, and a real Codex
-MCP list/read in the [shared live smoke result](../results/live-smoke/README.md).
+The client chooses when to read notes through MCP. For delivery on every message, Codex uses `UserPromptSubmit` and Claude Code uses `prompt.submit`. All three paths read the [same notebook](../development/docs/integration_design.md).
 
-Clients decide when to request notes through MCP. For automatic delivery we use the Codex submission hook and Claude's `prompt.submit` event. All three paths read the [same notebook](../development/docs/integration_design.md).
+## How we checked it
+
+We switched Codex to Manual mode and asked it to read a code saved in a test note. Codex called both MCP tools and returned the expected value, `MCP-64F234E9DB89`. The [run log](../results/live-smoke/report.json) includes the prompt, tool calls, and reply.
+
+The [reader tests](../development/integrations/codex-mcp/tests/test_notebook_reader.py) check group selection, paused notes, and edit history. The [protocol test](../development/integrations/codex-mcp/tests/test_stdio_protocol.py) starts the server and calls both tools through the Python MCP SDK.
+
+[Run the local tests](../development/integrations/codex-mcp/README.md#local-tests) · [Repeat the Codex check](../results/live-smoke/README.md#reproduce)

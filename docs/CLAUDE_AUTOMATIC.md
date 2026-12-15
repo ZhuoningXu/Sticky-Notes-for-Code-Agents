@@ -1,67 +1,26 @@
-# Claude automatic note delivery
+# Use Sticky Notes in Claude Code
 
-After connecting a Claude Desktop Code session, run `/sticky-auto on`. Each eligible user submission reads that session's saved notes and adds them as model context. **No Insert click is needed.** The visible task text stays unchanged.
+[Install the plugin](GETTING_STARTED.md) once. For each new chat, run the [connection command](GETTING_STARTED.md#6-connect-this-session-and-select-its-note-group), then enter these two commands separately.
 
-For building, plugin upload and first connection, use [Getting started](GETTING_STARTED.md). For a repeatable OFF → ON comparison, use the [short article demo](../demo/README.md#short-article-demo).
+```text
+/sticky-auto on
+/sticky-status
+```
 
-## Connect and enable
-
-1. Open the native app and a local Claude Desktop Code session with Sticky Notes Bridge installed.
-2. In that session, run `/sticky-connect <absolute bridge path>`, using the app's data directory plus `/bridge`. Paths with spaces need no literal quote characters.
-3. Run `/sticky-status`. Select the matching native group and compare its **… → Delivery & history → Next submission → Bound session** ID.
-4. Add notes, wait for Save, enable the global switch and the group. The group menu says **Pause this conversation** when enabled; otherwise click **Enable this conversation**.
-5. Run `/sticky-auto on` in that session. Expect `Sticky Notes Automatic ON`.
-6. Send an ordinary task without Insert. Check `/sticky-status` and the response.
-
-The native **Codex delivery mode** picker controls Codex only. Neither Codex hooks nor MCP is required for Claude. Connection does not force native group selection.
-
-## Commands and switches
-
-| Control | Effect |
-| --- | --- |
-| `/sticky-connect <path>` | Bind this exact session; automatic mode starts off, including reconnects. |
-| `/sticky-auto on` | Read current saved notes when this session submits an eligible user message. |
-| `/sticky-auto off` | Return to manual Insert. |
-| `/sticky-status` | Show binding, automatic mode and last automatic outcome. |
-| `/sticky-disconnect` | End the connection and automatic delivery. |
-| Native global/group switch | Permit or pause future delivery; the automatic opt-in remains configured. |
-
-Save an edit before sending the next message. It does not change an already submitted request. Pausing does not erase notes in conversation history. Use a fresh chat for a clean baseline.
-
-## Reading the result
-
-| Status | Meaning |
-| --- | --- |
-| Automatic ON | This session opted in; it does not confirm a submission occurred. |
-| `global_disabled` | The top native switch prevented addition of notes. |
-| `context_prepared` | The plugin built the block and is waiting for the host. |
-| `context_accepted` | The host's returned submission result retained the added block. |
-| `acceptance_unconfirmed` | The adapter cannot confirm that the returned result retained its block. |
-| `submission_dropped` | The submission was stopped. Inspect the displayed error. |
-
-The actual response establishes whether the model followed the requirements. A successful context status alone does not. Native Delivery & history snapshots and byte previews use the Codex format; use `/sticky-status` for Claude's delivery result.
-
-## Limits and draft conflicts
-
-- The complete automatic block is limited to **2,000 UTF-8 bytes**, including its wrapper. Shorten notes if the plugin reports an oversized block. Invalid or ambiguous enabled data stops submission with an explanation rather than silently sending partial instructions.
-- The selected native group is not the delivery target. The adapter checks the exact session, project and group binding.
-- Empty or paused groups add no context. Slash commands, meta prompts, scheduled/plugin/peer/background messages are skipped.
-- If the current note block is already in the submitted text, the automatic adapter avoids duplicating it. An old or malformed block stops submission; remove that complete block or use manual mode and inspect it.
-- The plugin preserves task text, attachments and existing context. It does not start an extra model turn or click Send.
-- The handler runs once per eligible user message.
+When the status reads **Automatic ON**, the plugin adds the saved notes to each ordinary message as it leaves the chat. The draft still shows just your task. Reconnecting turns automatic delivery off again.
 
 ## Short before/after check
 
-Follow the [shared demo steps](../demo/README.md#short-article-demo): connect → enable automatic mode → add four notes → global OFF baseline → global ON with the same task → optional saved-marker edit.
+Try the [four-note article demo](../demo/README.md#short-article-demo) with the top switch off, then on. Edit the closing line and send the next task. In our [writing example](../results/claude-automatic/README.md), we changed the requested ending from `STICKY-DEMO-OK` to `STICKY-DEMO-UPDATED`.
 
-## Implementation and validation
+## If a note is missing
 
-The Mods `prompt.submit` handler reads `notebook.json` beside the configured bridge directory, checks bridge state and exact identity, appends context, and calls `next` once. The native app is the notebook writer. Note text is not copied into adapter status records.
+Check `/sticky-status` after sending. A result of `context_accepted` means Claude Code kept the notes with the message. Compare the session ID to **Bound session** in the note window. Check both switches and wait for the note to save. Slash commands and background messages skip the notes.
 
-```sh
-node --test development/integrations/claude-code/tests/*.test.js
-claude plugin validate development/integrations/claude-code
-claude plugin test development/integrations/claude-code
-```
+For an oversized message, shorten the notes until the formatted list fits in 2,000 UTF-8 bytes. If you previously used **Insert**, remove the old notes from the draft before sending a revised list.
 
-The dispatcher test passes with Claude Code 2.1.345. Version 2.1.273 rejects `session.root` in this test. See the [Desktop writing example](../results/claude-automatic/README.md) for the change to the last line and the [adapter guide](../development/integrations/claude-code/README.md) for the file format.
+## Review the draft first
+
+Run `/sticky-auto off` to use **Insert**. [This illustrated example](../demo/CLAUDE_RECORDING.md) shows what changes in the draft. To pause the notes temporarily, use the app's switch. To end the connection, run `/sticky-disconnect`.
+
+See the [plugin guide](../development/integrations/claude-code/README.md) for status codes and local tests.

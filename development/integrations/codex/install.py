@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Review, append, and trust only this project's four exact Codex hooks."""
+"""Install the four Sticky Notes hooks for Codex."""
 
 import argparse
 import copy
@@ -81,8 +81,7 @@ def merge_hooks(original, generated, replace_existing=False):
     merged = copy.deepcopy(existing)
     events = merged.setdefault("hooks", {})
     if replace_existing:
-        # Replace only complete groups owned by this checkout. Never discard a
-        # mixed group or another plugin's handlers during a repository change.
+        # A matcher can contain handlers from multiple plugins.
         for event, groups in events.items():
             if not isinstance(groups, list):
                 raise RuntimeError("Existing hook event is not a list: " + event)

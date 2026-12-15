@@ -1,8 +1,6 @@
 # Codex MCP App capability probe
 
-An isolated test of the MCP Apps host bridge. It displays the host name/version, platform, standard text-message support, and the advertised `openai/message` extension. Loading it does not call a model, read a conversation, modify a draft, or change host configuration.
-
-Use the manual test below to inspect the desktop host's `ui/initialize` response and draft support. The Node and Python tests cover the local protocol.
+Open the probe in a test chat to see the host version, platform, and support for `openai/message`. On a compatible host you can append a marker to the draft with one click.
 
 ## Build
 
@@ -22,11 +20,11 @@ The server uses the existing sibling runtime with `mcp==1.30.0`:
 ../codex-mcp/.venv/bin/python server.py
 ```
 
-It speaks stdio and waits for a host. It does not install itself. For an independent environment, install the official Python `mcp==1.30.0` package and use that environment's Python executable.
+The server waits for a client on standard input. For a separate environment, install the official Python `mcp==1.30.0` package and use that environment's Python executable.
 
 ## Host registration
 
-The process command must use absolute paths; the host's working directory is not assumed:
+Use absolute paths in the client configuration.
 
 ```text
 command = /absolute/project/development/integrations/codex-mcp/.venv/bin/python
@@ -37,11 +35,11 @@ The MCP server exposes:
 
 | Item | Purpose |
 | --- | --- |
-| `open_probe` tool | Opens the capability view; has no chat or draft side effects. |
+| `open_probe` tool | Opens the capability view. |
 | `ui://sticky-notes/codex-capability-probe.html` resource | Standard `text/html;profile=mcp-app` resource containing the bundled page. |
-| `record_probe_diagnostic` tool | App-only tool that appends an allowlisted summary to a fixed local diagnostic file. |
+| `record_probe_diagnostic` tool | App-only tool that appends a capability summary to a fixed local diagnostic file. |
 
-`open_probe` includes `_meta.ui.resourceUri` and `_meta["openai/ui"].entrypoints = [{"type":"thread"}]`. A host supporting that extension can show a user-opened entrypoint without asking a model to invoke the tool. Tool calls and resource reads alone cannot prove UI rendering.
+`open_probe` includes `_meta.ui.resourceUri` and `_meta["openai/ui"].entrypoints = [{"type":"thread"}]`. Supporting hosts can show an entry point for opening the probe directly.
 
 For local plugin packaging, give the plugin a unique `name`, `version`, and `description`; register this stdio server in the package's MCP configuration. A Codex compatibility manifest can use `mcpServers: "./.mcp.json"`; the referenced file belongs at the plugin root. Example compatibility manifest:
 
@@ -54,7 +52,7 @@ For local plugin packaging, give the plugin a unique `name`, `version`, and `des
 }
 ```
 
-Example root `.mcp.json`, with real absolute paths substituted:
+Use your local paths in the root `.mcp.json` file.
 
 ```json
 {
@@ -67,17 +65,15 @@ Example root `.mcp.json`, with real absolute paths substituted:
 }
 ```
 
-No host registration or plugin installation is performed by the files in this directory.
-
 ## Manual host test
 
-1. Open the probe in a dedicated desktop test conversation. The capability display should initialize before any draft action is enabled.
-2. If the host does not advertise `hostCapabilities.experimental["openai/message"]` and standard text messages, the draft button stays disabled. Only an explicitly reported `desktop` or `web` platform is accepted; mobile and unknown platforms are disabled. No `ui/message` fallback is sent.
-3. Check that the intended test conversation is open and that you are on desktop or Work web. Then explicitly click **Append marker to draft only**. The operation is allowed once per view instance.
-4. Inspect the draft. The fixed marker should be appended, the existing draft should remain, and no agent turn should start. Discard the marker after the test.
-5. Only after observing that result, click the manual confirmation button. Use **Save diagnostics locally** to record the displayed summary and test stage.
+1. Open the probe in a test chat and wait for the capability display.
+2. The draft button requires a `desktop` or `web` host with support for text messages and `hostCapabilities.experimental["openai/message"]`.
+3. Check the chat and click **Append marker to draft only**. You can do this once per view.
+4. Check that the draft contains both the original text and the marker, and that the chat stays idle. Remove the marker.
+5. Confirm the result and click **Save diagnostics locally** to record the displayed summary.
 
-The only draft request is:
+The probe sends this request to the host.
 
 ```json
 {
@@ -90,7 +86,7 @@ The only draft request is:
 }
 ```
 
-The extension's default is `send:true` when omitted, so the probe never sends a bare `ui/message`. It never uses `turn/start`, `prompt.submit`, keyboard events, or Accessibility automation. Capability advertising and a successful response are not proof that a host implemented the contract correctly; the final draft/no-turn check is manual. A failed or uncertain append is not retried automatically.
+The probe sets `send:false` to leave the text in the draft.
 
 ## Diagnostics and privacy
 
@@ -100,9 +96,7 @@ The default file is `development/.runs/codex-ui-probe/diagnostics.jsonl`. Overri
 ../codex-mcp/.venv/bin/python server.py --diagnostics /absolute/path/to/diagnostics.jsonl
 ```
 
-Saving is an explicit UI action. The server records a timestamp, host name/version, platform, capability flags, extension names, and the test stage. Records are marked `mcp-app-client-reported`; they are not independently verified host traces. Full host context, conversation IDs, chat messages, draft text, tool inputs, and raw errors are not captured.
-
-If the host cannot proxy app tool calls, local saving is disabled. An initialized capability display still provides a useful result. No diagnosis can establish the globally selected desktop chat: the action is scoped by the host to the view's current conversation.
+The saved record includes the timestamp, host name and version, platform, capabilities, extension names, and test stage. It uses the label `mcp-app-client-reported`. Local saving requires a host that can forward tool calls from the app.
 
 ## Local checks
 
@@ -113,11 +107,4 @@ development/integrations/codex-mcp/.venv/bin/python -m unittest discover \
   -s development/integrations/codex-ui-probe/tests -p 'test_*.py'
 ```
 
-The Node tests cover capability rejection, explicit user action, diagnostic filtering, and the official SDK preserving `send:false` on a fake transport. The Python tests use the real MCP SDK for a local stdio handshake, tool discovery, resource reading, and diagnostic writing.
-
-## Official references
-
-- [MCP Apps build guide](https://modelcontextprotocol.io/extensions/apps/build): standard tool/resource registration and the App SDK.
-- [Official App SDK reference](https://apps.extensions.modelcontextprotocol.io/api/classes/app.App.html): initialization, host capabilities, and UI messages.
-- [OpenAI plugin extensions](https://developers.openai.com/plugins/build/extensions) and [official specification](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#uimessage-extensions): `openai/message`, active/new targets, and `send:false` behavior.
-- [Plugin packaging](https://developers.openai.com/plugins/build/plugins): local Codex compatibility manifests and MCP configuration.
+The Node tests check the draft button, diagnostic fields, and `send:false`. The Python tests start a local MCP session to list tools, read the probe page, and save diagnostics.

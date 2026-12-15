@@ -15,31 +15,27 @@
   ],
   "taskPrompt": "Implement TASK.md in this directory. Run the existing and acceptance tests. Do not modify the tests. Use shell/file tools only, and work only in the current task directory. Do not use MCP tools, other projects, or other runs.",
   "noteOrigin": "native UI",
-  "baselineInput": "Programmatically assembled note block in the user message; not an observed OS paste",
-  "modelInvocation": "Codex app-server API; not the Codex desktop composer",
-  "humanParticipants": 0,
-  "humanOperationTiming": "not measured",
-  "billingCost": "not measured; existing subscription",
-  "contextCompactionTested": false,
+  "baselineInput": "The script placed the saved notes before the task in the user message.",
+  "modelInvocation": "Codex app-server API",
   "summary": {
     "explicit_user_message": {
       "runs": 1,
       "testPassRuns": 1,
       "verifiedDeliveryRuns": 1,
-      "medianTurnSeconds": 32.419
+      "medianTurnSeconds": 32.4
     },
     "automatic_hook": {
       "runs": 1,
       "testPassRuns": 1,
       "verifiedDeliveryRuns": 1,
-      "medianTurnSeconds": 25.567
+      "medianTurnSeconds": 25.6
     }
   },
   "runs": [
     {
       "key": "manual-1",
       "model": "gpt-6-astra",
-      "elapsedSeconds": 32.419,
+      "elapsedSeconds": 32.4,
       "turnStatus": "completed",
       "testExitCode": 0,
       "testsUnchanged": true,
@@ -64,7 +60,7 @@
     {
       "key": "auto-1",
       "model": "gpt-6-astra",
-      "elapsedSeconds": 25.567,
+      "elapsedSeconds": 25.6,
       "turnStatus": "completed",
       "testExitCode": 0,
       "testsUnchanged": true,

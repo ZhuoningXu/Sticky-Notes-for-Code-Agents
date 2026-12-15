@@ -68,20 +68,22 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(block, '[sticky-notes:A]\nUser-pinned instructions:\n- 中文\n    café 📝\n[/sticky-notes:A]')
         self.assertEqual(evaluation.manual_block('A', [' \n']), '')
 
-    def test_empty_rows_do_not_inflate_nonempty_delivery_rate(self):
-        methods = {name: {'exactContent': name != 'no_reattachment'}
-                   for name in ['no_reattachment', 'ideal_manual_refresh', 'automatic_hook']}
-        rows = [{'category': 'comparison', 'expectedBlock': 'text', 'passed': True,
-                 'elapsedMs': 10, 'methods': methods},
-                {'category': 'comparison', 'expectedBlock': '', 'passed': True, 'elapsedMs': 20,
-                 'methods': {name: {'exactContent': True} for name in methods}},
-                {'category': 'guard', 'expectedBlock': '', 'passed': False, 'elapsedMs': 30}]
+    def test_one_failed_repeat_fails_the_scenario(self):
+        rows = [
+            {'case': 'empty', 'category': 'comparison', 'expectedStatus': 'empty',
+             'passed': True, 'elapsedMs': 10.183},
+            {'case': 'pause', 'category': 'guard', 'expectedStatus': 'group_disabled',
+             'passed': True, 'elapsedMs': 20},
+            {'case': 'pause', 'category': 'guard', 'expectedStatus': 'group_disabled',
+             'passed': False, 'elapsedMs': 30},
+        ]
         summary = evaluation.summarize(rows)
-        self.assertEqual(summary['comparison']['no_reattachment'],
-                         {'exactFreshPayloads': 0, 'eligibleSubmissions': 1, 'rate': 0})
-        self.assertEqual(summary['guardCases'], {'passed': 0, 'total': 1})
+        self.assertEqual(summary['scenarios'], {'passed': 1, 'total': 2})
+        self.assertEqual(summary['emptySubmissions'], {'passed': 1, 'total': 1})
+        self.assertEqual(summary['guardCases'], {'passed': 1, 'total': 2})
         self.assertEqual(summary['hookInvocations'], {'passed': 2, 'total': 3})
-        self.assertEqual(summary['analyticalCopyPasteOperations']['idealManualRefresh'], 2)
+        self.assertEqual(summary['hookProcessMs']['minimum'], 10.2)
+        self.assertEqual(rows[0]['elapsedMs'], 10.183)
 
 
 if __name__ == '__main__': unittest.main()

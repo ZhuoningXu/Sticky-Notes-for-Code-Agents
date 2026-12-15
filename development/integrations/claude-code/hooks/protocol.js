@@ -67,7 +67,7 @@ export function makeResult(command, success, message, now) {
   return { schemaVersion: SCHEMA_VERSION, requestID: command.requestID, sessionID: command.sessionID, success, message, updatedAt: now };
 }
 
-// The native app owns notebook.json next to its bridge directory. Never write it.
+// The notebook sits one level above the bridge folder.
 export function notebookPath(directory) {
   const path = bridgePath(directory);
   if (!path.endsWith('/bridge')) throw new Error('Automatic mode needs the native data directory\'s bridge folder.');

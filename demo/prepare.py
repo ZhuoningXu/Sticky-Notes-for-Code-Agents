@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a fresh coding-demo workspace without touching user notes or host config."""
+"""Copy the parser starter into a new demo workspace."""
 import argparse
 from pathlib import Path
 import shlex

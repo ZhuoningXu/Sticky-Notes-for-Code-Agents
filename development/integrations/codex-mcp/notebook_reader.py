@@ -1,4 +1,4 @@
-"""Read-only access to the native prototype notebook; no MCP dependency here."""
+"""Read saved notes for the MCP tools."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ HOSTS = {"Codex", "Claude Code", "其他 / 本地演示"}
 
 
 class NotebookError(ValueError):
-    """A user-facing read or validation error; never replace the source file."""
+    """The notebook could not be read or decoded."""
 
 
 def _uuid(value: Any, label: str) -> str:
@@ -107,7 +107,7 @@ class NotebookReader:
         return enabled, groups
 
     def list_note_groups(self) -> dict[str, Any]:
-        """Return metadata only; the UI's selected group never selects MCP context."""
+        """List group IDs and titles for the client to choose from."""
         enabled, groups = self._load()
         return {
             "schema_version": 1,
@@ -120,7 +120,7 @@ class NotebookReader:
         }
 
     def read_pinned_notes(self, conversation_id: str) -> dict[str, Any]:
-        """An explicit UUID is always required; paused content is not delivered."""
+        """Read the current instructions for one group."""
         wanted = _uuid(conversation_id, "conversation_id")
         enabled, groups = self._load()
         group = next((item for item in groups if item["conversation_id"] == wanted), None)

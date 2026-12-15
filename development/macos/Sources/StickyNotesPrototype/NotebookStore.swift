@@ -61,7 +61,7 @@ final class NotebookStore: ObservableObject {
         do {
             notebook = try file.load()
         } catch {
-            // Never silently replace malformed or newer data with an empty notebook.
+            // Keep the original file available for recovery.
             notebook = Notebook(conversations: [], selectedConversationID: nil)
             errorMessage = "Cannot read notes. Editing is stopped to protect the original file.\n\(error.localizedDescription)"
             canEdit = false

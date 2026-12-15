@@ -67,9 +67,8 @@ def run():
         a['instructions'] = [{'id': str(uuid.uuid4()).upper(), 'text': 'x' * 2500}]
         invoke('oversize_reports_block', lambda v, c: not c and v.get('decision') == 'block')
         invoke('outside_repository_ignored', lambda v, c: v == {} and not c, cwd=root)
-    return {'schemaVersion': 1, 'kind': 'local-hook-subprocess-smoke', 'passed': True,
-            'modelCalls': 0, 'compactionExperiment': False, 'checks': results,
-            'limits': 'Local hook subprocess with synthetic events and a temporary notebook.'}
+    return {'schemaVersion': 1, 'kind': 'local-hook-subprocess-smoke',
+            'passed': True, 'checks': results}
 
 
 def main():
